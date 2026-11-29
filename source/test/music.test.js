@@ -28,3 +28,21 @@ console.log('PAUSE/QUEUE TESTS PASSED');
   run2({ type: 'announce.delete', id: S2.announcements[0].id }, gm2); assert.equal(S2.announcements.length, 1);
   console.log('ANNOUNCEMENT TESTS PASSED');
 }
+
+// ---- Talk (in-character): only your own characters; DM can be anyone ----
+{
+  let S3 = N.newCampaign('T', 'gm', 'DM'); const gm3 = { id: 'gm', isGM: true };
+  S3.players.a = { name: 'Ann' }; S3.players.b = { name: 'Bob' };
+  const run3 = (req, who) => { const r = N.handleRequest(S3, req, who); for (const o of r.ops) N.apply(S3, o); return r; };
+  const ca = N.blankSheet('a'); ca.name = 'Cillian'; run3({ type: 'sheet.upsert', sheet: ca }, { id: 'a', isGM: false });
+  const aid = Object.values(S3.sheets).find(s => s.name === 'Cillian').id;
+  const npc = N.blankSheet(null); npc.name = 'Fixer Jo'; run3({ type: 'sheet.upsert', sheet: npc }, gm3); const nid = Object.values(S3.sheets).find(s => s.name === 'Fixer Jo').id;
+  run3({ type: 'ic.say', sheetId: aid, text: 'Where is the client?' }, { id: 'a', isGM: false });
+  assert.equal(S3.ic[0].name, 'Cillian');
+  assert.ok(N.handleRequest(S3, { type: 'ic.say', sheetId: aid, text: 'I am Cillian' }, { id: 'b', isGM: false }).error, 'Bob cannot speak as Ann\'s character');
+  assert.ok(N.handleRequest(S3, { type: 'ic.say', narrator: true, text: 'x' }, { id: 'b', isGM: false }).error, 'players cannot narrate');
+  run3({ type: 'ic.say', sheetId: nid, text: 'Payment first.', kind: 'shout' }, gm3); assert.equal(S3.ic[1].name, 'Fixer Jo'); assert.equal(S3.ic[1].kind, 'shout');
+  assert.equal(N.viewFor(S3, 'b').ic.length, 2, 'everyone sees the talk log');
+  run3({ type: 'ic.clear' }, gm3); assert.equal(S3.ic.length, 0);
+  console.log('TALK TESTS PASSED');
+}

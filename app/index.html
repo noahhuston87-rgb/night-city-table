@@ -439,6 +439,29 @@ table.wt input{width:100%;padding:2px 4px}
 .picview img{max-width:96vw;max-height:90vh;object-fit:contain}
 @media (max-width:760px){#annBtn{min-width:40px}}
 
+#pane-talk{display:flex;flex-direction:column;min-height:0}
+#pane-talk.hidden{display:none}
+#talklog{flex:1;overflow-y:auto;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:0}
+#talkbox{border-top:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:6px}
+#talkKinds{display:flex;gap:4px}
+.talk-msg{display:flex;gap:10px;align-items:flex-start}
+.talk-msg.mine{flex-direction:row-reverse}
+.talk-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--c);background:#0b0f1a;display:flex;align-items:center;justify-content:center;color:var(--c);font-weight:700}
+.talk-av.narr{font-size:1.3rem;border-color:var(--s)}
+.talk-bubble{max-width:82%;border:1px solid var(--line);border-left:3px solid var(--c);background:var(--field);padding:7px 10px}
+.talk-msg.mine .talk-bubble{border-left:1px solid var(--line);border-right:3px solid var(--c)}
+.talk-name{display:flex;gap:6px;align-items:baseline;color:var(--c);text-transform:uppercase;font-size:.78rem}
+.talk-name .when{margin-left:auto;font-size:.68rem;color:var(--d)}
+.talk-text{line-height:1.45;white-space:pre-wrap;word-break:break-word;margin-top:2px}
+.talk-text.emote{font-style:italic;color:var(--t)}
+.talk-text.shout{font-weight:700;font-size:1.12em;text-transform:uppercase}
+.talk-text.whisper{font-style:italic;opacity:.75;font-size:.92em}
+.talk-msg.narrator .talk-bubble{border-left-color:var(--s);max-width:100%;flex:1}
+.talk-msg.narrator .talk-text{font-style:italic;color:var(--t)}
+#tabs button.unread{color:var(--yellow)}
+#tabs button[data-tab=talk]::before{}
+@media (max-width:760px){#tabs button[data-tab=talk]::before{content:'🎭'}}
+
 </style>
 </head>
 <body>
@@ -533,6 +556,7 @@ table.wt input{width:100%;padding:2px 4px}
     <div id="tabs">
       <button data-tab="map" class="mobonly">MAP</button>
       <button data-tab="chat" class="on">CHAT</button>
+      <button data-tab="talk">TALK</button>
       <button data-tab="sheets">SHEETS</button>
       <button data-tab="journal">JOURNAL</button>
       <button data-tab="init">INIT</button>
@@ -550,6 +574,14 @@ table.wt input{width:100%;padding:2px 4px}
           <label class="row" style="margin-left:auto;font-size:13px"><input type="checkbox" id="privRoll"> secret</label>
         </div>
         <div class="row"><input id="chatInput" class="grow" placeholder="Say something, or /r 1d10!+5 Shoot"><button id="sendBtn" class="primary">Send</button></div>
+      </div>
+    </div>
+    <div class="pane hidden" id="pane-talk">
+      <div id="talklog"></div>
+      <div id="talkbox">
+        <div class="row" style="flex-wrap:wrap;gap:6px"><span class="dim" style="font-size:12px">SPEAK AS</span><select id="talkAs" class="grow"></select>
+          <span id="talkKinds"></span></div>
+        <div class="row"><input id="talkInput" class="grow" placeholder="Say something in character…"><button id="talkSend" class="primary">Say</button></div>
       </div>
     </div>
     <div class="pane hidden" id="pane-sheets"><div class="pane-scroll" id="sheetsPane"></div></div>
@@ -953,6 +985,8 @@ function nctSiteHelper() {
       case 'sheet.delete': delete state.sheets[op.id]; for (const mid in state.maps) for (const tid in state.maps[mid].tokens) if (state.maps[mid].tokens[tid].sheetId === op.id) state.maps[mid].tokens[tid].sheetId = null; break;
       case 'init.set': state.init = op.init; break;
       case 'web.allow': state.allowWeb = !!op.on; break;
+      case 'ic.add': state.ic = state.ic || []; state.ic.push(op.msg); if (state.ic.length > 400) state.ic.splice(0, state.ic.length - 400); break;
+      case 'ic.clear': state.ic = []; break;
       case 'announce.add': state.announcements = state.announcements || []; state.announcements.push(op.a); if (state.announcements.length > 50) state.announcements.splice(0, state.announcements.length - 50); break;
       case 'announce.delete': state.announcements = (state.announcements || []).filter(a => a.id !== op.id); break;
       case 'rules.set': state.houseRules = state.houseRules || {}; if (op.sections) state.houseRules[op.line] = op.sections; else delete state.houseRules[op.line]; break;
@@ -1313,6 +1347,21 @@ function nctSiteHelper() {
         if (!isGM && s.ownerId !== sender.id) return deny();
         out.ops.push({ type: 'sheet.delete', id: req.id }); return out;
       }
+      case 'ic.say': { // in-character talk: players speak as their own characters, the DM as anyone (or the narrator)
+        const text = str(req.text || '', 2000).trim(); if (!text) return out;
+        let name, sheetId = null;
+        if (req.narrator) { if (!isGM) return deny('Only the DM can speak as the narrator'); name = 'Narrator'; }
+        else if (req.sheetId) {
+          const sh = state.sheets[req.sheetId]; if (!sh) return deny('That character is gone');
+          if (!isGM && sh.ownerId !== sender.id) return deny('You can only speak as your own characters');
+          name = sh.name || 'Unknown'; sheetId = sh.id;
+        } else if (isGM && req.name) name = str(req.name, 40);
+        else name = (state.players[sender.id] && state.players[sender.id].name) || 'Someone';
+        const pic = isImg(req.pic) && String(req.pic).length <= 40000 ? req.pic : '';
+        const kind = ['say', 'emote', 'shout', 'whisper'].includes(req.kind) ? req.kind : 'say';
+        out.ops.push({ type: 'ic.add', msg: { id: uid(), ts: Date.now(), from: sender.id, sheetId, name: str(name, 40), pic, kind, text, narrator: !!req.narrator } }); return out;
+      }
+      case 'ic.clear': if (!isGM) return deny(); out.ops.push({ type: 'ic.clear' }); return out;
       case 'announce.send': { // DM: a message with pictures, to everyone or chosen players
         if (!isGM) return deny('Only the DM can send announcements');
         const imgs = (Array.isArray(req.imgs) ? req.imgs : []).filter(u => isImg(u) && String(u).length <= 2000000).slice(0, 6);
@@ -1862,7 +1911,7 @@ window.peerReady = new Promise(function (resolve) {
     $('#backupBtn').classList.toggle('hidden', !isGM());
     $$('.gmonly').forEach(b => b.classList.toggle('hidden', !isGM()));
     renderPeople();
-    renderChat(full);
+    renderChat(full); renderTalk(full);
     renderMacroBar();
     renderAmmoBar();
     renderTokenHud();
@@ -4074,6 +4123,74 @@ window.peerReady = new Promise(function (resolve) {
       el('div', { class: 'row', style: 'margin-top:12px' }, el('div', { class: 'grow' }), el('button', { class: 'ghost', text: 'Cancel', onclick: closeModal }), el('button', { class: 'primary', style: 'padding:10px 22px', text: '✓ Apply', onclick: apply })));
     show();
   }
+
+  // ================= TALK: in-character messages =================
+  const TALK_KINDS = [['say', '💬', 'Say'], ['emote', '✋', 'Do (action)'], ['shout', '📢', 'Shout'], ['whisper', '🤫', 'Whisper']];
+  let talkKind = 'say';
+  const talkRendered = new Set();
+  const thumbCache = {};
+  function talkThumb(src) { // a tiny round portrait to send with the message (NPC sheets stay hidden from players)
+    if (!src) return Promise.resolve('');
+    if (thumbCache[src]) return Promise.resolve(thumbCache[src]);
+    return new Promise(res => { const im = new Image(); im.onload = () => { try { const c = el('canvas', { width: 72, height: 72 }); const g = c.getContext('2d'); const k = Math.max(72 / im.naturalWidth, 72 / im.naturalHeight); g.drawImage(im, 36 - im.naturalWidth * k / 2, 36 - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); res(thumbCache[src] = c.toDataURL('image/jpeg', 0.8)); } catch (e) { res(''); } }; im.onerror = () => res(''); im.src = src; });
+  }
+  function talkOptions() {
+    const sel = $('#talkAs'); if (!sel || !S) return;
+    const keep = sel.value || LS.get('nct-talk-as-' + S.id, '');
+    const mine = Object.values(S.sheets).filter(s => s.ownerId === me.id);
+    const opts = mine.map(s => [s.id, s.name || 'My character']);
+    if (isGM()) { const npcs = Object.values(S.sheets).filter(s => !s.ownerId); const pcs = Object.values(S.sheets).filter(s => s.ownerId && s.ownerId !== me.id);
+      opts.push(['@narrator', '📜 Narrator'], ...npcs.map(s => [s.id, '👤 ' + (s.name || 'NPC')]), ...pcs.map(s => [s.id, '🧍 ' + (s.name || 'PC')]), ['@custom', '✏ Someone else (type a name)…']); }
+    if (!opts.length) opts.push(['@me', me.name + ' (no character yet)']);
+    const sig = opts.map(o => o.join(':')).join('|'); if (sel.dataset.sig === sig) return; sel.dataset.sig = sig;
+    sel.textContent = ''; opts.forEach(([v, l]) => sel.append(el('option', { value: v, text: l })));
+    sel.value = opts.some(o => o[0] === keep) ? keep : opts[0][0];
+  }
+  function talkMsgEl(m) {
+    const sh = m.sheetId && S.sheets[m.sheetId];
+    const pic = m.pic || (sh && sh.portrait) || '';
+    const mineMsg = m.from === me.id;
+    const av = m.narrator ? el('div', { class: 'talk-av narr', text: '📜' }) : pic ? el('img', { class: 'talk-av', src: pic }) : el('div', { class: 'talk-av', text: (m.name || '?').slice(0, 2).toUpperCase() });
+    const who = S.players[m.from]; const color = (who && who.color) || 'var(--p)';
+    const body = m.kind === 'emote' ? el('div', { class: 'talk-text emote', text: '* ' + m.name + ' ' + m.text + ' *' })
+      : el('div', { class: 'talk-text ' + m.kind, text: m.narrator ? m.text : '“' + m.text + '”' });
+    return el('div', { class: 'talk-msg' + (mineMsg ? ' mine' : '') + (m.narrator ? ' narrator' : ''), style: '--c:' + color },
+      av, el('div', { class: 'talk-bubble' },
+        el('div', { class: 'talk-name' }, el('b', { text: m.narrator ? 'Narrator' : m.name }),
+          m.kind !== 'say' && m.kind !== 'emote' ? el('span', { class: 'dim', text: ' ' + (m.kind === 'shout' ? 'shouts' : 'whispers') }) : null,
+          el('span', { class: 'when', text: timeStr(m.ts) })), body));
+  }
+  function renderTalk(full) {
+    const log = $('#talklog'); if (!log || !S) return;
+    talkOptions();
+    if (full) { log.textContent = ''; talkRendered.clear(); }
+    const list = S.ic || [];
+    if (!list.length && !log.children.length) log.append(el('div', { class: 'dim talk-empty', text: 'Talk in character here. Pick who you are speaking as below.' }));
+    const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+    let added = 0;
+    for (const m of list) { if (talkRendered.has(m.id)) continue; talkRendered.add(m.id); const e = log.querySelector('.talk-empty'); if (e) e.remove(); log.append(talkMsgEl(m)); added++; }
+    if (list.length < talkRendered.size) { talkRendered.clear(); log.textContent = ''; return renderTalk(false); } // the DM cleared it
+    if (added && (atBottom || full)) log.scrollTop = log.scrollHeight;
+    if (added && !full && curTab !== 'talk') { const b = $('#tabs button[data-tab=talk]'); if (b) b.classList.add('unread'); }
+  }
+  function drawTalkKinds() {
+    const box = $('#talkKinds'); if (!box) return; box.textContent = '';
+    TALK_KINDS.forEach(([k, i, l]) => box.append(el('button', { class: 'small' + (talkKind === k ? ' primary' : ''), title: l, text: i, onclick: () => { talkKind = k; drawTalkKinds(); $('#talkSend').textContent = l.split(' ')[0]; $('#talkInput').focus(); } })));
+    if (isGM && isGM()) box.append(el('button', { class: 'small ghost', text: '🗑', title: 'Clear the talk log for everyone', onclick: () => askConfirm('Clear the Talk log?', 'All in-character messages are removed for everyone.', 'Clear', () => request({ type: 'ic.clear' })) }));
+  }
+  async function sendTalk() {
+    const inp = $('#talkInput'); let text = inp.value.trim(); if (!text || !S) return;
+    let kind = talkKind; if (/^\/me\s+/i.test(text)) { kind = 'emote'; text = text.replace(/^\/me\s+/i, ''); }
+    const v = $('#talkAs').value; LS.set('nct-talk-as-' + S.id, v);
+    const req = { type: 'ic.say', text, kind };
+    if (v === '@narrator') req.narrator = true;
+    else if (v === '@custom') { return askText('Speak as who?', LS.get('nct-talk-custom', 'Stranger'), n => { if (!n) return; LS.set('nct-talk-custom', n); request(Object.assign(req, { name: n })); inp.value = ''; }); }
+    else if (v !== '@me') { req.sheetId = v; req.pic = await talkThumb(S.sheets[v] && S.sheets[v].portrait); }
+    request(req); inp.value = ''; inp.focus();
+  }
+  { const sb = document.getElementById('talkSend'), ti = document.getElementById('talkInput');
+    if (sb) sb.onclick = sendTalk; if (ti) ti.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendTalk(); } });
+    const tb = document.querySelector('#tabs button[data-tab=talk]'); if (tb) tb.addEventListener('click', () => { tb.classList.remove('unread'); drawTalkKinds(); const l = $('#talklog'); if (l) l.scrollTop = l.scrollHeight; }); }
 
   // ================= INSTALL AS AN APP =================
   let installEvt = null;

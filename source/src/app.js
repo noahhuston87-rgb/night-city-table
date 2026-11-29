@@ -315,7 +315,7 @@
     $('#backupBtn').classList.toggle('hidden', !isGM());
     $$('.gmonly').forEach(b => b.classList.toggle('hidden', !isGM()));
     renderPeople();
-    renderChat(full);
+    renderChat(full); renderTalk(full);
     renderMacroBar();
     renderAmmoBar();
     renderTokenHud();

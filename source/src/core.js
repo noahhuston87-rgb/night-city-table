@@ -212,6 +212,8 @@
       case 'sheet.delete': delete state.sheets[op.id]; for (const mid in state.maps) for (const tid in state.maps[mid].tokens) if (state.maps[mid].tokens[tid].sheetId === op.id) state.maps[mid].tokens[tid].sheetId = null; break;
       case 'init.set': state.init = op.init; break;
       case 'web.allow': state.allowWeb = !!op.on; break;
+      case 'ic.add': state.ic = state.ic || []; state.ic.push(op.msg); if (state.ic.length > 400) state.ic.splice(0, state.ic.length - 400); break;
+      case 'ic.clear': state.ic = []; break;
       case 'announce.add': state.announcements = state.announcements || []; state.announcements.push(op.a); if (state.announcements.length > 50) state.announcements.splice(0, state.announcements.length - 50); break;
       case 'announce.delete': state.announcements = (state.announcements || []).filter(a => a.id !== op.id); break;
       case 'rules.set': state.houseRules = state.houseRules || {}; if (op.sections) state.houseRules[op.line] = op.sections; else delete state.houseRules[op.line]; break;
@@ -572,6 +574,21 @@
         if (!isGM && s.ownerId !== sender.id) return deny();
         out.ops.push({ type: 'sheet.delete', id: req.id }); return out;
       }
+      case 'ic.say': { // in-character talk: players speak as their own characters, the DM as anyone (or the narrator)
+        const text = str(req.text || '', 2000).trim(); if (!text) return out;
+        let name, sheetId = null;
+        if (req.narrator) { if (!isGM) return deny('Only the DM can speak as the narrator'); name = 'Narrator'; }
+        else if (req.sheetId) {
+          const sh = state.sheets[req.sheetId]; if (!sh) return deny('That character is gone');
+          if (!isGM && sh.ownerId !== sender.id) return deny('You can only speak as your own characters');
+          name = sh.name || 'Unknown'; sheetId = sh.id;
+        } else if (isGM && req.name) name = str(req.name, 40);
+        else name = (state.players[sender.id] && state.players[sender.id].name) || 'Someone';
+        const pic = isImg(req.pic) && String(req.pic).length <= 40000 ? req.pic : '';
+        const kind = ['say', 'emote', 'shout', 'whisper'].includes(req.kind) ? req.kind : 'say';
+        out.ops.push({ type: 'ic.add', msg: { id: uid(), ts: Date.now(), from: sender.id, sheetId, name: str(name, 40), pic, kind, text, narrator: !!req.narrator } }); return out;
+      }
+      case 'ic.clear': if (!isGM) return deny(); out.ops.push({ type: 'ic.clear' }); return out;
       case 'announce.send': { // DM: a message with pictures, to everyone or chosen players
         if (!isGM) return deny('Only the DM can send announcements');
         const imgs = (Array.isArray(req.imgs) ? req.imgs : []).filter(u => isImg(u) && String(u).length <= 2000000).slice(0, 6);

@@ -1373,3 +1373,71 @@
       el('div', { class: 'row', style: 'margin-top:12px' }, el('div', { class: 'grow' }), el('button', { class: 'ghost', text: 'Cancel', onclick: closeModal }), el('button', { class: 'primary', style: 'padding:10px 22px', text: '✓ Apply', onclick: apply })));
     show();
   }
+
+  // ================= TALK: in-character messages =================
+  const TALK_KINDS = [['say', '💬', 'Say'], ['emote', '✋', 'Do (action)'], ['shout', '📢', 'Shout'], ['whisper', '🤫', 'Whisper']];
+  let talkKind = 'say';
+  const talkRendered = new Set();
+  const thumbCache = {};
+  function talkThumb(src) { // a tiny round portrait to send with the message (NPC sheets stay hidden from players)
+    if (!src) return Promise.resolve('');
+    if (thumbCache[src]) return Promise.resolve(thumbCache[src]);
+    return new Promise(res => { const im = new Image(); im.onload = () => { try { const c = el('canvas', { width: 72, height: 72 }); const g = c.getContext('2d'); const k = Math.max(72 / im.naturalWidth, 72 / im.naturalHeight); g.drawImage(im, 36 - im.naturalWidth * k / 2, 36 - im.naturalHeight * k / 2, im.naturalWidth * k, im.naturalHeight * k); res(thumbCache[src] = c.toDataURL('image/jpeg', 0.8)); } catch (e) { res(''); } }; im.onerror = () => res(''); im.src = src; });
+  }
+  function talkOptions() {
+    const sel = $('#talkAs'); if (!sel || !S) return;
+    const keep = sel.value || LS.get('nct-talk-as-' + S.id, '');
+    const mine = Object.values(S.sheets).filter(s => s.ownerId === me.id);
+    const opts = mine.map(s => [s.id, s.name || 'My character']);
+    if (isGM()) { const npcs = Object.values(S.sheets).filter(s => !s.ownerId); const pcs = Object.values(S.sheets).filter(s => s.ownerId && s.ownerId !== me.id);
+      opts.push(['@narrator', '📜 Narrator'], ...npcs.map(s => [s.id, '👤 ' + (s.name || 'NPC')]), ...pcs.map(s => [s.id, '🧍 ' + (s.name || 'PC')]), ['@custom', '✏ Someone else (type a name)…']); }
+    if (!opts.length) opts.push(['@me', me.name + ' (no character yet)']);
+    const sig = opts.map(o => o.join(':')).join('|'); if (sel.dataset.sig === sig) return; sel.dataset.sig = sig;
+    sel.textContent = ''; opts.forEach(([v, l]) => sel.append(el('option', { value: v, text: l })));
+    sel.value = opts.some(o => o[0] === keep) ? keep : opts[0][0];
+  }
+  function talkMsgEl(m) {
+    const sh = m.sheetId && S.sheets[m.sheetId];
+    const pic = m.pic || (sh && sh.portrait) || '';
+    const mineMsg = m.from === me.id;
+    const av = m.narrator ? el('div', { class: 'talk-av narr', text: '📜' }) : pic ? el('img', { class: 'talk-av', src: pic }) : el('div', { class: 'talk-av', text: (m.name || '?').slice(0, 2).toUpperCase() });
+    const who = S.players[m.from]; const color = (who && who.color) || 'var(--p)';
+    const body = m.kind === 'emote' ? el('div', { class: 'talk-text emote', text: '* ' + m.name + ' ' + m.text + ' *' })
+      : el('div', { class: 'talk-text ' + m.kind, text: m.narrator ? m.text : '“' + m.text + '”' });
+    return el('div', { class: 'talk-msg' + (mineMsg ? ' mine' : '') + (m.narrator ? ' narrator' : ''), style: '--c:' + color },
+      av, el('div', { class: 'talk-bubble' },
+        el('div', { class: 'talk-name' }, el('b', { text: m.narrator ? 'Narrator' : m.name }),
+          m.kind !== 'say' && m.kind !== 'emote' ? el('span', { class: 'dim', text: ' ' + (m.kind === 'shout' ? 'shouts' : 'whispers') }) : null,
+          el('span', { class: 'when', text: timeStr(m.ts) })), body));
+  }
+  function renderTalk(full) {
+    const log = $('#talklog'); if (!log || !S) return;
+    talkOptions();
+    if (full) { log.textContent = ''; talkRendered.clear(); }
+    const list = S.ic || [];
+    if (!list.length && !log.children.length) log.append(el('div', { class: 'dim talk-empty', text: 'Talk in character here. Pick who you are speaking as below.' }));
+    const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 60;
+    let added = 0;
+    for (const m of list) { if (talkRendered.has(m.id)) continue; talkRendered.add(m.id); const e = log.querySelector('.talk-empty'); if (e) e.remove(); log.append(talkMsgEl(m)); added++; }
+    if (list.length < talkRendered.size) { talkRendered.clear(); log.textContent = ''; return renderTalk(false); } // the DM cleared it
+    if (added && (atBottom || full)) log.scrollTop = log.scrollHeight;
+    if (added && !full && curTab !== 'talk') { const b = $('#tabs button[data-tab=talk]'); if (b) b.classList.add('unread'); }
+  }
+  function drawTalkKinds() {
+    const box = $('#talkKinds'); if (!box) return; box.textContent = '';
+    TALK_KINDS.forEach(([k, i, l]) => box.append(el('button', { class: 'small' + (talkKind === k ? ' primary' : ''), title: l, text: i, onclick: () => { talkKind = k; drawTalkKinds(); $('#talkSend').textContent = l.split(' ')[0]; $('#talkInput').focus(); } })));
+    if (isGM()) box.append(el('button', { class: 'small ghost', text: '🗑', title: 'Clear the talk log for everyone', onclick: () => askConfirm('Clear the Talk log?', 'All in-character messages are removed for everyone.', 'Clear', () => request({ type: 'ic.clear' })) }));
+  }
+  async function sendTalk() {
+    const inp = $('#talkInput'); let text = inp.value.trim(); if (!text || !S) return;
+    let kind = talkKind; if (/^\/me\s+/i.test(text)) { kind = 'emote'; text = text.replace(/^\/me\s+/i, ''); }
+    const v = $('#talkAs').value; LS.set('nct-talk-as-' + S.id, v);
+    const req = { type: 'ic.say', text, kind };
+    if (v === '@narrator') req.narrator = true;
+    else if (v === '@custom') { return askText('Speak as who?', LS.get('nct-talk-custom', 'Stranger'), n => { if (!n) return; LS.set('nct-talk-custom', n); request(Object.assign(req, { name: n })); inp.value = ''; }); }
+    else if (v !== '@me') { req.sheetId = v; req.pic = await talkThumb(S.sheets[v] && S.sheets[v].portrait); }
+    request(req); inp.value = ''; inp.focus();
+  }
+  { const sb = document.getElementById('talkSend'), ti = document.getElementById('talkInput');
+    if (sb) sb.onclick = sendTalk; if (ti) ti.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendTalk(); } });
+    const tb = document.querySelector('#tabs button[data-tab=talk]'); if (tb) tb.addEventListener('click', () => { tb.classList.remove('unread'); drawTalkKinds(); const l = $('#talklog'); if (l) l.scrollTop = l.scrollHeight; }); }
