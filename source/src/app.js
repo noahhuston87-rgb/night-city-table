@@ -40,8 +40,8 @@
     open() {
       if (this._db) return Promise.resolve(this._db);
       return new Promise((res, rej) => {
-        const r = indexedDB.open('night-city-table', 3);
-        r.onupgradeneeded = () => { const db = r.result; for (const n of ['games', 'audio', 'audiocache', 'books', 'booktext']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); };
+        const r = indexedDB.open('night-city-table', 4);
+        r.onupgradeneeded = () => { const db = r.result; for (const n of ['games', 'audio', 'audiocache', 'books', 'booktext', 'library']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); };
         r.onsuccess = () => { this._db = r.result; res(this._db); };
         r.onerror = () => rej(r.error);
       });
@@ -715,6 +715,7 @@
       items.push(['🏷 Conditions…' + (t.conds && t.conds.length ? ' (' + t.conds.length + ')' : ''), () => openConditions(t)]);
       items.push(['Change picture…', () => pickImage(256, url => upd({ img: url }))]);
       items.push(['🪙 Make a token picture…', () => openTokenMaker(url => upd({ img: url }))]);
+      items.push(['📦 Save token to my library', () => saveTokenToLibrary(t)]);
       items.push(['Change colour…', () => { const i = el('input', { type: 'color', value: t.color }); i.onchange = () => upd({ color: i.value }); i.click(); }]);
     }
     if (isGM()) {
@@ -863,6 +864,7 @@
       el('button', { class: 'primary grow', text: '+ New character', onclick: () => newSheet(false) }),
       el('button', { class: 'pink grow', text: '⇩ Import', title: 'Import from cyberpunk2020character.com', onclick: openImportHelp })));
     if (isGM()) box.append(el('button', { text: '+ New NPC (only you can edit)', onclick: () => newSheet(true) }), el('button', { class: 'pink', text: '📚 NPC library (premade enemies)', onclick: openNpcLibrary }));
+    box.append(el('button', { class: 'ghost', text: '📦 My library (saved characters' + (isGM() ? ', NPCs' : '') + ' & tokens)', onclick: () => openLibrary() }));
     const list = Object.values(S.sheets).sort((a, b) => ((b.ownerId === me.id) - (a.ownerId === me.id)) || a.name.localeCompare(b.name));
     if (!list.length) box.append(el('p', { class: 'dim', text: "No characters yet. Make one, or click Import to bring yours over from cyberpunk2020character.com." }));
     for (const s of list) {
@@ -924,7 +926,7 @@
     const roleSel = el('select', { disabled: !ed, onchange: change(v => { s.role = v; }) }, ...Object.entries(N.ROLES).map(([k, r]) => el('option', { value: k, text: r.label, selected: k === s.role })), N.ROLES[s.role] ? null : el('option', { value: s.role, text: s.role, selected: true }));
     const wound = N.woundInfo(s.damage);
     const wallet = (label, body, color, sub) => el('div', { class: 'wallet', style: '--wc:' + color }, el('div', { class: 'wl', text: label }), body, sub ? el('div', { class: 'ws', text: sub }) : null);
-    const portraitBox = ed ? el('div', { class: 'col', style: 'gap:4px;align-items:center' }, portrait, el('button', { class: 'small ghost', text: '🪙 Token maker', title: 'Make a round token picture for this character', onclick: () => openTokenMaker(u => { s.portrait = u; saveSheetSoon(); renderSheetModal(false); }, { src: s.portrait || '' }) })) : portrait;
+    const portraitBox = ed ? el('div', { class: 'col', style: 'gap:4px;align-items:center' }, portrait, el('button', { class: 'small ghost', text: '📦 Save to library', title: 'Keep a copy in your library to use in other games', onclick: () => saveSheetToLibrary(S.sheets[s.id] || s) }), el('button', { class: 'small ghost', text: '🪙 Token maker', title: 'Make a round token picture for this character', onclick: () => openTokenMaker(u => { s.portrait = u; saveSheetSoon(); renderSheetModal(false); }, { src: s.portrait || '' }) })) : portrait;
     const head = el('div', { class: 'dossier full' }, portraitBox,
       el('div', { class: 'col grow', style: 'min-width:240px' },
         el('div', { class: 'dlabel', text: '▮▮ CHARACTER DOSSIER ▮▮' }),

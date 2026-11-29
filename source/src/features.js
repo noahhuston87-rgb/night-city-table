@@ -1442,3 +1442,92 @@
   { const sb = document.getElementById('talkSend'), ti = document.getElementById('talkInput');
     if (sb) sb.onclick = sendTalk; if (ti) ti.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendTalk(); } });
     const tb = document.querySelector('#tabs button[data-tab=talk]'); if (tb) tb.addEventListener('click', () => { tb.classList.remove('unread'); drawTalkKinds(); const l = $('#talklog'); if (l) l.scrollTop = l.scrollHeight; }); }
+
+  // ================= MY LIBRARY: characters, NPCs (DM) and tokens, kept on this device for every game =================
+  const LIB = { all: () => DB.all('library').catch(() => []), put: x => DB.put(x, 'library'), del: id => DB.del(id, 'library') };
+  async function libSave(kind, name, data, picSrc) {
+    const item = { id: N.uid ? N.uid() : Math.random().toString(36).slice(2, 12), kind, name: String(name || 'Untitled').slice(0, 80), ts: Date.now(), thumb: await talkThumb(picSrc || ''), data };
+    try { await LIB.put(item); toast('Saved "' + item.name + '" to your library'); } catch (e) { toast("Couldn't save to the library: " + (e && e.message || e), true); }
+  }
+  function saveSheetToLibrary(sh) {
+    if (!sh) return;
+    const data = N.clone(sh); delete data.id; delete data.ownerId; delete data.source;
+    libSave(!sh.ownerId && isGM() ? 'npc' : 'character', sh.name, data, sh.portrait);
+  }
+  function saveTokenToLibrary(t) {
+    const face = t.face > 0 && t.faces && t.faces[t.face - 1];
+    const sh = t.sheetId && S.sheets[t.sheetId];
+    const img = t.img || (sh && sh.portrait) || '';
+    libSave('token', t.name || (sh && sh.name) || 'Token', { name: t.name || (sh && sh.name) || 'Token', color: t.color, img, size: t.size, faces: t.faces || [], rot: t.rot || 0, flip: !!t.flip }, (face && face.img) || img);
+  }
+  function exportLibrary(items) {
+    const blob = new Blob([JSON.stringify({ type: 'nct-library', version: 1, items })], { type: 'application/json' });
+    const a = el('a', { href: URL.createObjectURL(blob), download: 'night-city-library.json' }); document.body.append(a); a.click(); a.remove();
+  }
+  function openLibrary(tab) {
+    const kinds = [['character', '🧍 Characters'], ...(isGM() ? [['npc', '👤 NPCs']] : []), ['token', '🪙 Tokens']];
+    let cur = kinds.some(k => k[0] === tab) ? tab : LS.get('nct-lib-tab', 'character'); if (!kinds.some(k => k[0] === cur)) cur = 'character';
+    const m = modal('📦 My library', true);
+    const q = el('input', { class: 'grow', placeholder: 'Search…' });
+    const tabs = el('div', { class: 'row', style: 'gap:4px' });
+    const grid = el('div', { class: 'libgrid' });
+    const imp = el('input', { type: 'file', accept: '.json', class: 'hidden', onchange: async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const j = JSON.parse(await f.text()); if (!j || j.type !== 'nct-library' || !Array.isArray(j.items)) throw new Error('not a library file');
+        let n = 0; for (const it of j.items) if (it && it.kind && it.data) { await LIB.put(Object.assign({}, it, { id: it.id || Math.random().toString(36).slice(2, 12) })); n++; }
+        toast('Added ' + n + ' item' + (n === 1 ? '' : 's') + ' to your library'); draw(); } catch (er) { toast("That isn't a Night City Table library file", true); } } });
+    const myTokens = () => { const mp = activeMap(); return mp ? Object.values(mp.tokens).filter(t => t.sheetId && S.sheets[t.sheetId] && S.sheets[t.sheetId].ownerId === me.id) : []; };
+    const useItem = (it, how) => {
+      if (it.kind === 'character' || it.kind === 'npc') {
+        const sh = Object.assign(N.blankSheet(isGM() && it.kind === 'npc' ? null : me.id), N.clone(it.data));
+        sh.id = N.blankSheet(null).id; sh.ownerId = isGM() && (it.kind === 'npc' || how === 'npc') ? null : me.id;
+        const before = new Set(Object.keys(S.sheets));
+        request({ type: 'sheet.upsert', sheet: sh });
+        if (how === 'place' && activeMap()) {
+          if (isGM()) placeToken({ name: sh.name, color: sh.ownerId ? me.color : '#ff2a6d', sheetId: sh.id });
+          else { const t0 = Date.now(); const iv = setInterval(() => { const n = Object.values(S.sheets).find(x => !before.has(x.id) && x.ownerId === me.id); if (n) { clearInterval(iv); placeToken({ name: n.name, color: me.color, sheetId: n.id }); } else if (Date.now() - t0 > 8000) clearInterval(iv); }, 200); } // the DM's app gives the new sheet its id
+        }
+        toast(sh.name + ' is now in this game' + (how === 'place' ? ' and on the map' : '')); return;
+      }
+      const d = it.data;
+      if (how === 'place') { if (!activeMap()) return toast('Put up a map first', true); placeToken({ name: d.name, color: d.color || '#ff2a6d', img: d.img, size: d.size || 1, faces: d.faces || [], rot: d.rot || 0, flip: !!d.flip }); toast('Placed ' + d.name); return; }
+      if (how === 'portrait') { const mine = Object.values(S.sheets).filter(x => x.ownerId === me.id); if (!mine.length) return toast('Make a character first', true); const sh = mine[0]; sh.portrait = d.img; request({ type: 'sheet.upsert', sheet: N.clone(sh) }); toast(sh.name + "'s picture changed"); return; }
+      const toks = myTokens(); if (!toks.length) return toast('Place your character on the map first (Sheets → Place)', true);
+      const apply = t => { request({ type: 'token.update', mapId: activeMap().id, id: t.id, patch: { img: d.img, faces: d.faces || [], face: 0, rot: d.rot || 0, flip: !!d.flip } }); if (d.size && d.size !== t.size) request({ type: 'token.update', mapId: activeMap().id, id: t.id, patch: { size: d.size } }); toast('Your token now uses "' + it.name + '"'); };
+      if (toks.length === 1) apply(toks[0]);
+      else { const mm = modal('Which token?'); mm.append(...toks.map(t => el('button', { style: 'width:100%;margin:3px 0', text: t.name || 'Token', onclick: () => { closeModal(); apply(t); } }))); }
+    };
+    const card = it => {
+      const acts = [];
+      if (it.kind === 'character') { acts.push(['Add to game', () => useItem(it)]); if (activeMap()) acts.push(['Add + place', () => useItem(it, 'place')]); if (isGM()) acts.push(['Add as NPC', () => useItem(it, 'npc')]); }
+      if (it.kind === 'npc') { acts.push(['Add to game', () => useItem(it)]); if (activeMap()) acts.push(['Add + place', () => useItem(it, 'place')]); }
+      if (it.kind === 'token') { if (isGM()) acts.push(['Place on map', () => useItem(it, 'place')]); acts.push(['Use on my token', () => useItem(it, 'apply')]); acts.push(['Use as my character picture', () => useItem(it, 'portrait')]); }
+      const sub = it.kind === 'token' ? ((it.data.faces || []).length ? (it.data.faces.length + 1) + ' faces' : 'token') + (it.data.size && it.data.size !== 1 ? ' · size ' + it.data.size : '')
+        : ((N.ROLES[it.data.role] || {}).label || it.data.role || '') + ' · REF ' + (((it.data.stats || {}).REF || {}).base ?? '?') + ' · BODY ' + (((it.data.stats || {}).BODY || {}).base ?? '?');
+      return el('div', { class: 'libcard' },
+        it.thumb ? el('img', { src: it.thumb }) : el('div', { class: 'libblank', text: (it.name || '?').slice(0, 2).toUpperCase() }),
+        el('div', { class: 'grow', style: 'min-width:0' }, el('b', { class: 'libname', text: it.name }), el('div', { class: 'dim', style: 'font-size:.75rem', text: sub }), el('div', { class: 'dim', style: 'font-size:.7rem', text: 'Saved ' + new Date(it.ts).toLocaleDateString() }),
+          el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px;margin-top:6px' }, ...acts.map(([l, f], i) => el('button', { class: 'small' + (i === 0 ? ' primary' : ''), text: l, onclick: f })),
+            el('button', { class: 'small ghost', text: '✎', title: 'Rename', onclick: () => askText('New name', it.name, async n => { if (!n) return; it.name = n.slice(0, 80); if (it.data && it.kind !== 'token') it.data.name = it.name; await LIB.put(it); openLibrary(cur); }) }),
+            el('button', { class: 'small ghost', text: '⬇', title: 'Download just this one', onclick: () => exportLibrary([it]) }),
+            el('button', { class: 'small ghost danger', text: '✕', title: 'Delete from your library', onclick: () => askConfirm('Delete "' + it.name + '" from your library?', 'This only removes your saved copy. Nothing in any game changes.', 'Delete', async () => { await LIB.del(it.id); openLibrary(cur); }) }))));
+    };
+    let items = [];
+    const draw = async () => {
+      items = await LIB.all();
+      tabs.textContent = ''; kinds.forEach(([k, l]) => tabs.append(el('button', { class: 'small' + (k === cur ? ' primary' : ''), text: l + ' (' + items.filter(i => i.kind === k).length + ')', onclick: () => { cur = k; LS.set('nct-lib-tab', k); draw(); } })));
+      const f = q.value.trim().toLowerCase();
+      const list = items.filter(i => i.kind === cur && (!f || i.name.toLowerCase().includes(f))).sort((a, b) => b.ts - a.ts);
+      grid.textContent = '';
+      if (!list.length) grid.append(el('p', { class: 'dim', text: cur === 'token' ? 'No saved tokens yet. Right-click a token on the map → "Save token to my library".' : cur === 'npc' ? 'No saved NPCs yet. Open an NPC\'s sheet and press "Save to library" under its picture.' : 'No saved characters yet. Open a character\'s sheet and press "Save to library" under the picture.' }));
+      list.forEach(it => grid.append(card(it)));
+    };
+    q.oninput = draw;
+    m.append(el('p', { class: 'dim', text: 'Your library is kept on this ' + (DESKTOP ? 'computer' : 'device') + ' and works in every game you join or host. Download it to move it to another device.' }),
+      el('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:8px' }, tabs, q),
+      grid,
+      el('div', { class: 'row', style: 'margin-top:12px;flex-wrap:wrap' },
+        el('button', { class: 'ghost', text: '⬇ Download whole library', onclick: async () => exportLibrary(await LIB.all()) }),
+        el('button', { class: 'ghost', text: '⬆ Load a library file…', onclick: () => imp.click() }), imp));
+    draw();
+  }

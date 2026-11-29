@@ -445,3 +445,10 @@ table.wt input{width:100%;padding:2px 4px}
 .talk-msg.narrator .talk-text{font-style:italic;color:var(--t)}
 #tabs button.unread{color:var(--yellow)}
 @media (max-width:760px){#tabs button[data-tab=talk]::before{content:'🎭'}}
+
+.libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;max-height:58vh;overflow:auto}
+.libcard{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--field);padding:8px}
+.libcard img,.libblank{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line);background:#0b0f1a}
+.libblank{display:flex;align-items:center;justify-content:center;color:var(--p);font-weight:700}
+.libname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:760px){.libgrid{grid-template-columns:1fr;max-height:none}}
