@@ -574,13 +574,13 @@
         if (!isGM && s.ownerId !== sender.id) return deny();
         out.ops.push({ type: 'sheet.delete', id: req.id }); return out;
       }
-      case 'ic.say': { // in-character talk: players speak as their own characters, the DM as anyone (or the narrator)
+      case 'ic.say': { // in-character talk: players speak as any player character, the DM as anyone (NPCs, narrator)
         const text = str(req.text || '', 2000).trim(); if (!text) return out;
         let name, sheetId = null;
         if (req.narrator) { if (!isGM) return deny('Only the DM can speak as the narrator'); name = 'Narrator'; }
         else if (req.sheetId) {
           const sh = state.sheets[req.sheetId]; if (!sh) return deny('That character is gone');
-          if (!isGM && sh.ownerId !== sender.id) return deny('You can only speak as your own characters');
+          if (!isGM && !sh.ownerId) return deny('Only the DM can speak as NPCs'); // players may speak as any player's character
           name = sh.name || 'Unknown'; sheetId = sh.id;
         } else if (isGM && req.name) name = str(req.name, 40);
         else name = (state.players[sender.id] && state.players[sender.id].name) || 'Someone';

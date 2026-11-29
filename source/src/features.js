@@ -1388,9 +1388,10 @@
     const sel = $('#talkAs'); if (!sel || !S) return;
     const keep = sel.value || LS.get('nct-talk-as-' + S.id, '');
     const mine = Object.values(S.sheets).filter(s => s.ownerId === me.id);
-    const opts = mine.map(s => [s.id, s.name || 'My character']);
-    if (isGM()) { const npcs = Object.values(S.sheets).filter(s => !s.ownerId); const pcs = Object.values(S.sheets).filter(s => s.ownerId && s.ownerId !== me.id);
-      opts.push(['@narrator', '📜 Narrator'], ...npcs.map(s => [s.id, '👤 ' + (s.name || 'NPC')]), ...pcs.map(s => [s.id, '🧍 ' + (s.name || 'PC')]), ['@custom', '✏ Someone else (type a name)…']); }
+    const pcs = Object.values(S.sheets).filter(s => s.ownerId && s.ownerId !== me.id); // other players' characters: anyone can speak as them
+    const opts = mine.map(s => [s.id, s.name || 'My character']).concat(pcs.map(s => [s.id, '🧍 ' + (s.name || 'PC')]));
+    if (isGM()) { const npcs = Object.values(S.sheets).filter(s => !s.ownerId);
+      opts.unshift(['@narrator', '📜 Narrator']); opts.push(...npcs.map(s => [s.id, '👤 ' + (s.name || 'NPC')]), ['@custom', '✏ Someone else (type a name)…']); }
     if (!opts.length) opts.push(['@me', me.name + ' (no character yet)']);
     const sig = opts.map(o => o.join(':')).join('|'); if (sel.dataset.sig === sig) return; sel.dataset.sig = sig;
     sel.textContent = ''; opts.forEach(([v, l]) => sel.append(el('option', { value: v, text: l })));
