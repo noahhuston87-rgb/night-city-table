@@ -20,7 +20,7 @@ jobs:
         include:
           - os: windows-latest
             args: ""
-          - os: macos-latest
+          - os: macos-15-intel  # Intel Mac runners: the Apple-chip ones are often short on capacity; still builds a universal app
             args: "--target universal-apple-darwin"
     runs-on: ${{ matrix.os }}
     steps:
@@ -30,7 +30,7 @@ jobs:
           node-version: 20
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+          targets: ${{ startsWith(matrix.os, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
       - uses: Swatinem/rust-cache@v2
         with:
           workspaces: src-tauri
