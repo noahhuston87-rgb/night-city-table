@@ -195,14 +195,14 @@ h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:.08em;text-transform
 .wbox.f{background:var(--red);border-color:var(--red);box-shadow:0 0 6px color-mix(in srgb,var(--red) 60%,transparent)}
 .spgrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;text-align:center;font-size:.8rem}
 .spgrid input{width:100%;text-align:center}
-.skills{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:2px}
-.sk{display:grid;grid-template-columns:1fr 68px 52px 34px 30px;gap:6px;align-items:center;padding:2px 4px}
+.skills{max-height:62vh;overflow:auto;columns:2 340px;column-gap:14px}
+.sk{display:grid;grid-template-columns:minmax(0,1fr) 46px 30px 30px;gap:6px;align-items:center;padding:1px 4px}
 .sk:hover{background:color-mix(in srgb,var(--p) 8%,transparent)}
 .sk.trained .n{color:var(--p);font-weight:700}
 .sk .n{color:var(--dim);font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sk .s{font-size:.75rem;color:var(--s);font-family:var(--mono)}
 .sk .t{font-family:var(--display);font-weight:700;text-align:center;color:var(--p)}
-.sk input{width:52px;padding:2px 4px;text-align:center}
+.sk input{width:46px;padding:1px 4px;text-align:center}
 table.wt{width:100%;border-collapse:collapse;font-size:.85rem}
 table.wt th{color:var(--dim);font-weight:600;text-align:left;border-bottom:1px solid var(--line);padding:3px;text-transform:uppercase;font-size:.72rem}
 table.wt td{padding:3px;border-bottom:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
@@ -454,7 +454,17 @@ table.wt input{width:100%;padding:2px 4px}
 @media (max-width:760px){.libgrid{grid-template-columns:1fr;max-height:none}}
 
 .sheet-editbtn{position:absolute;top:10px;right:56px;padding:8px 14px;z-index:2}
-.sk.editing{grid-template-columns:minmax(0,1fr) 68px 52px 34px auto}
+.sk.editing{grid-template-columns:minmax(0,1fr) 62px 46px 30px auto}
 .modal{position:relative}
 .sk .skname{width:100%;min-width:0;padding:2px 6px;font-size:inherit;text-align:left}
 @media (max-width:760px){.sheet-editbtn{position:static;width:100%;margin:6px 0}}
+
+.skgroup{break-inside:avoid;border:1px solid var(--line);margin:0 0 10px;padding:4px 4px 6px;background:color-mix(in srgb,var(--field) 60%,transparent)}
+.skgroup.special{border-color:var(--s)}
+.skhead{display:flex;align-items:center;gap:8px;padding:4px 6px 6px;border-bottom:1px solid var(--line);margin-bottom:4px;cursor:pointer;user-select:none;font-size:.85rem;letter-spacing:.08em}
+.skgroup.shut .skhead{border-bottom:0;margin-bottom:0;padding-bottom:4px}
+.skhead b{color:var(--p)}
+.skhead .fold{color:var(--d);width:10px}
+.skhead .skstat{font-family:var(--display);font-weight:700;color:#000;background:var(--p);padding:0 7px;border-radius:2px}
+.skhead .dim{margin-left:auto;font-size:.72rem;letter-spacing:0}
+@media (max-width:760px){.skills{columns:1;max-height:none}}

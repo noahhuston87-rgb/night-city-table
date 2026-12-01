@@ -997,28 +997,53 @@
     const skillRows = el('div', { class: 'skills' });
     const filter = el('input', { id: 'skFilter', placeholder: 'Find skill…', class: 'grow', value: keepFilter });
     const trained = el('input', { id: 'skTrained', type: 'checkbox', checked: keepTrained });
+    const STAT_ORDER = ['ATTR', 'BODY', 'COOL', 'EMP', 'INT', 'REF', 'TECH', 'LUCK', 'MA'];
+    const collapsed = new Set(LS.get('nct-sk-collapsed', []));
     const fillSkills = () => {
       skillRows.textContent = ''; const q = filter.value.trim().toLowerCase();
-      s.skills.forEach((sk, idx) => {
-        if (q && !sk.name.toLowerCase().includes(q)) return;
-        if (trained.checked && !sk.value) return;
-        const tot = N.skillTotal(s, sk);
-        const rename = v => { v = String(v || '').trim(); if (!v || v === sk.name) return; const old = sk.name; sk.name = v; s.weapons.forEach(w => { if (String(w.skill).toLowerCase() === old.toLowerCase()) w.skill = v; }); };
-        skillRows.appendChild(el('div', { class: 'sk' + (sk.value ? ' trained' : '') + (ed ? ' editing' : '') },
-          ed ? el('input', { class: 'n skname', value: sk.name, title: 'Rename this skill', onchange: change(rename) }) : el('span', { class: 'n', text: sk.name, title: sk.name }),
-          ed ? el('select', { onchange: change(v => { sk.stat = v; }), style: 'padding:1px;font-size:12px' }, el('option', { value: '', text: '—' }), ...N.STATS.map(st => el('option', { value: st, text: st, selected: st === sk.stat }))) : el('span', { class: 's', text: sk.stat || '—' }),
-          el('input', { type: 'number', value: sk.value, min: 0, max: 20, disabled: !ed, onchange: change(v => { sk.value = v; }) }),
-          el('span', { class: 't', text: String(tot), title: 'Skill + stat' }),
-          ed ? el('button', { class: 'small ghost danger', text: '✕', title: 'Delete this skill (click twice)', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; b.classList.remove('ghost'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕'; b.classList.add('ghost'); } }, 3000); return; } s.skills.splice(idx, 1); saveSheetSoon(); renderSheetModal(false); toast('Deleted ' + sk.name); } })
-            : el('button', { class: 'small', text: '🎲', title: 'Roll 1d10! + ' + tot, onclick: () => rollReq('1d10!' + sign(tot), s.name + ': ' + sk.name + ' (' + (sk.stat ? sk.stat + ' ' + N.effStat(s, sk.stat) + ' + ' : '') + sk.value + ')') })));
-      });
+      const ra = N.ROLES[s.role];
+      // the role's special ability first, rolled like a skill
+      if (ra && (!q || ra.ability.toLowerCase().includes(q)) && (!trained.checked || s.specialAbility)) {
+        const st = ra.stat, tot = (Number(s.specialAbility) || 0) + (st ? N.effStat(s, st) : 0);
+        skillRows.appendChild(el('div', { class: 'skgroup special' }, el('div', { class: 'skhead' }, el('b', { text: 'SPECIAL ABILITY' }), el('span', { class: 'dim', text: ra.label })),
+          el('div', { class: 'sk trained' }, el('span', { class: 'n', text: ra.ability + (st ? ' (+' + st + ')' : '') }),
+            el('input', { type: 'number', value: s.specialAbility, min: 0, max: 10, disabled: !ed, onchange: change(v => { s.specialAbility = v; }) }),
+            el('span', { class: 't', text: String(tot) }),
+            el('button', { class: 'small', text: '🎲', title: 'Roll 1d10! + ' + tot, onclick: () => rollReq('1d10!' + sign(tot), s.name + ': ' + ra.ability + ' (' + s.specialAbility + (st ? ' + ' + st + ' ' + N.effStat(s, st) : '') + ')') }))));
+      }
+      const groups = {};
+      s.skills.forEach((sk, idx) => { const g = sk.stat || '—'; (groups[g] = groups[g] || []).push([sk, idx]); });
+      const order = STAT_ORDER.filter(g => groups[g]).concat(Object.keys(groups).filter(g => !STAT_ORDER.includes(g)));
+      for (const g of order) {
+        const rows = groups[g].filter(([sk]) => (!q || sk.name.toLowerCase().includes(q)) && (!trained.checked || sk.value)).sort((x, y) => x[0].name.localeCompare(y[0].name));
+        if (!rows.length) continue;
+        const nTrained = groups[g].filter(([sk]) => sk.value).length;
+        const shut = collapsed.has(g) && !q;
+        const box = el('div', { class: 'skgroup' + (shut ? ' shut' : '') },
+          el('div', { class: 'skhead', title: 'Click to fold or unfold', onclick: () => { collapsed.has(g) ? collapsed.delete(g) : collapsed.add(g); LS.set('nct-sk-collapsed', [...collapsed]); fillSkills(); } },
+            el('span', { class: 'fold', text: shut ? '▸' : '▾' }), el('b', { text: g === '—' ? 'NO STAT' : g }),
+            g !== '—' ? el('span', { class: 'skstat', text: String(N.effStat(s, g)) }) : null,
+            el('span', { class: 'dim', text: nTrained + ' / ' + groups[g].length + ' trained' })));
+        if (!shut) for (const [sk, idx] of rows) {
+          const tot = N.skillTotal(s, sk);
+          const rename = v => { v = String(v || '').trim(); if (!v || v === sk.name) return; const old = sk.name; sk.name = v; s.weapons.forEach(w => { if (String(w.skill).toLowerCase() === old.toLowerCase()) w.skill = v; }); };
+          box.appendChild(el('div', { class: 'sk' + (sk.value ? ' trained' : '') + (ed ? ' editing' : '') },
+            ed ? el('input', { class: 'n skname', value: sk.name, title: 'Rename this skill', onchange: change(rename) }) : el('span', { class: 'n', text: sk.name, title: sk.name }),
+            ed ? el('select', { title: 'Which stat this skill uses (moves it to that group)', onchange: change(v => { sk.stat = v; }), style: 'padding:1px;font-size:12px' }, el('option', { value: '', text: '—' }), ...N.STATS.map(st => el('option', { value: st, text: st, selected: st === sk.stat }))) : null,
+            el('input', { type: 'number', value: sk.value, min: 0, max: 20, disabled: !ed, title: 'Skill level', onchange: change(v => { sk.value = v; }) }),
+            el('span', { class: 't', text: String(tot), title: 'Skill + ' + (sk.stat || 'no stat') }),
+            ed ? el('button', { class: 'small ghost danger', text: '✕', title: 'Delete this skill (click twice)', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; b.classList.remove('ghost'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕'; b.classList.add('ghost'); } }, 3000); return; } s.skills.splice(idx, 1); saveSheetSoon(); renderSheetModal(false); toast('Deleted ' + sk.name); } })
+              : el('button', { class: 'small', text: '🎲', title: 'Roll 1d10! + ' + tot, onclick: () => rollReq('1d10!' + sign(tot), s.name + ': ' + sk.name + ' (' + (sk.stat ? sk.stat + ' ' + N.effStat(s, sk.stat) + ' + ' : '') + sk.value + ')') })));
+        }
+        skillRows.appendChild(box);
+      }
       if (!skillRows.children.length) skillRows.appendChild(el('div', { class: 'dim', text: trained.checked ? 'No trained skills match. Untick "trained only" to see all.' : 'No skills match.' }));
     };
     filter.oninput = fillSkills; trained.onchange = fillSkills; fillSkills();
     const newSk = el('input', { placeholder: 'New skill name, e.g. Expert: Ripperdoc', class: 'grow' });
     const newSkStat = el('select', { title: 'Which stat this skill adds' }, ...N.STATS.map(st => el('option', { value: st, text: st, selected: st === 'INT' })), el('option', { value: '', text: 'no stat' }));
     newSk.oninput = () => { const g = N.SKILL_STAT[newSk.value.trim().toLowerCase()]; if (g) newSkStat.value = g; };
-    const skillBox = el('div', { class: 'box' }, el('h3', { text: 'SKILLS · 🎲 ROLLS 1D10! + SKILL + STAT' }),
+    const skillBox = el('div', { class: 'box' }, el('h3', { text: 'SKILLS BY STAT · 🎲 ROLLS 1D10! + SKILL + STAT' }),
       el('div', { class: 'row', style: 'margin-bottom:6px' }, filter, el('label', { class: 'row' }, trained, 'trained only')), skillRows,
       ed ? el('div', { class: 'row', style: 'margin-top:6px;flex-wrap:wrap' }, newSk, el('label', { text: 'Uses' }), newSkStat, el('button', { class: 'small primary', text: '+ Add skill', onclick: () => { const n = newSk.value.trim(); if (!n) return toast('Type a name for the skill', true); if (s.skills.some(k => k.name.toLowerCase() === n.toLowerCase())) return toast('This character already has "' + n + '"', true); s.skills.push({ name: n, stat: newSkStat.value, value: 1 }); s.skills.sort((a, b) => a.name.localeCompare(b.name)); saveSheetSoon(); renderSheetModal(false); toast('Added ' + n); } })) : null,
       ed ? el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:6px', text: 'Editing: rename a skill by typing over its name, pick the stat it uses, set its level, or ✕ to delete it.' }) : null);
