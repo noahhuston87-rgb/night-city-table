@@ -47,13 +47,13 @@ console.log('notepad saved locally:', await pl.evaluate(c=>localStorage.getItem(
 // --- audio ---
 await gm.bringToFront(); await gm.click('#tabs button[data-tab=audio]'); await sleep(100);
 const [fc]=await Promise.all([gm.waitForEvent('filechooser'), gm.click('#audioPane >> text=Upload sounds')]); await fc.setFiles('test/beep.wav'); await sleep(800);
-await gm.fill('#audioPane input >> nth=0','Afterlife'); await gm.fill('#audioPane input >> nth=1','https://www.youtube.com/watch?v=x'); await gm.click('#audioPane >> text=+ Add music link'); await sleep(200);
-console.log('youtube link refused:', (await gm.textContent('#toast')).toLowerCase().includes('not an audio file'));
+await gm.fill('#audioPane input >> nth=0','Afterlife'); await gm.fill('#audioPane input >> nth=1','https://www.youtube.com/@somechannel'); await gm.click('#audioPane >> text=+ Add music link'); await sleep(200);
+console.log('non-song YouTube page refused:', (await gm.textContent('#toast')).toLowerCase().includes("isn't a song"));
 await gm.fill('#audioPane input >> nth=0','Afterlife'); await gm.fill('#audioPane input >> nth=1','http://localhost:8123/beep.wav'.replace('http://','https://')); await gm.click('#audioPane >> text=+ Add music link'); await sleep(200);
 await gm.screenshot({path:'test/f-audio.png'});
 await gm.click('.soundgrid button >> nth=0'); await sleep(1200);
 await pl.bringToFront(); await sleep(300);
-console.log('player received + cached the sound file:', await pl.evaluate(()=>new Promise(res=>{ const r=indexedDB.open('night-city-table',3); r.onsuccess=()=>{ const t=r.result.transaction('audiocache','readonly').objectStore('audiocache').getAll(); t.onsuccess=()=>res(t.result.length+' file(s), '+(t.result[0]&&t.result[0].data.slice(0,15))); }; })));
+console.log('player received + cached the sound file:', await pl.evaluate(()=>new Promise(res=>{ const r=indexedDB.open('night-city-table',4); r.onsuccess=()=>{ const t=r.result.transaction('audiocache','readonly').objectStore('audiocache').getAll(); t.onsuccess=()=>res(t.result.length+' file(s), '+(t.result[0]&&t.result[0].data.slice(0,15))); }; })));
 await gm.bringToFront(); await gm.click('.track button[title="Play for everyone"]'); await sleep(300);
 await pl.bringToFront(); await sleep(300);
 console.log('player now-playing bar:', await pl.textContent('#nowplaying'));

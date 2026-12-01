@@ -881,7 +881,7 @@
     const s = N.blankSheet(npc ? null : me.id); s.name = npc ? 'New NPC' : (me.name ? me.name + "'s character" : 'New Character');
     if (isGM()) s.ownerId = npc ? null : me.id;
     pendingOpen = s.name; request({ type: 'sheet.upsert', sheet: s });
-    setTimeout(() => { const f = Object.values(S.sheets).filter(x => x.name === s.name).sort((a, b) => b.updatedAt - a.updatedAt)[0]; if (f) openSheetModal(f.id); }, role === 'host' ? 30 : 700);
+    setTimeout(() => { const f = Object.values(S.sheets).filter(x => x.name === s.name).sort((a, b) => b.updatedAt - a.updatedAt)[0]; if (f) openSheetModal(f.id, true); }, role === 'host' ? 30 : 700);
   }
   let pendingOpen = null;
 
@@ -897,9 +897,10 @@
   // ================= CHARACTER SHEET =================
   let openSheet = null; // draft being edited
   let sheetSaveTimer = null;
-  function openSheetModal(id) {
+  let sheetEditing = false; // sheets open locked; press ✏ Edit to change anything
+  function openSheetModal(id, editing) {
     const s = S.sheets[id]; if (!s) return;
-    openSheet = N.clone(s);
+    openSheet = N.clone(s); sheetEditing = !!editing;
     renderSheetModal(true);
   }
   function refreshOpenSheet(fresh) {
@@ -912,11 +913,15 @@
   const STAT_DESC = { INT: 'Intelligence: problem solving, memory', REF: 'Reflexes: speed, aim, reactions', TECH: 'Technical ability: building, fixing', COOL: 'Cool: calm under pressure', ATTR: 'Attractiveness: looks, charisma', LUCK: 'Luck: fortune when it counts', MA: 'Movement: running speed', BODY: 'Body: strength, toughness', EMP: 'Empathy: relating to people' };
   function renderSheetModal(first) {
     const s = openSheet; if (!s) return;
-    const ed = canEditSheet(S.sheets[s.id] || s);
+    const canEd = canEditSheet(S.sheets[s.id] || s);
+    const ed = canEd && sheetEditing;
     const prev = $('#overlay'); const scroll = prev ? prev.scrollTop : 0; const skScroll = prev && $('.skills', prev) ? $('.skills', prev).scrollTop : 0;
     const keepFilter = prev && $('#skFilter', prev) ? $('#skFilter', prev).value : '';
     const keepTrained = prev && $('#skTrained', prev) ? $('#skTrained', prev).checked : !ed;
-    const m = modal((ed ? '' : '👁 ') + s.name, true); const ov = $('#overlay');
+    const m = modal((canEd ? (ed ? '✏ ' : '🔒 ') : '👁 ') + s.name, true); const ov = $('#overlay');
+    if (canEd) { const eb = el('button', { class: ed ? 'primary sheet-editbtn' : 'pink sheet-editbtn', text: ed ? '✓ Done editing' : '✏ Edit sheet', title: ed ? 'Lock the sheet again' : 'Unlock the sheet to change it',
+      onclick: () => { const a = document.activeElement; if (a && a.blur) a.blur(); setTimeout(() => { sheetEditing = !ed; if (!sheetEditing) { clearTimeout(sheetSaveTimer); request({ type: 'sheet.upsert', sheet: N.clone(openSheet) }); } renderSheetModal(false); }, 0); } });
+      const h2 = m.querySelector('h2'); if (h2) h2.after(eb); else m.prepend(eb); }
     const change = (fn, rerender) => e => { fn(e.target.type === 'number' ? Number(e.target.value) : (e.target.type === 'checkbox' ? e.target.checked : e.target.value)); saveSheetSoon(); if (rerender !== false) renderSheetModal(false); };
     const inp = (val, fn, attrs) => el('input', Object.assign({ value: val, disabled: !ed, onchange: change(fn) }, attrs || {}));
     const d = N.derived(s);
@@ -926,15 +931,15 @@
     const roleSel = el('select', { disabled: !ed, onchange: change(v => { s.role = v; }) }, ...Object.entries(N.ROLES).map(([k, r]) => el('option', { value: k, text: r.label, selected: k === s.role })), N.ROLES[s.role] ? null : el('option', { value: s.role, text: s.role, selected: true }));
     const wound = N.woundInfo(s.damage);
     const wallet = (label, body, color, sub) => el('div', { class: 'wallet', style: '--wc:' + color }, el('div', { class: 'wl', text: label }), body, sub ? el('div', { class: 'ws', text: sub }) : null);
-    const portraitBox = ed ? el('div', { class: 'col', style: 'gap:4px;align-items:center' }, portrait, el('button', { class: 'small ghost', text: '📦 Save to library', title: 'Keep a copy in your library to use in other games', onclick: () => saveSheetToLibrary(S.sheets[s.id] || s) }), el('button', { class: 'small ghost', text: '🪙 Token maker', title: 'Make a round token picture for this character', onclick: () => openTokenMaker(u => { s.portrait = u; saveSheetSoon(); renderSheetModal(false); }, { src: s.portrait || '' }) })) : portrait;
+    const portraitBox = canEd ? el('div', { class: 'col', style: 'gap:4px;align-items:center' }, portrait, el('button', { class: 'small ghost', text: '📦 Save to library', title: 'Keep a copy in your library to use in other games', onclick: () => saveSheetToLibrary(S.sheets[s.id] || s) }), !ed ? null : el('button', { class: 'small ghost', text: '🪙 Token maker', title: 'Make a round token picture for this character', onclick: () => openTokenMaker(u => { s.portrait = u; saveSheetSoon(); renderSheetModal(false); }, { src: s.portrait || '' }) })) : portrait;
     const head = el('div', { class: 'dossier full' }, portraitBox,
       el('div', { class: 'col grow', style: 'min-width:240px' },
         el('div', { class: 'dlabel', text: '▮▮ CHARACTER DOSSIER ▮▮' }),
         inp(s.name, v => { s.name = v; }, { class: 'dname', placeholder: 'Name' }),
         el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Handle' }), inp(s.handle, v => { s.handle = v; }, { class: 'grow', style: 'min-width:120px' }), el('label', { text: 'Role' }), roleSel),
         el('div', { class: 'row', style: 'flex-wrap:wrap' },
-          isGM() ? el('label', { text: 'Owner' }) : null,
-          isGM() ? el('select', { onchange: e => { s.ownerId = e.target.value || null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: '', text: 'NPC (DM only)' }), ...Object.values(S.players).map(p => el('option', { value: p.id, text: p.name, selected: p.id === s.ownerId }))) : el('span', { class: 'dim', text: 'Player: ' + (s.ownerId ? playerName(s.ownerId) : 'NPC') }),
+          isGM() && ed ? el('label', { text: 'Owner' }) : null,
+          isGM() && ed ? el('select', { onchange: e => { s.ownerId = e.target.value || null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: '', text: 'NPC (DM only)' }), ...Object.values(S.players).map(p => el('option', { value: p.id, text: p.name, selected: p.id === s.ownerId }))) : el('span', { class: 'dim', text: 'Player: ' + (s.ownerId ? playerName(s.ownerId) : 'NPC') }),
           s.source ? el('span', { class: 'dim', style: 'font-size:.75rem', text: 'Imported from ' + s.source.site + ' ' + ago(s.source.importedAt) }) : null)),
       el('div', { class: 'wallets' },
         wallet('Eddies €$', inp(s.eddies, v => { s.eddies = v; }, { type: 'number', class: 'wv' }), 'var(--green)'),
@@ -998,20 +1003,25 @@
         if (q && !sk.name.toLowerCase().includes(q)) return;
         if (trained.checked && !sk.value) return;
         const tot = N.skillTotal(s, sk);
-        skillRows.appendChild(el('div', { class: 'sk' + (sk.value ? ' trained' : '') },
-          el('span', { class: 'n', text: sk.name, title: sk.name }),
+        const rename = v => { v = String(v || '').trim(); if (!v || v === sk.name) return; const old = sk.name; sk.name = v; s.weapons.forEach(w => { if (String(w.skill).toLowerCase() === old.toLowerCase()) w.skill = v; }); };
+        skillRows.appendChild(el('div', { class: 'sk' + (sk.value ? ' trained' : '') + (ed ? ' editing' : '') },
+          ed ? el('input', { class: 'n skname', value: sk.name, title: 'Rename this skill', onchange: change(rename) }) : el('span', { class: 'n', text: sk.name, title: sk.name }),
           ed ? el('select', { onchange: change(v => { sk.stat = v; }), style: 'padding:1px;font-size:12px' }, el('option', { value: '', text: '—' }), ...N.STATS.map(st => el('option', { value: st, text: st, selected: st === sk.stat }))) : el('span', { class: 's', text: sk.stat || '—' }),
           el('input', { type: 'number', value: sk.value, min: 0, max: 20, disabled: !ed, onchange: change(v => { sk.value = v; }) }),
           el('span', { class: 't', text: String(tot), title: 'Skill + stat' }),
-          el('button', { class: 'small', text: '🎲', title: 'Roll 1d10! + ' + tot, onclick: () => rollReq('1d10!' + sign(tot), s.name + ': ' + sk.name + ' (' + (sk.stat ? sk.stat + ' ' + N.effStat(s, sk.stat) + ' + ' : '') + sk.value + ')') })));
+          ed ? el('button', { class: 'small ghost danger', text: '✕', title: 'Delete this skill (click twice)', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Delete?'; b.classList.remove('ghost'); setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕'; b.classList.add('ghost'); } }, 3000); return; } s.skills.splice(idx, 1); saveSheetSoon(); renderSheetModal(false); toast('Deleted ' + sk.name); } })
+            : el('button', { class: 'small', text: '🎲', title: 'Roll 1d10! + ' + tot, onclick: () => rollReq('1d10!' + sign(tot), s.name + ': ' + sk.name + ' (' + (sk.stat ? sk.stat + ' ' + N.effStat(s, sk.stat) + ' + ' : '') + sk.value + ')') })));
       });
       if (!skillRows.children.length) skillRows.appendChild(el('div', { class: 'dim', text: trained.checked ? 'No trained skills match. Untick "trained only" to see all.' : 'No skills match.' }));
     };
     filter.oninput = fillSkills; trained.onchange = fillSkills; fillSkills();
-    const newSk = el('input', { placeholder: 'Custom skill name, e.g. Expert: Ripperdoc' , class: 'grow' });
+    const newSk = el('input', { placeholder: 'New skill name, e.g. Expert: Ripperdoc', class: 'grow' });
+    const newSkStat = el('select', { title: 'Which stat this skill adds' }, ...N.STATS.map(st => el('option', { value: st, text: st, selected: st === 'INT' })), el('option', { value: '', text: 'no stat' }));
+    newSk.oninput = () => { const g = N.SKILL_STAT[newSk.value.trim().toLowerCase()]; if (g) newSkStat.value = g; };
     const skillBox = el('div', { class: 'box' }, el('h3', { text: 'SKILLS · 🎲 ROLLS 1D10! + SKILL + STAT' }),
       el('div', { class: 'row', style: 'margin-bottom:6px' }, filter, el('label', { class: 'row' }, trained, 'trained only')), skillRows,
-      ed ? el('div', { class: 'row', style: 'margin-top:6px' }, newSk, el('button', { class: 'small', text: '+ Add', onclick: () => { const n = newSk.value.trim(); if (!n) return; s.skills.push({ name: n, stat: N.SKILL_STAT[n.toLowerCase()] || 'INT', value: 1 }); s.skills.sort((a, b) => a.name.localeCompare(b.name)); saveSheetSoon(); renderSheetModal(false); } })) : null);
+      ed ? el('div', { class: 'row', style: 'margin-top:6px;flex-wrap:wrap' }, newSk, el('label', { text: 'Uses' }), newSkStat, el('button', { class: 'small primary', text: '+ Add skill', onclick: () => { const n = newSk.value.trim(); if (!n) return toast('Type a name for the skill', true); if (s.skills.some(k => k.name.toLowerCase() === n.toLowerCase())) return toast('This character already has "' + n + '"', true); s.skills.push({ name: n, stat: newSkStat.value, value: 1 }); s.skills.sort((a, b) => a.name.localeCompare(b.name)); saveSheetSoon(); renderSheetModal(false); toast('Added ' + n); } })) : null,
+      ed ? el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:6px', text: 'Editing: rename a skill by typing over its name, pick the stat it uses, set its level, or ✕ to delete it.' }) : null);
 
     // weapons
     const wt = el('table', { class: 'wt' }, el('tr', null, ...['Weapon', 'Type', 'WA', 'Damage', 'ROF', 'Mag', 'Left', 'Spare mags', 'Range', 'Skill', ''].map(h => el('th', { text: h }))));
@@ -1033,11 +1043,11 @@
 
     // macros & toggles
     const macBox = el('div', { class: 'box full' }, el('h3', { text: 'MACROS & ROLL TOGGLES' }),
-      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, ...(s.macros || []).map(mc => el('button', { class: 'small primary', style: 'text-transform:none', title: mc.formula + (ed ? ' (right-click to edit)' : ''), text: '▶ ' + mc.name, onclick: () => runMacro(s, mc), oncontextmenu: e => { e.preventDefault(); if (ed) editMacroDialog(s, mc, () => openSheetModal(s.id)); } })),
-        ed ? el('button', { class: 'small ghost', text: '+ New macro', onclick: () => editMacroDialog(s, null, () => openSheetModal(s.id)) }) : null),
+      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, ...(s.macros || []).map(mc => el('button', { class: 'small primary', style: 'text-transform:none', title: mc.formula + (ed ? ' (right-click to edit)' : ''), text: '▶ ' + mc.name, onclick: () => runMacro(s, mc), oncontextmenu: e => { e.preventDefault(); if (ed) editMacroDialog(s, mc, () => openSheetModal(s.id, true)); } })),
+        ed ? el('button', { class: 'small ghost', text: '+ New macro', onclick: () => editMacroDialog(s, null, () => openSheetModal(s.id, true)) }) : null),
       el('div', { class: 'dim', style: 'font-size:.78rem;margin:8px 0 4px', text: 'Toggles: switched-on ones (●) are added to attacks and damage rolls automatically.' }),
       modChips(s, ed, () => { saveSheetSoon(); renderSheetModal(false); }),
-      ed ? el('button', { class: 'small ghost', style: 'margin-top:6px', text: 'Edit toggles…', onclick: () => editModsDialog(s, () => openSheetModal(s.id)) }) : null);
+      ed ? el('button', { class: 'small ghost', style: 'margin-top:6px', text: 'Edit toggles…', onclick: () => editModsDialog(s, () => openSheetModal(s.id, true)) }) : null);
     // cyberware & gear
     const listBox = (title, arr, cols, add) => el('div', { class: 'box' }, el('h3', { text: title }),
       el('div', { class: 'list-ed' }, ...(arr.length ? arr.map((it, i) => el('div', { class: 'r' + (cols.length === 3 ? ' cw' : '') }, ...cols.map(([k, ph, w]) => inp(it[k], v => { it[k] = v; }, { placeholder: ph, style: w ? 'width:' + w : '' })),
@@ -1058,7 +1068,7 @@
     m.appendChild(el('div', { class: 'sheet' }, head, tabBar, ...body, foot));
     openSheet = s;
     ov.scrollTop = scroll; const sk = $('.skills', ov); if (sk) sk.scrollTop = skScroll;
-    if (!ed && first) toast("You can view this character but only its owner or the DM can change it.");
+    if (!canEd && first) toast("You can view this character but only its owner or the DM can change it.");
   }
 
   // ================= IMPORT (cyberpunk2020character.com) =================
