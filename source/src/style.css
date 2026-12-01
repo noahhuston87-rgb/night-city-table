@@ -468,3 +468,32 @@ table.wt input{width:100%;padding:2px 4px}
 .skhead .skstat{font-family:var(--display);font-weight:700;color:#000;background:var(--p);padding:0 7px;border-radius:2px}
 .skhead .dim{margin-left:auto;font-size:.72rem;letter-spacing:0}
 @media (max-width:760px){.skills{columns:1;max-height:none}}
+
+.cyber-sum{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 8px}
+.cyber-sum .cs{border:1px solid var(--line);padding:6px 10px;display:flex;flex-direction:column;min-width:110px;background:var(--field)}
+.cyber-sum .cs span{font-size:.68rem;color:var(--d);letter-spacing:.08em}
+.cyber-sum .cs b{color:var(--p);font-family:var(--display);font-size:1.1rem}
+.cyber-sum .cs.bad b{color:var(--red)}
+.cybergrid{columns:2 380px;column-gap:14px}
+.cyw{padding:6px 8px;border-bottom:1px solid var(--line)}
+.cyw:last-child{border-bottom:0}
+.cyw.off{opacity:.5}
+.cyw-top{display:flex;gap:8px;align-items:center}
+.cyw-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:.7rem;border:1px solid var(--line);padding:1px 6px;color:var(--t)}
+.tag.warn{border-color:var(--yellow,#ffd400);color:var(--yellow,#ffd400)}
+.tag.good{border-color:var(--p);color:var(--p)}
+.cyw-notes{font-size:.8rem;color:var(--d);margin-top:3px}
+.cyw.edit .cyw-fields{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px}
+.cyw-fields label{display:flex;flex-direction:column;font-size:.68rem;color:var(--d);gap:2px}
+.cyw-fields label.wide{flex:1 1 100%}
+.cyw-fields input,.cyw-fields select{font-size:.85rem}
+.switch{position:relative;width:36px;height:20px;flex:none}
+.switch input{opacity:0;width:0;height:0}
+.switch span{position:absolute;inset:0;border:1px solid var(--line);background:#000;border-radius:10px;cursor:pointer}
+.switch span::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:var(--d);transition:.15s}
+.switch input:checked+span{border-color:var(--p)}
+.switch input:checked+span::after{left:18px;background:var(--p)}
+@media (max-width:760px){.cybergrid{columns:1}}
+.cy-cat{max-width:150px}
+.cyw.edit .row>input.grow{min-width:0}

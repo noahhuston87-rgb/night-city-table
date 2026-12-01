@@ -310,7 +310,7 @@
     if (!S) { $('#campTitle').textContent = 'Connecting to game ' + (joinCode || ''); draw(); return; }
     $('#campTitle').textContent = S.name;
     $('#inviteBtn').classList.toggle('hidden', !isGM());
-    checkAnnouncements();
+    checkAnnouncements(); if (!window.__npMigrated && S) { window.__npMigrated = S.id; migrateNotepad(); }
     const wb = $('#webBtn'); wb.classList.toggle('hidden', role !== 'host'); wb.textContent = '🌐 Web: ' + (S.allowWeb ? 'ON' : 'off'); wb.classList.toggle('primary', !!S.allowWeb);
     $('#backupBtn').classList.toggle('hidden', !isGM());
     $$('.gmonly').forEach(b => b.classList.toggle('hidden', !isGM()));
@@ -943,7 +943,9 @@
           s.source ? el('span', { class: 'dim', style: 'font-size:.75rem', text: 'Imported from ' + s.source.site + ' ' + ago(s.source.importedAt) }) : null)),
       el('div', { class: 'wallets' },
         wallet('Eddies €$', inp(s.eddies, v => { s.eddies = v; }, { type: 'number', class: 'wv' }), 'var(--green)'),
-        wallet('Humanity', inp(s.humanity, v => { s.humanity = v; }, { type: 'number', class: 'wv' }), '#c77dff', 'EMP ' + N.effStat(s, 'EMP')),
+        (() => { const hi = N.humanityInfo(s); const empNow = N.effStat(s, 'EMP'), empRaw = N.statVal(s, 'EMP');
+          return wallet('Humanity', inp(Math.round(hi.now * 10) / 10, v => { s.humanityOther = Math.round((hi.max - hi.cyber - (Number(v) || 0)) * 10) / 10; }, { type: 'number', class: 'wv', title: 'Worked out for you: EMP × 10 − cyberware HL − other loss. Typing a number here records the difference as other loss (or gain).' }), hi.psycho ? '#ff3344' : '#c77dff',
+            (hi.psycho ? '⚠ CYBERPSYCHO · ' : '') + 'of ' + hi.max + ' · EMP ' + (empNow < empRaw ? empRaw + ' → ' + empNow : empNow)); })(),
         wallet('Reputation', inp(s.rep, v => { s.rep = v; }, { type: 'number', class: 'wv' }), 'var(--t)'),
         wallet('Status', el('div', { class: 'wv', text: wound.label.toUpperCase() }), s.damage >= 13 ? 'var(--red)' : s.damage >= 5 ? '#ff9f1c' : 'var(--p)', 'Damage ' + s.damage + ' / 40')));
 
@@ -963,13 +965,15 @@
         el('div', { class: 'sd', text: STAT_DESC[st] }),
         el('div', { class: 'bar', style: 'grid-template-columns:repeat(' + segs + ',1fr)' }, ...Array.from({ length: segs }, (_, i) => el('i', { class: i < Math.min(natural, raw) ? 'f' : i < raw ? 'f c' : '' }))),
         adj('BASE', 'base', 0, 10), adj('TEMP', 'mod', -10, 10, 'temp'), adj('CYBER', 'cyber', -10, 10, 'cyb'),
-        el('div', { class: 'stot' }, 'TOTAL ', el('b', { text: String(raw) }), eff < raw ? el('span', { style: 'color:var(--red)', text: ' (' + eff + ' while wounded)' }) : null));
+        el('div', { class: 'stot' }, 'TOTAL ', el('b', { text: String(raw) }), eff < raw ? el('span', { style: 'color:var(--red)', text: st === 'EMP' ? ' (' + eff + ': −' + (raw - eff) + ' from lost Humanity)' : ' (' + eff + ' while wounded)' }) : null));
     }));
     const statBox = el('div', { class: 'box full' }, el('h3', { text: 'MAIN STATISTICS · CLICK A STAT TO ROLL' }), stats);
     const tile = (k, v, sub) => el('div', { class: 'tile' }, el('div', { class: 'tk', text: k }), el('div', { class: 'tv', text: v }), el('div', { class: 'ts', text: sub }));
     const derivedBox = el('div', { class: 'box full' }, el('h3', { text: 'DERIVED STATISTICS' }), el('div', { class: 'tiles' },
       tile('RUN', d.run + 'm', 'MA × 3 per turn'), tile('LEAP', d.leap + 'm', 'RUN ÷ 4'), tile('LIFT', d.lift + 'kg', 'BODY × 40'), tile('CARRY', d.carry + 'kg', 'BODY × 10'),
-      tile('BTM', String(d.btm), 'body type modifier'), tile('SAVE', String(d.save), 'stun / death save')));
+      tile('BTM', String(d.btm), 'body type modifier'), tile('SAVE', String(d.save), 'stun / death save'),
+      (() => { const hi = N.humanityInfo(s); return tile('HUMANITY', (Math.round(hi.now * 10) / 10) + ' / ' + hi.max, 'EMP × 10 − ' + hi.cyber + ' cyberware' + (hi.other ? (hi.other > 0 ? ' − ' + hi.other : ' + ' + (-hi.other)) + ' other' : '')); })(),
+      tile('EMP NOW', String(N.effStat(s, 'EMP')), '−1 per 10 Humanity lost')));
 
     // derived + wounds
     const ra = N.ROLES[s.role];
@@ -1078,7 +1082,7 @@
       el('div', { class: 'list-ed' }, ...(arr.length ? arr.map((it, i) => el('div', { class: 'r' + (cols.length === 3 ? ' cw' : '') }, ...cols.map(([k, ph, w]) => inp(it[k], v => { it[k] = v; }, { placeholder: ph, style: w ? 'width:' + w : '' })),
         ed ? el('button', { class: 'small ghost', text: '✕', onclick: () => { arr.splice(i, 1); saveSheetSoon(); renderSheetModal(false); } }) : el('span'))) : [el('div', { class: 'dim', text: 'Nothing yet.' })])),
       ed ? el('button', { class: 'small', style: 'margin-top:6px', text: '+ Add', onclick: () => { arr.push(add()); saveSheetSoon(); renderSheetModal(false); } }) : null);
-    const cyberBox = listBox('CYBERWARE (NAME / HL / NOTES)', s.cyberware, [['name', 'Name'], ['hl', 'HL', '50px'], ['notes', 'Notes']], () => ({ name: '', hl: '', notes: '' }));
+    const cyberBox = cyberwareBox(s, ed, change);
     const gearBox = listBox('GEAR', s.gear, [['name', 'Item'], ['notes', 'Notes']], () => ({ name: '', notes: '' }));
     const notes = el('div', { class: 'box full' }, el('h3', { text: 'NOTES · LIFEPATH · CONTACTS' }), el('textarea', { disabled: !ed, style: 'width:100%;min-height:120px', value: s.notes, onchange: change(v => { s.notes = v; }, false) }));
     const foot = el('div', { class: 'row full' }, el('div', { class: 'grow' }),

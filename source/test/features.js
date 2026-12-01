@@ -41,9 +41,9 @@ await pl.click('#journalPane >> text=+ New entry'); await pl.fill('#overlay inpu
 await pl.screenshot({path:'test/f-player-journal.png'});
 await gm.bringToFront(); await sleep(300); console.log('DM sees player note:', /Dex is dirty/.test(await gm.textContent('#journalPane')));
 await gm.screenshot({path:'test/f-gm-journal.png'});
-// notepad is local only
-await pl.bringToFront(); await pl.click('#journalPane >> text=My notepad'); await pl.fill('#overlay textarea','secret plan'); await sleep(600); await pl.keyboard.press('Escape');
-console.log('notepad saved locally:', await pl.evaluate(c=>localStorage.getItem('nct-notepad-'+c),code));
+// notepad is kept in the DM's game, not on the player's device
+await pl.bringToFront(); await pl.click('#journalPane >> text=My notepad'); await pl.fill('#overlay textarea','secret plan'); await sleep(1000); await pl.keyboard.press('Escape');
+console.log('notepad not on the player device:', await pl.evaluate(c=>localStorage.getItem('nct-notepad-'+c) === null,code));
 // --- audio ---
 await gm.bringToFront(); await gm.click('#tabs button[data-tab=audio]'); await sleep(100);
 const [fc]=await Promise.all([gm.waitForEvent('filechooser'), gm.click('#audioPane >> text=Upload sounds')]); await fc.setFiles('test/beep.wav'); await sleep(800);

@@ -106,10 +106,9 @@
     if (track.url) return track.url;
     if (srcCache.has(track.id)) return srcCache.get(track.id);
     let data = null;
-    try { const rec = await DB.get(track.id, role === 'host' ? 'audio' : 'audiocache'); data = rec && rec.data; } catch (e) { }
+    if (role === 'host') { try { const rec = await DB.get(track.id, 'audio'); data = rec && rec.data; } catch (e) { } } // players keep sounds in memory only
     if (!data && role === 'client' && net.conn && net.conn.open) {
       data = await new Promise(res => { audioWaiters.set(track.id, res); net.conn.send({ t: 'audio.get', id: track.id }); setTimeout(() => { if (audioWaiters.has(track.id)) { audioWaiters.delete(track.id); res(null); } }, 120000); });
-      if (data) DB.put({ id: track.id, data, at: Date.now() }, 'audiocache').catch(() => { });
     }
     if (!data) return null;
     const u = dataToBlobUrl(data); srcCache.set(track.id, u); return u;
@@ -403,14 +402,23 @@
     setTimeout(() => (ex ? body : title).focus(), 0);
   }
   function refreshOpenEntry() { /* another person changed the entry you are reading: show the new version if you're only reading */ const ov = $('#overlay'); if (ov && !ov.querySelector('textarea')) openEntry(openEntryId); }
+  // private notepad: kept in the DM's game (players store nothing), shown only to its writer
   function openNotepad() {
-    const key = 'nct-notepad-' + (S ? S.id : 'x');
+    if (!S) return;
     const m = modal('My notepad (private)', true); m.classList.add('frame');
-    const ta = el('textarea', { style: 'width:100%;min-height:55vh;line-height:1.5', value: LS.get(key, ''), placeholder: 'Anything you like: plans, suspicions, names, phone numbers… Only you can see this. It stays on this computer.' });
-    let t = null; ta.oninput = () => { clearTimeout(t); t = setTimeout(() => LS.set(key, ta.value), 400); };
-    m.append(el('p', { class: 'dim', style: 'font-size:.8rem', text: 'Saved automatically on this computer only, for this game. Not even the ' + (isGM() ? 'players' : 'DM') + ' can see it.' }), ta);
+    const ta = el('textarea', { style: 'width:100%;min-height:55vh;line-height:1.5', value: (S.notepads && S.notepads[me.id]) || '', placeholder: 'Anything you like: plans, suspicions, names, phone numbers…' });
+    let t = null; ta.oninput = () => { clearTimeout(t); t = setTimeout(() => request({ type: 'notepad.set', text: ta.value }), 500); };
+    m.append(el('p', { class: 'dim', style: 'font-size:.8rem', text: isGM() ? 'Saved with this game. Only you see it in the app.' : 'Saved with this game on the DM\'s side, so it is there on any device you join from. Only you see it in the app.' }), ta);
     setTimeout(() => ta.focus(), 0);
   }
+  // old notepads from before this update: hand them to the game once, then forget them here
+  function migrateNotepad() {
+    if (!S) return; const key = 'nct-notepad-' + S.id; const old = LS.get(key, '');
+    if (old && !(S.notepads && S.notepads[me.id])) { request({ type: 'notepad.set', text: old }); }
+    if (old) LS.del(key);
+  }
+  // players don't keep the DM's sound files: clear anything an older version cached
+  try { DB.tx('audiocache', 'readwrite', st => st.clear()).catch(() => { }); } catch (e) { }
   applyTheme();
 
   // ================= MACROS, MODIFIER TOGGLES & DAMAGE =================
@@ -1530,4 +1538,85 @@
         el('button', { class: 'ghost', text: '⬇ Download whole library', onclick: async () => exportLibrary(await LIB.all()) }),
         el('button', { class: 'ghost', text: '⬆ Load a library file…', onclick: () => imp.click() }), imp));
     draw();
+  }
+
+  // ================= CYBERWARE TAB =================
+  const CYBER_ICON = { Fashionware: '✨', Neuralware: '🧠', Cyberoptics: '👁', Cyberaudio: '👂', Cyberlimbs: '🦾', Implants: '💊', 'Body armor & plating': '🛡', Bioware: '🧬', Weapons: '🗡', Other: '⚙' };
+  const CYBER_LOCS = ['Brain', 'Head', 'Eyes', 'Ears', 'Torso', 'Right arm', 'Left arm', 'Both arms', 'Right hand', 'Left hand', 'Right leg', 'Left leg', 'Both legs', 'Skin', 'Internal'];
+  const CYBER_PRESETS = [ // name, category, usual location (HL and cost come from your rulebook)
+    ['Neural link', 'Neuralware', 'Brain'], ['Interface plugs', 'Neuralware', 'Head'], ['Smartgun link', 'Neuralware', 'Brain'], ['Chipware socket', 'Neuralware', 'Head'],
+    ['Kerenzikov boosted reflexes', 'Neuralware', 'Brain'], ['Sandevistan speedware', 'Neuralware', 'Brain'], ['Pain editor', 'Neuralware', 'Brain'], ['Vehicle link', 'Neuralware', 'Brain'], ['Machine/tech link', 'Neuralware', 'Brain'],
+    ['Cyberoptic', 'Cyberoptics', 'Eyes'], ['Targeting scope', 'Cyberoptics', 'Eyes'], ['Low-light', 'Cyberoptics', 'Eyes'], ['Thermograph sensor', 'Cyberoptics', 'Eyes'], ['Teleoptics', 'Cyberoptics', 'Eyes'], ['Anti-dazzle', 'Cyberoptics', 'Eyes'], ['Times Square Marquee', 'Cyberoptics', 'Eyes'],
+    ['Cyberaudio', 'Cyberaudio', 'Ears'], ['Radio link', 'Cyberaudio', 'Ears'], ['Phone link', 'Cyberaudio', 'Ears'], ['Scrambler', 'Cyberaudio', 'Ears'], ['Amplified hearing', 'Cyberaudio', 'Ears'], ['Voice stress analyzer', 'Cyberaudio', 'Ears'],
+    ['Cyberarm', 'Cyberlimbs', 'Right arm'], ['Cyberhand', 'Cyberlimbs', 'Right hand'], ['Cyberleg', 'Cyberlimbs', 'Right leg'],
+    ['Rippers', 'Weapons', 'Right hand'], ['Wolvers', 'Weapons', 'Right hand'], ['Scratchers', 'Weapons', 'Right hand'], ['Popup gun', 'Weapons', 'Right arm'], ['Big knucks', 'Weapons', 'Right hand'],
+    ['Subdermal armor', 'Body armor & plating', 'Torso'], ['Skinweave', 'Body armor & plating', 'Skin'], ['Body plating', 'Body armor & plating', 'Torso'],
+    ['Muscle & bone lace', 'Bioware', 'Internal'], ['Grafted muscle', 'Bioware', 'Internal'], ['Nanosurgeons', 'Bioware', 'Internal'], ['Toxin binders', 'Bioware', 'Internal'],
+    ['Biomonitor', 'Implants', 'Internal'], ['Nasal filters', 'Implants', 'Head'], ['Independent air supply', 'Implants', 'Torso'], ['Contraceptive implant', 'Implants', 'Internal'],
+    ['Light tattoo', 'Fashionware', 'Skin'], ['Techhair', 'Fashionware', 'Head'], ['Shift-tacts', 'Fashionware', 'Eyes'], ['Chemskin', 'Fashionware', 'Skin']];
+  function cyberwareBox(s, ed, change) {
+    const hi = N.humanityInfo(s);
+    const list = s.cyberware;
+    const box = el('div', { class: 'box full cyberbox' });
+    const totalCost = list.reduce((a, c) => a + (Number(c.cost) || 0), 0);
+    const bonuses = {}; list.forEach(c => { if (c.on !== false && c.bonus) bonuses[c.bonus.stat] = (bonuses[c.bonus.stat] || 0) + Number(c.bonus.v); });
+    const rollHL = (c, silent) => { const h = String(c.hl || '').trim(); let r; try { r = N.roll(h); } catch (e) { return toast('"' + h + '" is not dice like 2d6', true); }
+      c.hl = String(r.total); if (!silent) request({ type: 'chat', text: '🎲 ' + s.name + ' rolled ' + h + ' Humanity Loss for ' + (c.name || 'cyberware') + ': ' + r.total }); return r.total; };
+    // summary
+    box.append(...[el('h3', { text: 'CYBERWARE' }),
+      el('div', { class: 'cyber-sum' },
+        el('div', { class: 'cs' + (hi.psycho ? ' bad' : '') }, el('span', { text: 'HUMANITY' }), el('b', { text: (Math.round(hi.now * 10) / 10) + ' / ' + hi.max })),
+        el('div', { class: 'cs' }, el('span', { text: 'CYBERWARE HL' }), el('b', { text: String(hi.cyber) })),
+        el('div', { class: 'cs' }, el('span', { text: 'EMP' }), el('b', { text: N.statVal(s, 'EMP') === N.effStat(s, 'EMP') ? String(N.effStat(s, 'EMP')) : N.statVal(s, 'EMP') + ' → ' + N.effStat(s, 'EMP') })),
+        el('div', { class: 'cs' }, el('span', { text: 'COST' }), el('b', { text: totalCost.toLocaleString() + ' eb' })),
+        Object.keys(bonuses).length ? el('div', { class: 'cs' }, el('span', { text: 'STAT BONUSES' }), el('b', { text: Object.entries(bonuses).map(([k, v]) => (v > 0 ? '+' : '') + v + ' ' + k).join(', ') })) : null),
+      hi.psycho ? el('div', { class: 'notice', style: 'border-color:var(--red);color:var(--red)', text: '⚠ Humanity is at 0 or below: this character is a cyberpsycho. Time to talk to the DM.' }) : null,
+      hi.unrolled.length ? el('div', { class: 'row', style: 'margin:6px 0' }, el('span', { class: 'dim grow', text: '🎲 Not rolled yet: ' + hi.unrolled.join(', ') + '. Their Humanity Loss is not counted until rolled.' }),
+        ed ? el('button', { class: 'small pink', text: 'Roll them all', onclick: () => { list.forEach(c => { if (/d/i.test(String(c.hl || '')) && !/^\d+(\.\d+)?$/.test(String(c.hl).trim())) rollHL(c); }); saveSheetSoon(); renderSheetModal(false); } }) : null) : null].filter(Boolean));
+    // add
+    if (ed) {
+      const dl = el('datalist', { id: 'cyberPresets' }, ...CYBER_PRESETS.map(p => el('option', { value: p[0] })));
+      const nm = el('input', { class: 'grow', list: 'cyberPresets', placeholder: 'Add cyberware: type or pick, e.g. Cyberarm, Neural link, Rippers…' });
+      const add = () => { const n = nm.value.trim(); if (!n) return toast('Type or pick a piece of cyberware', true); const p = CYBER_PRESETS.find(x => x[0].toLowerCase() === n.toLowerCase());
+        list.push({ name: n, cat: p ? p[1] : N.guessCyberCat(n), loc: p ? p[2] : '', hl: '', cost: 0, on: true, bonus: null, notes: '' }); saveSheetSoon(); renderSheetModal(false); toast('Added ' + n + ': fill in its HL and cost from your book'); };
+      nm.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); add(); } });
+      box.append(el('div', { class: 'row', style: 'margin:8px 0' }, nm, dl, el('button', { class: 'primary', text: '+ Add', onclick: add })));
+    }
+    if (!list.length) { box.append(el('div', { class: 'dim', text: ed ? 'No cyberware yet. Add some above.' : 'No cyberware.' })); return box; }
+    // grouped by category
+    const groups = {}; list.forEach((c, i) => { const g = c.cat || N.guessCyberCat(c.name); (groups[g] = groups[g] || []).push([c, i]); });
+    const grid = el('div', { class: 'cybergrid' });
+    for (const g of N.CYBER_CATS.filter(k => groups[k])) {
+      const sec = el('div', { class: 'skgroup' }, el('div', { class: 'skhead' }, el('span', { text: CYBER_ICON[g] || '⚙' }), el('b', { text: g.toUpperCase() }), el('span', { class: 'dim', text: groups[g].length + ' installed' })));
+      for (const [c, i] of groups[g]) {
+        const isDice = /d/i.test(String(c.hl || '')) && !/^\d+(\.\d+)?$/.test(String(c.hl).trim());
+        if (!ed) {
+          sec.append(el('div', { class: 'cyw' + (c.on === false ? ' off' : ''), 'data-name': c.name },
+            el('div', { class: 'cyw-top' }, el('b', { text: c.name || 'Unnamed' }), c.on === false ? el('span', { class: 'tag', text: 'OFF' }) : null),
+            el('div', { class: 'cyw-tags' }, c.loc ? el('span', { class: 'tag', text: c.loc }) : null, el('span', { class: 'tag' + (isDice ? ' warn' : ''), text: 'HL ' + (c.hl || '0') + (isDice ? ' (not rolled)' : '') }),
+              c.cost ? el('span', { class: 'tag', text: Number(c.cost).toLocaleString() + ' eb' }) : null, c.bonus ? el('span', { class: 'tag good', text: (c.bonus.v > 0 ? '+' : '') + c.bonus.v + ' ' + c.bonus.stat }) : null),
+            c.notes ? el('div', { class: 'cyw-notes', text: c.notes }) : null));
+          continue;
+        }
+        const set = (k, conv) => change(v => { c[k] = conv ? conv(v) : v; });
+        sec.append(el('div', { class: 'cyw edit' + (c.on === false ? ' off' : ''), 'data-name': c.name },
+          el('div', { class: 'row', style: 'gap:6px' },
+            el('label', { class: 'switch', title: c.on === false ? 'Switched off: its stat bonus is not counted' : 'Switched on' }, el('input', { type: 'checkbox', checked: c.on !== false, onchange: e => { c.on = e.target.checked; saveSheetSoon(); renderSheetModal(false); } }), el('span')),
+            el('input', { class: 'grow', value: c.name, placeholder: 'Name', list: 'cyberPresets', onchange: set('name') }),
+            el('select', { title: 'Category', class: 'cy-cat', onchange: set('cat') }, ...N.CYBER_CATS.map(k => el('option', { value: k, text: (CYBER_ICON[k] || '') + ' ' + k, selected: k === (c.cat || 'Other') }))),
+            el('button', { class: 'small ghost danger', text: '✕', title: 'Remove (click twice)', onclick: e => { const b = e.currentTarget; if (!b.dataset.sure) { b.dataset.sure = 1; b.textContent = 'Remove?'; setTimeout(() => { if (b.isConnected) { delete b.dataset.sure; b.textContent = '✕'; } }, 3000); return; } list.splice(i, 1); saveSheetSoon(); renderSheetModal(false); } })),
+          el('div', { class: 'cyw-fields' },
+            el('label', null, 'Location', el('input', { value: c.loc || '', list: 'cyberLocs', placeholder: 'e.g. Right arm', onchange: set('loc') })),
+            el('label', null, 'HL', el('span', { class: 'row', style: 'gap:3px' }, el('input', { value: c.hl || '', placeholder: '3 or 2d6', style: 'width:70px', title: 'Humanity Loss: a number, or dice like 2d6 to roll', onchange: set('hl') }),
+              isDice ? el('button', { class: 'small pink', text: '🎲', title: 'Roll ' + c.hl + ' and keep the result', onclick: () => { rollHL(c); saveSheetSoon(); renderSheetModal(false); } }) : null)),
+            el('label', null, 'Cost (eb)', el('input', { type: 'number', min: 0, value: c.cost || 0, style: 'width:90px', onchange: set('cost', Number) })),
+            el('label', null, 'Stat bonus', el('span', { class: 'row', style: 'gap:3px' },
+              el('select', { onchange: change(v => { c.bonus = v ? { stat: v, v: (c.bonus && c.bonus.v) || 1 } : null; }) }, el('option', { value: '', text: 'none' }), ...N.STATS.map(st => el('option', { value: st, text: st, selected: c.bonus && c.bonus.stat === st }))),
+              c.bonus ? el('input', { type: 'number', min: -10, max: 10, value: c.bonus.v, style: 'width:56px', onchange: change(v => { c.bonus.v = Number(v) || 0; }) }) : null)),
+            el('label', { class: 'wide' }, 'Notes', el('input', { value: c.notes || '', placeholder: 'What it does, options, model…', onchange: set('notes') })))));
+      }
+      grid.append(sec);
+    }
+    box.append(grid, el('datalist', { id: 'cyberLocs' }, ...CYBER_LOCS.map(l => el('option', { value: l }))));
+    return box;
   }

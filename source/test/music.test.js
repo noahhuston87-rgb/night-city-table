@@ -47,3 +47,14 @@ console.log('PAUSE/QUEUE TESTS PASSED');
   run3({ type: 'ic.clear' }, gm3); assert.equal(S3.ic.length, 0);
   console.log('TALK TESTS PASSED');
 }
+
+// ---- notepads live in the DM's game; each player only ever receives their own ----
+{
+  let S4 = N.newCampaign('T', 'gm', 'DM'); S4.players.a = { name: 'Ann' }; S4.players.b = { name: 'Bob' };
+  const r = N.handleRequest(S4, { type: 'notepad.set', text: 'Ann secret' }, { id: 'a', isGM: false }); for (const o of r.ops) N.apply(S4, o);
+  assert.equal(S4.notepads.a, 'Ann secret');
+  assert.equal(N.viewFor(S4, 'a').notepads.a, 'Ann secret');
+  assert.deepEqual(N.viewFor(S4, 'b').notepads, {}, 'Bob never gets Ann\'s notepad');
+  assert.equal(N.opsFor(r.ops, 'b').length, 0);
+  console.log('NOTEPAD TESTS PASSED');
+}
