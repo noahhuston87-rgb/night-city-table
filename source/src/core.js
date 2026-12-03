@@ -912,6 +912,16 @@
         if (i.resetToken) delete moved[i.resetToken];
         out.ops.push({ type: 'init.set', init: { list, turn: clamp(i.turn || 0, 0, Math.max(0, list.length - 1)), round, moved, rules } }); return out;
       }
+      case 'init.pass': { // end the current turn: the DM, or whoever owns the character that is up
+        upgrade(state); const init = state.init; if (!init.list.length) return deny('No combat right now');
+        const cur = init.list[init.turn]; const sh = cur && cur.sheetId && state.sheets[cur.sheetId];
+        if (!isGM && !(sh && sh.ownerId === sender.id)) return deny("It's not your turn");
+        if (req.back) { if (!isGM) return deny(); const t = init.turn > 0 ? init.turn - 1 : init.list.length - 1; out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: init.turn > 0 ? init.round : Math.max(1, init.round - 1) }) }); return out; }
+        const t = (init.turn + 1) % init.list.length, wrap = t === 0;
+        out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: wrap ? init.round + 1 : init.round, moved: wrap ? {} : init.moved }) });
+        const nx = init.list[t]; out.ops.push({ type: 'chat', msg: chatMsg({ text: (wrap ? '⚔ Round ' + (init.round + 1) + '. ' : '') + '▶ ' + (cur ? cur.name : '?') + ' ended their turn. ' + (nx ? nx.name : '?') + ' is up.' }) });
+        return out;
+      }
       case 'journal.folder.upsert': {
         if (!isGM) return deny(); upgrade(state);
         const f = req.folder || {}; const ex = f.id && state.journal.folders[f.id];

@@ -55,3 +55,12 @@ console.log('SHOP / LIVING / NCPD TESTS PASSED');
   // old saves get vendors
   const old = N.clone(S); delete old.shop.vendors; N.upgrade(old); assert.ok(old.shop.vendors.length >= 12);
   console.log('BLACK MARKET TESTS PASSED'); }
+// ---- combat bar: pass turn ----
+{ const pc = Object.values(S.sheets).find(s => s.ownerId === 'a');
+  S.init.list = [{ id: 'i1', name: pc.name, value: 20, sheetId: pc.id }, { id: 'i2', name: 'Goon', value: 10, sheetId: null }]; S.init.turn = 0; S.init.round = 1;
+  assert.ok(N.handleRequest(S, { type: 'init.pass' }, bob).error, 'Bob cannot end Ann\'s turn');
+  run({ type: 'init.pass' }, ann); assert.equal(S.init.turn, 1);
+  assert.ok(N.handleRequest(S, { type: 'init.pass' }, ann).error, 'Ann cannot end the NPC turn');
+  run({ type: 'init.pass' }, gm); assert.equal(S.init.turn, 0); assert.equal(S.init.round, 2, 'new round');
+  run({ type: 'init.pass', back: true }, gm); assert.equal(S.init.turn, 1); assert.equal(S.init.round, 1);
+  console.log('PASS TURN TESTS PASSED'); }

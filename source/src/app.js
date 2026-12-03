@@ -638,6 +638,7 @@
     }
     selected = null; pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: 0 }; draw(); renderTokenHud();
   });
+  function centerOn(t) { const v = view(); const m = activeMap(); const half = (m && m.grid.size || 70) * (t.size || 1) / 2; v.x = cv.clientWidth / 2 - (t.x + half) * v.z; v.y = cv.clientHeight / 2 - (t.y + half) * v.z; selected = t.id; draw(); renderTokenHud(); }
   // hold still on the map for 3 seconds to ping that spot
   let holdPing = null;
   function startHoldPing(e, w, m) {

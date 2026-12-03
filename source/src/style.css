@@ -600,3 +600,23 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 #tabs button.hidden,#tabs button.gmonly.hidden{display:none}
 @media (min-width:761px){#tabs button.mobonly{display:none}}
 .secret-chip{margin-left:0}.secret-chip span{display:flex;align-items:center;height:100%;padding:0 8px}
+
+/* ---- combat bar ---- */
+#combatbar{position:absolute;top:6px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);display:flex;align-items:stretch;gap:6px;z-index:6;pointer-events:none}
+#combatbar>*{pointer-events:auto}
+.cb-side{display:flex;flex-direction:column;gap:4px;justify-content:center}
+.cb-round{background:#000c;border:1px solid var(--line);padding:3px 8px;text-align:center;font-size:.55rem;letter-spacing:.1em;color:var(--dim)}
+.cb-round b{display:block;font-size:1.1rem;color:var(--p);font-family:var(--display)}
+.cb-btn{padding:2px 0;font-size:1rem;background:#000c}
+.cb-cards{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.cb-card{position:relative;flex:none;width:62px;height:84px;border:2px solid var(--tc);background:#000;cursor:pointer;opacity:.8;transition:transform .15s,opacity .15s}
+.cb-card:hover{opacity:1}
+.cb-card.now{width:76px;height:96px;opacity:1;border-color:var(--p);box-shadow:0 0 14px var(--glow),0 0 0 1px var(--p)}
+.cb-card.mine{border-style:double;border-width:3px}
+.cb-img{position:absolute;inset:0;background:#111 center/cover;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;font-size:1.3rem;color:var(--tc)}
+.cb-val{position:absolute;top:2px;left:2px;background:#000d;color:var(--p);font-size:.65rem;padding:0 4px;font-weight:700}
+.cb-name{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000e 40%);color:#fff;font-size:.58rem;padding:8px 3px 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-up{position:absolute;top:-1px;right:-1px;background:var(--p);color:#000;font-size:.5rem;font-weight:900;padding:1px 4px;letter-spacing:.05em}
+.cb-end{background:var(--p)!important;color:#000!important;font-weight:900;border:0;padding:10px 12px;font-size:.8rem;box-shadow:0 0 12px var(--glow);white-space:nowrap}
+.cb-wait{background:#000c;border:1px solid var(--line);padding:6px 10px;font-size:.7rem;color:var(--dim);max-width:120px;text-align:center}
+@media (max-width:760px){.cb-card{width:48px;height:64px}.cb-card.now{width:58px;height:76px}.cb-name{font-size:.5rem}.cb-end{padding:8px;font-size:.7rem}}

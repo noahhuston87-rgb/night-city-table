@@ -2016,3 +2016,33 @@
         el('button', { class: 'primary', text: '✓ Save vendor', onclick: () => { if (!v.name.trim()) return toast('Give the vendor a name', true); const sh = N.clone(S.shop); const i = sh.vendors.findIndex(x => x.id === v.id); if (i >= 0) sh.vendors[i] = v; else sh.vendors.push(v);
           request({ type: 'shop.set', shop: sh }); if (!v0) setTimeout(() => request({ type: 'shop.restock', vid: v.id }), 150); setTimeout(() => openBlackMarket('vendors'), 400); } })));
   }
+
+  // ================= COMBAT BAR (who is up, across the top of the map) =================
+  function renderCombatBar() {
+    const stage = $('#stage'); if (!stage) return;
+    let bar = $('#combatbar'); const init = S && S.init;
+    if (!S || !init || !init.list || !init.list.length) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = el('div', { id: 'combatbar' }); stage.append(bar); }
+    const m = S.maps && S.maps[S.activeMapId];
+    const cur = init.list[init.turn]; const curSheet = cur && cur.sheetId && S.sheets[cur.sheetId];
+    const myTurn = isGM() || (curSheet && curSheet.ownerId === me.id);
+    const key = JSON.stringify([init.list.map(e => [e.id, e.name, e.value]), init.turn, init.round, myTurn, isGM(), m && Object.keys(m.tokens).length]);
+    if (bar.dataset.key === key) return; bar.dataset.key = key; bar.textContent = '';
+    const look = e => { const t = m && e.sheetId ? Object.values(m.tokens).find(x => x.sheetId === e.sheetId) : null; const sh = e.sheetId && S.sheets[e.sheetId];
+      return { img: (t && t.img) || (sh && sh.portrait) || '', color: (t && t.color) || '#888', mine: sh && sh.ownerId === me.id, npc: sh ? !sh.ownerId : !e.sheetId }; };
+    bar.append(el('div', { class: 'cb-side' }, el('div', { class: 'cb-round', text: 'ROUND' }, el('b', { text: String(init.round) })),
+      isGM() ? el('button', { class: 'cb-btn', title: 'Back one turn', text: '‹', onclick: () => request({ type: 'init.pass', back: true }) }) : null));
+    const cards = el('div', { class: 'cb-cards' });
+    // show the order starting from whoever is up
+    const order = init.list.map((e, i) => [e, i]); const rot = order.slice(init.turn).concat(order.slice(0, init.turn));
+    rot.forEach(([e, i], k) => { const L = look(e);
+      cards.append(el('div', { class: 'cb-card' + (k === 0 ? ' now' : '') + (L.mine ? ' mine' : '') + (L.npc ? ' npc' : ''), style: '--tc:' + L.color, title: e.name + ' · initiative ' + e.value + (k === 0 ? ' · their turn' : ''),
+        onclick: () => { const t = m && e.sheetId ? Object.values(m.tokens).find(x => x.sheetId === e.sheetId) : null; if (t && typeof centerOn === 'function') centerOn(t); } },
+        L.img ? el('div', { class: 'cb-img', style: 'background-image:url(' + L.img + ')' }) : el('div', { class: 'cb-img cb-init', text: e.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() }),
+        el('span', { class: 'cb-val', text: String(e.value) }), el('span', { class: 'cb-name', text: e.name }), k === 0 ? el('span', { class: 'cb-up', text: 'UP NOW' }) : null)); });
+    bar.append(cards);
+    bar.append(el('div', { class: 'cb-side' }, myTurn ? el('button', { class: 'cb-end', title: 'End this turn and pass to the next in line', text: isGM() && !(curSheet && curSheet.ownerId === me.id) ? 'NEXT ▶' : 'END TURN ▶', onclick: () => request({ type: 'init.pass' }) })
+      : el('div', { class: 'cb-wait', text: (cur ? cur.name : '') + "'s turn" })));
+    if (cur && curSheet && curSheet.ownerId === me.id && bar.dataset.turnFor !== cur.id + '|' + init.round) { bar.dataset.turnFor = cur.id + '|' + init.round; toast("⚔ It's your turn, " + cur.name + '!'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); }
+  }
+  setInterval(() => { try { renderCombatBar(); } catch (e) { } }, 400);

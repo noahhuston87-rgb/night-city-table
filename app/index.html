@@ -616,6 +616,26 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 @media (min-width:761px){#tabs button.mobonly{display:none}}
 .secret-chip{margin-left:0}.secret-chip span{display:flex;align-items:center;height:100%;padding:0 8px}
 
+/* ---- combat bar ---- */
+#combatbar{position:absolute;top:6px;left:50%;transform:translateX(-50%);max-width:calc(100% - 20px);display:flex;align-items:stretch;gap:6px;z-index:6;pointer-events:none}
+#combatbar>*{pointer-events:auto}
+.cb-side{display:flex;flex-direction:column;gap:4px;justify-content:center}
+.cb-round{background:#000c;border:1px solid var(--line);padding:3px 8px;text-align:center;font-size:.55rem;letter-spacing:.1em;color:var(--dim)}
+.cb-round b{display:block;font-size:1.1rem;color:var(--p);font-family:var(--display)}
+.cb-btn{padding:2px 0;font-size:1rem;background:#000c}
+.cb-cards{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.cb-card{position:relative;flex:none;width:62px;height:84px;border:2px solid var(--tc);background:#000;cursor:pointer;opacity:.8;transition:transform .15s,opacity .15s}
+.cb-card:hover{opacity:1}
+.cb-card.now{width:76px;height:96px;opacity:1;border-color:var(--p);box-shadow:0 0 14px var(--glow),0 0 0 1px var(--p)}
+.cb-card.mine{border-style:double;border-width:3px}
+.cb-img{position:absolute;inset:0;background:#111 center/cover;display:flex;align-items:center;justify-content:center;font-family:var(--display);font-weight:900;font-size:1.3rem;color:var(--tc)}
+.cb-val{position:absolute;top:2px;left:2px;background:#000d;color:var(--p);font-size:.65rem;padding:0 4px;font-weight:700}
+.cb-name{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,#000e 40%);color:#fff;font-size:.58rem;padding:8px 3px 2px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-up{position:absolute;top:-1px;right:-1px;background:var(--p);color:#000;font-size:.5rem;font-weight:900;padding:1px 4px;letter-spacing:.05em}
+.cb-end{background:var(--p)!important;color:#000!important;font-weight:900;border:0;padding:10px 12px;font-size:.8rem;box-shadow:0 0 12px var(--glow);white-space:nowrap}
+.cb-wait{background:#000c;border:1px solid var(--line);padding:6px 10px;font-size:.7rem;color:var(--dim);max-width:120px;text-align:center}
+@media (max-width:760px){.cb-card{width:48px;height:64px}.cb-card.now{width:58px;height:76px}.cb-name{font-size:.5rem}.cb-end{padding:8px;font-size:.7rem}}
+
 </style>
 </head>
 <body>
@@ -1836,6 +1856,16 @@ function nctSiteHelper() {
         if (i.resetToken) delete moved[i.resetToken];
         out.ops.push({ type: 'init.set', init: { list, turn: clamp(i.turn || 0, 0, Math.max(0, list.length - 1)), round, moved, rules } }); return out;
       }
+      case 'init.pass': { // end the current turn: the DM, or whoever owns the character that is up
+        upgrade(state); const init = state.init; if (!init.list.length) return deny('No combat right now');
+        const cur = init.list[init.turn]; const sh = cur && cur.sheetId && state.sheets[cur.sheetId];
+        if (!isGM && !(sh && sh.ownerId === sender.id)) return deny("It's not your turn");
+        if (req.back) { if (!isGM) return deny(); const t = init.turn > 0 ? init.turn - 1 : init.list.length - 1; out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: init.turn > 0 ? init.round : Math.max(1, init.round - 1) }) }); return out; }
+        const t = (init.turn + 1) % init.list.length, wrap = t === 0;
+        out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: wrap ? init.round + 1 : init.round, moved: wrap ? {} : init.moved }) });
+        const nx = init.list[t]; out.ops.push({ type: 'chat', msg: chatMsg({ text: (wrap ? '⚔ Round ' + (init.round + 1) + '. ' : '') + '▶ ' + (cur ? cur.name : '?') + ' ended their turn. ' + (nx ? nx.name : '?') + ' is up.' }) });
+        return out;
+      }
       case 'journal.folder.upsert': {
         if (!isGM) return deny(); upgrade(state);
         const f = req.folder || {}; const ex = f.id && state.journal.folders[f.id];
@@ -2690,6 +2720,7 @@ window.peerReady = new Promise(function (resolve) {
     }
     selected = null; pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: 0 }; draw(); renderTokenHud();
   });
+  function centerOn(t) { const v = view(); const m = activeMap(); const half = (m && m.grid.size || 70) * (t.size || 1) / 2; v.x = cv.clientWidth / 2 - (t.x + half) * v.z; v.y = cv.clientHeight / 2 - (t.y + half) * v.z; selected = t.id; draw(); renderTokenHud(); }
   // hold still on the map for 3 seconds to ping that spot
   let holdPing = null;
   function startHoldPing(e, w, m) {
@@ -5273,6 +5304,36 @@ window.peerReady = new Promise(function (resolve) {
         el('button', { class: 'primary', text: '✓ Save vendor', onclick: () => { if (!v.name.trim()) return toast('Give the vendor a name', true); const sh = N.clone(S.shop); const i = sh.vendors.findIndex(x => x.id === v.id); if (i >= 0) sh.vendors[i] = v; else sh.vendors.push(v);
           request({ type: 'shop.set', shop: sh }); if (!v0) setTimeout(() => request({ type: 'shop.restock', vid: v.id }), 150); setTimeout(() => openBlackMarket('vendors'), 400); } })));
   }
+
+  // ================= COMBAT BAR (who is up, across the top of the map) =================
+  function renderCombatBar() {
+    const stage = $('#stage'); if (!stage) return;
+    let bar = $('#combatbar'); const init = S && S.init;
+    if (!S || !init || !init.list || !init.list.length) { if (bar) bar.remove(); return; }
+    if (!bar) { bar = el('div', { id: 'combatbar' }); stage.append(bar); }
+    const m = S.maps && S.maps[S.activeMapId];
+    const cur = init.list[init.turn]; const curSheet = cur && cur.sheetId && S.sheets[cur.sheetId];
+    const myTurn = isGM() || (curSheet && curSheet.ownerId === me.id);
+    const key = JSON.stringify([init.list.map(e => [e.id, e.name, e.value]), init.turn, init.round, myTurn, isGM(), m && Object.keys(m.tokens).length]);
+    if (bar.dataset.key === key) return; bar.dataset.key = key; bar.textContent = '';
+    const look = e => { const t = m && e.sheetId ? Object.values(m.tokens).find(x => x.sheetId === e.sheetId) : null; const sh = e.sheetId && S.sheets[e.sheetId];
+      return { img: (t && t.img) || (sh && sh.portrait) || '', color: (t && t.color) || '#888', mine: sh && sh.ownerId === me.id, npc: sh ? !sh.ownerId : !e.sheetId }; };
+    bar.append(el('div', { class: 'cb-side' }, el('div', { class: 'cb-round', text: 'ROUND' }, el('b', { text: String(init.round) })),
+      isGM() ? el('button', { class: 'cb-btn', title: 'Back one turn', text: '‹', onclick: () => request({ type: 'init.pass', back: true }) }) : null));
+    const cards = el('div', { class: 'cb-cards' });
+    // show the order starting from whoever is up
+    const order = init.list.map((e, i) => [e, i]); const rot = order.slice(init.turn).concat(order.slice(0, init.turn));
+    rot.forEach(([e, i], k) => { const L = look(e);
+      cards.append(el('div', { class: 'cb-card' + (k === 0 ? ' now' : '') + (L.mine ? ' mine' : '') + (L.npc ? ' npc' : ''), style: '--tc:' + L.color, title: e.name + ' · initiative ' + e.value + (k === 0 ? ' · their turn' : ''),
+        onclick: () => { const t = m && e.sheetId ? Object.values(m.tokens).find(x => x.sheetId === e.sheetId) : null; if (t && typeof centerOn === 'function') centerOn(t); } },
+        L.img ? el('div', { class: 'cb-img', style: 'background-image:url(' + L.img + ')' }) : el('div', { class: 'cb-img cb-init', text: e.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() }),
+        el('span', { class: 'cb-val', text: String(e.value) }), el('span', { class: 'cb-name', text: e.name }), k === 0 ? el('span', { class: 'cb-up', text: 'UP NOW' }) : null)); });
+    bar.append(cards);
+    bar.append(el('div', { class: 'cb-side' }, myTurn ? el('button', { class: 'cb-end', title: 'End this turn and pass to the next in line', text: isGM() && !(curSheet && curSheet.ownerId === me.id) ? 'NEXT ▶' : 'END TURN ▶', onclick: () => request({ type: 'init.pass' }) })
+      : el('div', { class: 'cb-wait', text: (cur ? cur.name : '') + "'s turn" })));
+    if (cur && curSheet && curSheet.ownerId === me.id && bar.dataset.turnFor !== cur.id + '|' + init.round) { bar.dataset.turnFor = cur.id + '|' + init.round; toast("⚔ It's your turn, " + cur.name + '!'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); }
+  }
+  setInterval(() => { try { renderCombatBar(); } catch (e) { } }, 400);
 
   // ================= INSTALL AS AN APP =================
   let installEvt = null;
