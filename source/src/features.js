@@ -77,8 +77,7 @@
         row('Font', el('select', { onchange: e => set({ font: e.target.value }) }, el('option', { value: 'terminal', text: 'Terminal (like the character site)', selected: settings.font === 'terminal' }), el('option', { value: 'clean', text: 'Clean (easier to read)', selected: settings.font === 'clean' }))),
         row('Glow effects', el('input', { type: 'checkbox', checked: settings.glow, onchange: e => set({ glow: e.target.checked }) })),
         row('CRT scanlines', el('input', { type: 'checkbox', checked: settings.crt, onchange: e => set({ crt: e.target.checked }) })),
-        row('Desktop look (taskbar, START menu, skyline)', el('input', { type: 'checkbox', checked: settings.desktop !== false, onchange: e => set({ desktop: e.target.checked }) })),
-        row('Desktop icons on the map', el('input', { type: 'checkbox', checked: settings.icons !== false, onchange: e => set({ icons: e.target.checked }) })),
+        row('Datatem look (window bars, skyline)', el('input', { type: 'checkbox', checked: settings.desktop !== false, onchange: e => set({ desktop: e.target.checked }) })),
         row('Grid background', el('input', { type: 'checkbox', checked: settings.grid, onchange: e => set({ grid: e.target.checked }) })),
         row('Rounded corners', el('input', { type: 'checkbox', checked: settings.round, onchange: e => set({ round: e.target.checked }) })),
         row('Side panel width: ' + settings.side + 'px (or drag its edge)', el('input', { type: 'range', min: 300, max: 760, step: 10, value: settings.side, onchange: e => set({ side: Number(e.target.value) }) })),
@@ -345,8 +344,7 @@
     box.append(el('div', { class: 'row', style: 'flex-wrap:wrap' },
       el('button', { class: 'primary grow', text: '+ New entry', onclick: () => openEntry(null) }),
       isGM() ? el('button', { class: 'grow', text: '+ Folder', onclick: () => askText('New folder name', '', n => request({ type: 'journal.folder.upsert', folder: { name: n } })) }) : null,
-      el('button', { class: 'pink grow', text: '📝 My notepad', onclick: openNotepad }),
-      el('button', { class: 'grow', text: '🚓 NCPD database', onclick: () => openNcpd() })));
+));
     const entryRow = e => { const [vl, vc] = visLabel(e); return el('div', { class: 'entry', onclick: () => openEntry(e.id) },
       e.img ? el('span', { text: '🖼' }) : el('span', { text: '▤' }), el('span', { class: 'nm', text: e.title }),
       e.ownerId !== S.gmId ? el('span', { class: 'dim', style: 'font-size:.72rem', text: playerName(e.ownerId) }) : null,
@@ -368,7 +366,6 @@
     if (dmLoose.length) box.append(el('div', { class: 'section-h', text: isGM() ? 'Unsorted' : 'From the DM' }), ...dmLoose.map(entryRow));
     if (plLoose.length) box.append(el('div', { class: 'section-h', text: 'Player notes' }), ...plLoose.map(entryRow));
     if (!entries.length && !folders.length) box.append(el('p', { class: 'dim', text: isGM() ? 'Write handouts, NPC files, clues and maps here. Each one can be DM only, shown to everyone, or shown to chosen players, and you can change that any time.' : 'Handouts the DM shows you appear here. You can also write notes for everyone, or just for you and the DM.' }));
-    box.append(el('p', { class: 'dim', style: 'font-size:.78rem', text: '📝 My notepad is private: only you see it.' }));
   }
   function openEntry(id) {
     const ex = id && S.journal.entries[id];
@@ -641,10 +638,7 @@
       status.textContent = hits ? hits + (hits >= 60 ? '+' : '') + ' result' + (hits === 1 ? '' : 's') : 'Nothing found.';
     };
     q.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
-    box.append(el('div', { class: 'section-h', text: 'Rules quick reference' }),
-      el('div', { class: 'row' }, el('button', { class: 'primary grow', text: 'Cyberpunk 2020', onclick: () => openQuickRef('2020') }), el('button', { class: 'primary grow', text: 'Cyberpunk RED', onclick: () => openQuickRef('red') })),
-      isGM() ? el('button', { class: 'pink', style: 'width:100%;margin-top:6px', text: '🗓 Lore timeline (DM only)', onclick: openTimeline }) : null,
-      el('div', { class: 'section-h', text: 'Search' }), el('div', { class: 'row' }, q, el('button', { text: 'Go', onclick: doSearch })), results,
+    box.append(el('div', { class: 'section-h', text: 'Search' }), el('div', { class: 'row' }, q, el('button', { text: 'Go', onclick: doSearch })), results,
       el('div', { class: 'section-h', text: 'My books' }));
     const books = bookList();
     for (const [line, label] of Object.entries(BOOK_LINES)) {
@@ -738,6 +732,7 @@
   };
   function rulesFor(line) { return (S && S.houseRules && S.houseRules[line]) || QUICK_REF[line]; }
   function openQuickRef(line, editing) {
+    line = line === 'red' || line === '2020' ? line : LS.get('nct-qref', '2020'); LS.set('nct-qref', line);
     const custom = !!(S && S.houseRules && S.houseRules[line]);
     const m = modal((line === 'red' ? 'Cyberpunk RED' : 'Cyberpunk 2020') + ': rules quick reference' + (custom ? ' (house rules)' : ''), true);
     if (editing && isGM()) return editQuickRef(m, line);
@@ -1863,36 +1858,30 @@
   const svgIco = (k, c) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICO[k] || ICO.folder) + '</svg>';
   function deskApps() {
     const gm = S && isGM();
-    return [
-      ['NPC.db', 'people', '#ffb000', () => openNpcLibrary(), true],
-      ['NCPD.db', 'shield', '#4aa8ff', () => openNcpd()],
-      ['Backd88r', 'lock', '#ff3b3b', () => openBlackMarket()],
-      ['SHOP.exe', 'bag', '#21e6a0', () => openShop()],
-      ['D1C3_R0LL.exe', 'dice', '#ff3bd4', () => openDiceApp()],
-      ['quick_ref.txt', 'book', '#39ff6a', () => openQuickRef()],
-      ['LORE.dat', 'clock', '#ffd400', () => openTimeline(), true],
-      ['notepad.txt', 'note', '#cfd8dc', () => openNotepad()],
-      ['LIBRARY', 'folder', '#ffb000', () => openLibrary()],
-      ['TOKEN_MKR.exe', 'face', '#00e5ff', () => openTokenMaker()],
-      ['NC_MAP.dat', 'map', '#ff7a00', () => openMapSize(), true],
-      ['TALK.com', 'chat', '#ff5fb3', () => goTab('talk')],
-      ['samurai.mp3', 'music', '#b46bff', () => goTab('audio')],
-      ['ANNOUNCE.exe', 'mega', '#ff3b3b', () => gm ? composeAnnouncement() : checkAnnouncements()],
-      ['CALC.exe', 'calc', '#7dff3b', () => openCalc()],
-      ['SETTINGS.sys', 'gear', '#9aa0a6', () => openSettings()]
-    ].filter(a => !a[4] || gm);
+    return [ // [full name, short label, icon, colour, open, DM only]
+      ['NPC.db: premade enemies', 'NPC', 'people', '#ffb000', () => openNpcLibrary(), true],
+      ['NCPD.db: police database', 'NCPD', 'shield', '#4aa8ff', () => openNcpd()],
+      ['Backd88r: black market', 'B4CK', 'lock', '#ff3b3b', () => openBlackMarket()],
+      ['SHOP.exe: shop & living costs', 'SHOP', 'bag', '#21e6a0', () => openShop()],
+      ['D1C3_R0LL.exe: dice', 'DICE', 'dice', '#ff3bd4', () => openDiceApp()],
+      ['quick_ref.txt: rules', 'RULES', 'book', '#39ff6a', () => openQuickRef()],
+      ['LORE.dat: lore timeline', 'LORE', 'clock', '#ffd400', () => openTimeline(), true],
+      ['notepad.txt: my private notes', 'NOTES', 'note', '#cfd8dc', () => openNotepad()],
+      ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', '#ffb000', () => openLibrary()],
+      ['TOKEN_MKR.exe: token maker', 'TOKEN', 'face', '#00e5ff', () => openTokenMaker()],
+      ['CALC.exe: calculator', 'CALC', 'calc', '#7dff3b', () => openCalc()]
+    ].filter(a => !a[5] || gm);
   }
-  function goTab(t) { const b = $('#tabs button[data-tab=' + t + ']'); if (b) b.click(); else toast('That tab is not here', true); }
+  // the apps live in the bar on the far left, under the map tools
+  var deskFor = null;
   function renderDesk() {
-    let d = $('#deskicons'); const on = settings.desktop !== false && settings.icons !== false && S;
-    if (!on) { if (d) d.remove(); return; }
-    const stage = $('#stage'); if (!stage) return;
-    if (!d) { d = el('div', { id: 'deskicons' }); stage.append(d); }
+    const tools = $('#tools'); if (!tools) return;
+    let d = $('#toolapps');
+    if (!S) { if (d) d.remove(); deskFor = null; return; }
+    const key = me.id + '|' + isGM(); if (d && deskFor === key) return; deskFor = key;
+    if (!d) { d = el('div', { id: 'toolapps' }); tools.append(d); }
     d.textContent = '';
-    for (const [name, ico, col, fn] of deskApps()) {
-      const b = el('button', { class: 'dicon', title: name, ondblclick: fn, onclick: e => { if (e.detail === 1 && matchMedia('(pointer:coarse)').matches) fn(); $$('.dicon.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); }, onkeydown: e => { if (e.key === 'Enter') fn(); } });
-      b.innerHTML = svgIco(ico, col); b.append(el('span', { text: name, style: 'color:' + col })); d.append(b);
-    }
+    for (const [name, short, ico, col, fn] of deskApps()) { const b = el('button', { class: 'tapp', title: name, onclick: fn, style: '--ac:' + col }); b.innerHTML = svgIco(ico, col); b.append(el('span', { text: short })); d.append(b); }
   }
   function drawSkyline() {
     let k = $('#skyline'); if (settings.desktop === false) { if (k) k.remove(); return; }
@@ -1903,31 +1892,16 @@
       line('0,380 150,300 260,330 370,250 470,280 600,200 710,240 840,170 970,220 1100,190 1230,245 1370,205 1490,260 1600,240', .55, 2) +
       line('0,395 300,385 700,378 1100,372 1600,380', .5, 1.5) + '</svg>';
   }
-  // taskbar: START menu, open game, network, day counter, clock
-  function renderTaskbar() {
-    let tb = $('#taskbar'); const on = settings.desktop !== false && S && $('#table') && !$('#table').classList.contains('hidden');
-    if (!on) { if (tb) tb.remove(); return; }
-    if (!tb) {
-      tb = el('div', { id: 'taskbar' }); $('#table').append(tb);
-      tb.append(el('button', { class: 'tb-start', text: '◆ START', onclick: e => { e.stopPropagation(); toggleStart(); } }),
-        el('div', { class: 'tb-run', id: 'tbRun' }), el('div', { class: 'grow' }),
-        el('button', { class: 'tb-ico', title: 'Show or hide desktop icons', text: '▦', onclick: () => { settings.icons = settings.icons === false; saveSettings(); renderDesk(); } }),
-        el('span', { class: 'tb-net', id: 'tbNet' }), el('button', { class: 'tb-day', id: 'tbDay', onclick: () => { if (!isGM()) return; askText('Which in-game day is it?', String((S && S.day) || 1), v => { const n = parseInt(v, 10); if (n > 0) request({ type: 'meta', day: n }); }); } }),
-        el('div', { class: 'tb-clock', id: 'tbClock' }));
-      document.addEventListener('click', () => { const m = $('#startmenu'); if (m) m.remove(); });
-    }
-    $('#tbRun').textContent = (S.name || 'Game').toUpperCase();
-    $('#tbNet').textContent = $('#netText') ? $('#netText').textContent.toUpperCase() : '';
-    $('#tbDay').textContent = 'DAY ' + ((S && S.day) || 1); $('#tbDay').title = isGM() ? 'Change the in-game day' : 'In-game day';
+  // in-game day + clock, in the top bar (no extra bar taking map space)
+  function renderDayClock() {
+    const tb = $('#topbar'); if (!tb || !S) return;
+    let dc = $('#dayclock');
+    if (!dc) { dc = el('div', { id: 'dayclock' }, el('button', { class: 'small', id: 'tbDay', onclick: () => { if (!isGM()) return; askText('Which in-game day is it?', String((S && S.day) || 1), v => { const n = parseInt(v, 10); if (n > 0) request({ type: 'meta', day: n }); }); } }), el('span', { id: 'tbClock' }));
+      tb.insertBefore(dc, $('#people')); }
+    $('#tbDay').textContent = 'DAY ' + (S.day || 1); $('#tbDay').title = isGM() ? 'Change the in-game day' : 'In-game day';
+    $('#tbClock').textContent = new Date().toLocaleTimeString([], { hour12: false });
   }
-  function toggleStart() {
-    let m = $('#startmenu'); if (m) { m.remove(); return; }
-    m = el('div', { id: 'startmenu', onclick: e => e.stopPropagation() }, el('div', { class: 'sm-head', text: 'NIGHT CITY TABLE · ' + (isGM() ? 'DM' : 'RUNNER') }));
-    for (const [name, ico, col, fn] of deskApps()) { const b = el('button', { onclick: () => { m.remove(); fn(); } }); b.innerHTML = svgIco(ico, col); b.append(el('span', { text: name })); m.append(b); }
-    m.append(el('button', { class: 'sm-exit', text: '⏻ Leave game', onclick: () => { m.remove(); $('#leaveBtn').click(); } }));
-    document.body.append(m);
-  }
-  setInterval(() => { const c = $('#tbClock'); if (c) { const d = new Date(); c.innerHTML = ''; c.append(el('b', { text: d.toLocaleTimeString([], { hour12: false }) }), el('span', { text: d.toLocaleDateString() })); } renderTaskbar(); if (S && !$('#deskicons')) renderDesk(); if (!S && $('#deskicons')) $('#deskicons').remove(); }, 1000);
+  setInterval(() => { renderDayClock(); renderDesk(); }, 1000);
   // small apps
   function openDiceApp() {
     const m = modal('D1C3_R0LL.exe'); const f = el('input', { value: '1d10', class: 'grow' });

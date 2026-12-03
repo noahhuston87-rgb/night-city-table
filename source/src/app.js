@@ -622,6 +622,7 @@
       const lt = hitToken(w.x, w.y);
       if (lt) { const cx = e.clientX, cy = e.clientY, sx = e.offsetX, sy = e.offsetY; longPress = { sx, sy, timer: setTimeout(() => { longPress = null; drag = null; draw(); if (navigator.vibrate) navigator.vibrate(15); openCtx(lt, cx, cy); }, 550) }; }
     }
+    if (e.button === 0 && tool !== 'ping' && !e.altKey && !(e.pointerType === 'touch' && hitToken(w.x, w.y))) startHoldPing(e, w, m);
     if (e.button === 1 || e.button === 2) { pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: e.button }; if (e.button === 2) ctxDown = { x: e.clientX, y: e.clientY, w }; return; }
     if (e.altKey || tool === 'ping') { request({ type: 'ping', x: w.x, y: w.y, mapId: m.id }); return; }
     if (tool === 'ruler') { ruler = { x1: w.x, y1: w.y, x2: w.x, y2: w.y, active: true }; draw(); return; }
@@ -637,7 +638,15 @@
     }
     selected = null; pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: 0 }; draw(); renderTokenHud();
   });
+  // hold still on the map for 3 seconds to ping that spot
+  let holdPing = null;
+  function startHoldPing(e, w, m) {
+    cancelHoldPing(); const ring = el('div', { class: 'holdring', style: 'left:' + e.offsetX + 'px;top:' + e.offsetY + 'px' }); $('#stage').append(ring);
+    holdPing = { sx: e.offsetX, sy: e.offsetY, ring, timer: setTimeout(() => { const h = holdPing; holdPing = null; ring.remove(); drag = null; pan = null; if (navigator.vibrate) navigator.vibrate(20); request({ type: 'ping', x: w.x, y: w.y, mapId: m.id }); draw(); }, 3000) };
+  }
+  function cancelHoldPing() { if (holdPing) { clearTimeout(holdPing.timer); holdPing.ring.remove(); holdPing = null; } }
   cv.addEventListener('pointermove', e => {
+    if (holdPing && Math.hypot(e.offsetX - holdPing.sx, e.offsetY - holdPing.sy) > 8) cancelHoldPing();
     if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
       touches.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
       if (pinch && touches.size === 2) {
@@ -659,9 +668,9 @@
     if (pinch) { if (!touches.size) pinch = null; return true; }
     return false;
   };
-  cv.addEventListener('pointercancel', e => { cancelLongPress(); touchEnd(e); drag = null; pan = null; draw(); });
+  cv.addEventListener('pointercancel', e => { cancelHoldPing(); cancelLongPress(); touchEnd(e); drag = null; pan = null; draw(); });
   cv.addEventListener('pointerup', e => {
-    cancelLongPress(); if (touchEnd(e)) return;
+    cancelHoldPing(); cancelLongPress(); if (touchEnd(e)) return;
     const m = activeMap();
     if (pan) { const wasRight = pan.button === 2 && !pan.moved; pan = null; if (wasRight && ctxDown) { const t = hitToken(ctxDown.w.x, ctxDown.w.y); if (t) openCtx(t, ctxDown.x, ctxDown.y); } ctxDown = null; return; }
     if (drag && m) {
@@ -863,9 +872,7 @@
     box.append(el('div', { class: 'row' },
       el('button', { class: 'primary grow', text: '+ New character', onclick: () => newSheet(false) }),
       el('button', { class: 'pink grow', text: '⇩ Import', title: 'Import from cyberpunk2020character.com', onclick: openImportHelp })));
-    if (isGM()) box.append(el('button', { text: '+ New NPC (only you can edit)', onclick: () => newSheet(true) }), el('button', { class: 'pink', text: '📚 NPC library (premade enemies)', onclick: openNpcLibrary }));
-    box.append(el('button', { class: 'ghost', text: '📦 My library (saved characters' + (isGM() ? ', NPCs' : '') + ' & tokens)', onclick: () => openLibrary() }),
-      el('div', { class: 'row', style: 'gap:6px' }, el('button', { class: 'grow', text: '🛒 Shop & living costs', onclick: () => openShop() }), el('button', { class: 'grow', text: '🕶 Backd88r', onclick: () => openBlackMarket() }), el('button', { class: 'grow', text: '🚓 NCPD database', onclick: () => openNcpd() })));
+    if (isGM()) box.append(el('button', { text: '+ New NPC (only you can edit)', onclick: () => newSheet(true) }));
     const list = Object.values(S.sheets).sort((a, b) => ((b.ownerId === me.id) - (a.ownerId === me.id)) || a.name.localeCompare(b.name));
     if (!list.length) box.append(el('p', { class: 'dim', text: "No characters yet. Make one, or click Import to bring yours over from cyberpunk2020character.com." }));
     for (const s of list) {

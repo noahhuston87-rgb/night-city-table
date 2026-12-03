@@ -91,7 +91,7 @@
   <div id="tools">
     <button data-tool="move" class="on" title="Move tokens / pan (drag empty space)">✥</button>
     <button data-tool="ruler" title="Measure distance">📏</button>
-    <button data-tool="ping" title="Ping a spot (or Alt+click)">◎</button>
+    <button data-tool="ping" title="Ping a spot (or Alt+click, or hold still on the map for 3 seconds)">◎</button>
     <button data-tool="target" title="Target: click a token to aim at it">🎯</button>
     <div style="height:8px"></div>
     <button id="centerBtn" title="Fit map to screen">⤢</button>
@@ -121,11 +121,8 @@
       <div id="ammobar" class="hidden"></div>
       <div id="macrobar" class="hidden" style="border-top:1px solid var(--line);padding:6px 8px"></div>
       <div id="chatbox">
-        <div id="quickdice">
-          <button data-roll="1d10!">d10!</button><button data-roll="1d10">d10</button><button data-roll="1d6">d6</button><button data-roll="2d6">2d6</button><button data-roll="3d6">3d6</button><button data-roll="4d6">4d6</button><button data-roll="1d100">d100</button>
-          <label class="row" style="margin-left:auto;font-size:13px"><input type="checkbox" id="privRoll"> secret</label>
-        </div>
-        <div class="row"><input id="chatInput" class="grow" placeholder="Say something, or /r 1d10!+5 Shoot"><button id="sendBtn" class="primary">Send</button></div>
+        <div id="quickdice"><span class="qd-lbl">ROLL</span><button data-roll="1d10!">d10!</button><button data-roll="1d10">d10</button><button data-roll="1d6">d6</button><button data-roll="2d6">2d6</button><button data-roll="3d6">3d6</button><button data-roll="4d6">4d6</button><button data-roll="1d100">d100</button></div>
+        <div class="chat-input"><label class="secret-chip" title="Secret rolls only go to you and the DM"><input type="checkbox" id="privRoll"><span>🔒 Secret</span></label><input id="chatInput" class="grow" placeholder="Message, or /r 1d10!+5 Shoot"><button id="sendBtn" class="primary" title="Send (Enter)">➤</button></div>
       </div>
     </div>
     <div class="pane hidden" id="pane-talk">

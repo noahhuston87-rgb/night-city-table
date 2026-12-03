@@ -15,7 +15,7 @@ await p.screenshot({path:'test/f-reader.png'});
 await p.keyboard.press('Escape'); await p.click('#tabs button[data-tab=books]');
 await p.fill('#booksPane input','stun save'); await p.keyboard.press('Enter'); await p.waitForTimeout(2500);
 console.log('search results:', await p.$$eval('#booksPane .entry div:first-child', e=>e.map(x=>x.textContent).filter(t=>/page/.test(t))));
-await p.click('#booksPane >> text=Cyberpunk RED >> nth=0'); await p.waitForTimeout(200);
+await p.click('#toolapps .tapp[title^="quick_ref"]'); await p.waitForTimeout(200); await p.click('#overlay >> text=Switch to RED'); await p.waitForTimeout(200);
 await p.fill('#overlay input','death'); await p.waitForTimeout(200);
 console.log('quick ref filter:', (await p.textContent('#overlay')).replace(/\s+/g,' ').slice(0,240));
 await p.screenshot({path:'test/f-quickref.png'});

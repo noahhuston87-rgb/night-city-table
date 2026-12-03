@@ -524,30 +524,10 @@ table.wt input{width:100%;padding:2px 4px}
 #skyline svg{width:100%;height:100%;display:block}
 body.desktop{background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--p) 10%,#000) 0%,transparent 45%),linear-gradient(color-mix(in srgb,var(--p) 6%,transparent) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,color-mix(in srgb,var(--p) 6%,transparent) 1px,transparent 1px) 0 0/44px 44px,color-mix(in srgb,var(--bg) 55%,#000)}
 body.desktop #home,body.desktop #table{position:relative;z-index:1}
-body.desktop #table{grid-template-rows:42px 1fr 30px}
+
 body.desktop #topbar{background:color-mix(in srgb,var(--bg) 70%,#000);border-bottom:1px solid var(--p);box-shadow:none}
 body.desktop #tools,body.desktop #side{background:color-mix(in srgb,var(--bg) 60%,#000)}
 body.desktop #stage{background:transparent}
-#taskbar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 8px;background:#000;border-top:1px solid var(--p);font-size:.72rem;letter-spacing:.08em;z-index:3}
-#taskbar button{padding:2px 10px;font-size:.72rem;border-radius:0}
-.tb-start{border-color:var(--p)!important;color:var(--p);background:color-mix(in srgb,var(--p) 14%,transparent)!important;font-weight:700}
-.tb-run{border:1px solid var(--line);padding:2px 10px;color:var(--dim);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tb-net{color:var(--dim)}
-.tb-day{border:1px solid var(--line)!important;color:var(--p)!important;background:transparent!important}
-.tb-clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;color:var(--p)}
-.tb-clock b{font-size:.78rem}.tb-clock span{font-size:.6rem;color:var(--dim)}
-.tb-ico{background:transparent!important}
-#startmenu{position:fixed;left:6px;bottom:34px;width:260px;max-height:70vh;overflow:auto;background:color-mix(in srgb,var(--bg) 85%,#000);border:1px solid var(--p);box-shadow:0 0 20px var(--glow);z-index:60;padding:4px}
-#startmenu .sm-head{font-size:.7rem;letter-spacing:.12em;color:var(--p);padding:6px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
-#startmenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-transform:none;padding:6px 8px;color:var(--text);font-size:.85rem;text-align:left}
-#startmenu button:hover{background:color-mix(in srgb,var(--p) 15%,transparent)}
-#startmenu button svg{width:20px;height:20px;flex:none}
-#startmenu .sm-exit{border-top:1px solid var(--line);margin-top:4px;color:var(--dim)}
-#deskicons{position:absolute;left:8px;top:8px;display:grid;grid-template-columns:repeat(2,64px);grid-auto-rows:62px;gap:2px 6px;z-index:4;pointer-events:none}
-.dicon{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:1px solid transparent;padding:4px 0;text-transform:none;letter-spacing:0}
-.dicon svg{width:28px;height:28px;filter:drop-shadow(0 0 4px currentColor)}
-.dicon span{font-size:.55rem;font-weight:700;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 4px #000,0 0 2px #000}
-.dicon:hover,.dicon.sel{background:color-mix(in srgb,var(--p) 12%,transparent);border-color:var(--line)}
 body.desktop .modal{padding-top:0;border-width:1px}
 body.desktop .modal.frame::before,body.desktop .modal.frame::after{display:none}
 body.desktop .modal h2{margin:0 -18px 14px;padding:7px 96px 7px 12px;background:color-mix(in srgb,var(--p) 14%,#000);border-bottom:1px solid var(--p);font-size:.82rem;text-shadow:none}
@@ -555,7 +535,7 @@ body.desktop .modal h2::before{content:attr(data-file);color:var(--dim);font-siz
 body.desktop .modal h2[data-file=""]::before{content:''}
 body.desktop .modal h2::after{content:'_  □';position:absolute;right:44px;top:7px;color:var(--dim);font-size:.8rem;letter-spacing:.3em}
 body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
-@media (max-width:760px){#deskicons{display:none}body.desktop #table{grid-template-rows:none}#taskbar{order:9;flex:0 0 32px}.tb-run,.tb-net{display:none}}
+
 .calc-out{font-size:1.8rem;text-align:right;border:1px solid var(--line);padding:8px 12px;margin-bottom:8px;background:var(--field);font-family:var(--display);color:var(--p)}
 .calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.calc-keys button{font-size:1.1rem;padding:10px}
 /* ---- Backd88r ---- */
@@ -583,3 +563,40 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 .bm-vhead{display:flex;align-items:center;gap:10px;border:1px solid var(--c);padding:8px;margin-bottom:8px}
 .bm-radio-head{color:#ffd400;letter-spacing:.15em;font-size:.8rem;margin-bottom:8px}
 .bm-radio{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:baseline}.bm-radio .dim{font-size:.7rem;white-space:nowrap}
+
+/* ---- apps in the far-left bar ---- */
+#tools{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#toolapps{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;width:100%;align-items:center}
+.tapp{width:44px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid transparent;background:transparent;text-transform:none;letter-spacing:0}
+.tapp svg{width:21px;height:21px}
+.tapp span{font-size:.5rem;font-weight:700;color:var(--ac);letter-spacing:.04em}
+.tapp:hover{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+#dayclock{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--dim);white-space:nowrap}
+#dayclock button{padding:2px 8px;font-size:.72rem}
+.holdring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--p);pointer-events:none;opacity:0;animation:holdring 3s linear forwards;z-index:5}
+@keyframes holdring{0%,15%{opacity:0;transform:scale(1.6)}100%{opacity:1;transform:scale(.6);box-shadow:0 0 14px var(--glow)}}
+/* ---- tidier side panel ---- */
+#tabs{display:flex;grid-template-columns:none}
+#tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;font-size:.58rem;border:0;border-bottom:2px solid transparent;overflow:hidden;text-overflow:ellipsis}
+#tabs button::before{font-size:1.05rem;line-height:1;color:inherit;content:''}
+#tabs button[data-tab=chat]::before{content:'💬'} #tabs button[data-tab=talk]::before{content:'🎭'} #tabs button[data-tab=sheets]::before{content:'👤'}
+#tabs button[data-tab=journal]::before{content:'📓'} #tabs button[data-tab=init]::before{content:'⚔'} #tabs button[data-tab=books]::before{content:'📚'}
+#tabs button[data-tab=maps]::before{content:'🖼'} #tabs button[data-tab=audio]::before{content:'🎵'} #tabs button[data-tab=map]::before{content:'🗺'}
+#tabs button.on{border:0;border-bottom:2px solid var(--p);box-shadow:none;background:color-mix(in srgb,var(--p) 10%,transparent)}
+#chatlog{gap:6px;padding:8px}
+.msg{padding:5px 8px;font-size:.92rem}
+#chatbox{gap:6px;padding:8px;background:color-mix(in srgb,var(--bg) 70%,#000)}
+#quickdice{flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:3px;scrollbar-width:none}
+#quickdice .qd-lbl{font-size:.6rem;color:var(--dim);letter-spacing:.1em;margin-right:2px}
+#quickdice button{padding:3px 7px;font-size:.75rem;flex:none}
+.secret-chip{margin-left:auto;display:flex;align-items:center;flex:none;cursor:pointer}
+.secret-chip input{display:none}
+.secret-chip span{font-size:.7rem;border:1px solid var(--line);padding:3px 7px;color:var(--dim);white-space:nowrap}
+.secret-chip input:checked+span{border-color:var(--t);color:var(--t);background:color-mix(in srgb,var(--t) 12%,transparent)}
+.chat-input{display:flex;gap:6px}
+.chat-input input{min-width:0}
+.chat-input button{width:44px;padding:0;font-size:1rem}
+
+#tabs button.hidden,#tabs button.gmonly.hidden{display:none}
+@media (min-width:761px){#tabs button.mobonly{display:none}}
+.secret-chip{margin-left:0}.secret-chip span{display:flex;align-items:center;height:100%;padding:0 8px}

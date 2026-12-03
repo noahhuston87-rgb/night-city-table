@@ -539,30 +539,10 @@ table.wt input{width:100%;padding:2px 4px}
 #skyline svg{width:100%;height:100%;display:block}
 body.desktop{background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--p) 10%,#000) 0%,transparent 45%),linear-gradient(color-mix(in srgb,var(--p) 6%,transparent) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,color-mix(in srgb,var(--p) 6%,transparent) 1px,transparent 1px) 0 0/44px 44px,color-mix(in srgb,var(--bg) 55%,#000)}
 body.desktop #home,body.desktop #table{position:relative;z-index:1}
-body.desktop #table{grid-template-rows:42px 1fr 30px}
+
 body.desktop #topbar{background:color-mix(in srgb,var(--bg) 70%,#000);border-bottom:1px solid var(--p);box-shadow:none}
 body.desktop #tools,body.desktop #side{background:color-mix(in srgb,var(--bg) 60%,#000)}
 body.desktop #stage{background:transparent}
-#taskbar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 8px;background:#000;border-top:1px solid var(--p);font-size:.72rem;letter-spacing:.08em;z-index:3}
-#taskbar button{padding:2px 10px;font-size:.72rem;border-radius:0}
-.tb-start{border-color:var(--p)!important;color:var(--p);background:color-mix(in srgb,var(--p) 14%,transparent)!important;font-weight:700}
-.tb-run{border:1px solid var(--line);padding:2px 10px;color:var(--dim);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tb-net{color:var(--dim)}
-.tb-day{border:1px solid var(--line)!important;color:var(--p)!important;background:transparent!important}
-.tb-clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;color:var(--p)}
-.tb-clock b{font-size:.78rem}.tb-clock span{font-size:.6rem;color:var(--dim)}
-.tb-ico{background:transparent!important}
-#startmenu{position:fixed;left:6px;bottom:34px;width:260px;max-height:70vh;overflow:auto;background:color-mix(in srgb,var(--bg) 85%,#000);border:1px solid var(--p);box-shadow:0 0 20px var(--glow);z-index:60;padding:4px}
-#startmenu .sm-head{font-size:.7rem;letter-spacing:.12em;color:var(--p);padding:6px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
-#startmenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-transform:none;padding:6px 8px;color:var(--text);font-size:.85rem;text-align:left}
-#startmenu button:hover{background:color-mix(in srgb,var(--p) 15%,transparent)}
-#startmenu button svg{width:20px;height:20px;flex:none}
-#startmenu .sm-exit{border-top:1px solid var(--line);margin-top:4px;color:var(--dim)}
-#deskicons{position:absolute;left:8px;top:8px;display:grid;grid-template-columns:repeat(2,64px);grid-auto-rows:62px;gap:2px 6px;z-index:4;pointer-events:none}
-.dicon{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:1px solid transparent;padding:4px 0;text-transform:none;letter-spacing:0}
-.dicon svg{width:28px;height:28px;filter:drop-shadow(0 0 4px currentColor)}
-.dicon span{font-size:.55rem;font-weight:700;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 4px #000,0 0 2px #000}
-.dicon:hover,.dicon.sel{background:color-mix(in srgb,var(--p) 12%,transparent);border-color:var(--line)}
 body.desktop .modal{padding-top:0;border-width:1px}
 body.desktop .modal.frame::before,body.desktop .modal.frame::after{display:none}
 body.desktop .modal h2{margin:0 -18px 14px;padding:7px 96px 7px 12px;background:color-mix(in srgb,var(--p) 14%,#000);border-bottom:1px solid var(--p);font-size:.82rem;text-shadow:none}
@@ -570,7 +550,7 @@ body.desktop .modal h2::before{content:attr(data-file);color:var(--dim);font-siz
 body.desktop .modal h2[data-file=""]::before{content:''}
 body.desktop .modal h2::after{content:'_  □';position:absolute;right:44px;top:7px;color:var(--dim);font-size:.8rem;letter-spacing:.3em}
 body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
-@media (max-width:760px){#deskicons{display:none}body.desktop #table{grid-template-rows:none}#taskbar{order:9;flex:0 0 32px}.tb-run,.tb-net{display:none}}
+
 .calc-out{font-size:1.8rem;text-align:right;border:1px solid var(--line);padding:8px 12px;margin-bottom:8px;background:var(--field);font-family:var(--display);color:var(--p)}
 .calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.calc-keys button{font-size:1.1rem;padding:10px}
 /* ---- Backd88r ---- */
@@ -598,6 +578,43 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 .bm-vhead{display:flex;align-items:center;gap:10px;border:1px solid var(--c);padding:8px;margin-bottom:8px}
 .bm-radio-head{color:#ffd400;letter-spacing:.15em;font-size:.8rem;margin-bottom:8px}
 .bm-radio{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:baseline}.bm-radio .dim{font-size:.7rem;white-space:nowrap}
+
+/* ---- apps in the far-left bar ---- */
+#tools{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#toolapps{display:flex;flex-direction:column;gap:3px;border-top:1px solid var(--line);margin-top:6px;padding-top:6px;width:100%;align-items:center}
+.tapp{width:44px;padding:4px 0 2px;display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid transparent;background:transparent;text-transform:none;letter-spacing:0}
+.tapp svg{width:21px;height:21px}
+.tapp span{font-size:.5rem;font-weight:700;color:var(--ac);letter-spacing:.04em}
+.tapp:hover{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 12%,transparent)}
+#dayclock{display:flex;align-items:center;gap:6px;font-size:.75rem;color:var(--dim);white-space:nowrap}
+#dayclock button{padding:2px 8px;font-size:.72rem}
+.holdring{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:2px solid var(--p);pointer-events:none;opacity:0;animation:holdring 3s linear forwards;z-index:5}
+@keyframes holdring{0%,15%{opacity:0;transform:scale(1.6)}100%{opacity:1;transform:scale(.6);box-shadow:0 0 14px var(--glow)}}
+/* ---- tidier side panel ---- */
+#tabs{display:flex;grid-template-columns:none}
+#tabs button{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0 5px;font-size:.58rem;border:0;border-bottom:2px solid transparent;overflow:hidden;text-overflow:ellipsis}
+#tabs button::before{font-size:1.05rem;line-height:1;color:inherit;content:''}
+#tabs button[data-tab=chat]::before{content:'💬'} #tabs button[data-tab=talk]::before{content:'🎭'} #tabs button[data-tab=sheets]::before{content:'👤'}
+#tabs button[data-tab=journal]::before{content:'📓'} #tabs button[data-tab=init]::before{content:'⚔'} #tabs button[data-tab=books]::before{content:'📚'}
+#tabs button[data-tab=maps]::before{content:'🖼'} #tabs button[data-tab=audio]::before{content:'🎵'} #tabs button[data-tab=map]::before{content:'🗺'}
+#tabs button.on{border:0;border-bottom:2px solid var(--p);box-shadow:none;background:color-mix(in srgb,var(--p) 10%,transparent)}
+#chatlog{gap:6px;padding:8px}
+.msg{padding:5px 8px;font-size:.92rem}
+#chatbox{gap:6px;padding:8px;background:color-mix(in srgb,var(--bg) 70%,#000)}
+#quickdice{flex-wrap:nowrap;overflow-x:auto;align-items:center;gap:3px;scrollbar-width:none}
+#quickdice .qd-lbl{font-size:.6rem;color:var(--dim);letter-spacing:.1em;margin-right:2px}
+#quickdice button{padding:3px 7px;font-size:.75rem;flex:none}
+.secret-chip{margin-left:auto;display:flex;align-items:center;flex:none;cursor:pointer}
+.secret-chip input{display:none}
+.secret-chip span{font-size:.7rem;border:1px solid var(--line);padding:3px 7px;color:var(--dim);white-space:nowrap}
+.secret-chip input:checked+span{border-color:var(--t);color:var(--t);background:color-mix(in srgb,var(--t) 12%,transparent)}
+.chat-input{display:flex;gap:6px}
+.chat-input input{min-width:0}
+.chat-input button{width:44px;padding:0;font-size:1rem}
+
+#tabs button.hidden,#tabs button.gmonly.hidden{display:none}
+@media (min-width:761px){#tabs button.mobonly{display:none}}
+.secret-chip{margin-left:0}.secret-chip span{display:flex;align-items:center;height:100%;padding:0 8px}
 
 </style>
 </head>
@@ -676,7 +693,7 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
   <div id="tools">
     <button data-tool="move" class="on" title="Move tokens / pan (drag empty space)">✥</button>
     <button data-tool="ruler" title="Measure distance">📏</button>
-    <button data-tool="ping" title="Ping a spot (or Alt+click)">◎</button>
+    <button data-tool="ping" title="Ping a spot (or Alt+click, or hold still on the map for 3 seconds)">◎</button>
     <button data-tool="target" title="Target: click a token to aim at it">🎯</button>
     <div style="height:8px"></div>
     <button id="centerBtn" title="Fit map to screen">⤢</button>
@@ -706,11 +723,8 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
       <div id="ammobar" class="hidden"></div>
       <div id="macrobar" class="hidden" style="border-top:1px solid var(--line);padding:6px 8px"></div>
       <div id="chatbox">
-        <div id="quickdice">
-          <button data-roll="1d10!">d10!</button><button data-roll="1d10">d10</button><button data-roll="1d6">d6</button><button data-roll="2d6">2d6</button><button data-roll="3d6">3d6</button><button data-roll="4d6">4d6</button><button data-roll="1d100">d100</button>
-          <label class="row" style="margin-left:auto;font-size:13px"><input type="checkbox" id="privRoll"> secret</label>
-        </div>
-        <div class="row"><input id="chatInput" class="grow" placeholder="Say something, or /r 1d10!+5 Shoot"><button id="sendBtn" class="primary">Send</button></div>
+        <div id="quickdice"><span class="qd-lbl">ROLL</span><button data-roll="1d10!">d10!</button><button data-roll="1d10">d10</button><button data-roll="1d6">d6</button><button data-roll="2d6">2d6</button><button data-roll="3d6">3d6</button><button data-roll="4d6">4d6</button><button data-roll="1d100">d100</button></div>
+        <div class="chat-input"><label class="secret-chip" title="Secret rolls only go to you and the DM"><input type="checkbox" id="privRoll"><span>🔒 Secret</span></label><input id="chatInput" class="grow" placeholder="Message, or /r 1d10!+5 Shoot"><button id="sendBtn" class="primary" title="Send (Enter)">➤</button></div>
       </div>
     </div>
     <div class="pane hidden" id="pane-talk">
@@ -2660,6 +2674,7 @@ window.peerReady = new Promise(function (resolve) {
       const lt = hitToken(w.x, w.y);
       if (lt) { const cx = e.clientX, cy = e.clientY, sx = e.offsetX, sy = e.offsetY; longPress = { sx, sy, timer: setTimeout(() => { longPress = null; drag = null; draw(); if (navigator.vibrate) navigator.vibrate(15); openCtx(lt, cx, cy); }, 550) }; }
     }
+    if (e.button === 0 && tool !== 'ping' && !e.altKey && !(e.pointerType === 'touch' && hitToken(w.x, w.y))) startHoldPing(e, w, m);
     if (e.button === 1 || e.button === 2) { pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: e.button }; if (e.button === 2) ctxDown = { x: e.clientX, y: e.clientY, w }; return; }
     if (e.altKey || tool === 'ping') { request({ type: 'ping', x: w.x, y: w.y, mapId: m.id }); return; }
     if (tool === 'ruler') { ruler = { x1: w.x, y1: w.y, x2: w.x, y2: w.y, active: true }; draw(); return; }
@@ -2675,7 +2690,15 @@ window.peerReady = new Promise(function (resolve) {
     }
     selected = null; pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: 0 }; draw(); renderTokenHud();
   });
+  // hold still on the map for 3 seconds to ping that spot
+  let holdPing = null;
+  function startHoldPing(e, w, m) {
+    cancelHoldPing(); const ring = el('div', { class: 'holdring', style: 'left:' + e.offsetX + 'px;top:' + e.offsetY + 'px' }); $('#stage').append(ring);
+    holdPing = { sx: e.offsetX, sy: e.offsetY, ring, timer: setTimeout(() => { const h = holdPing; holdPing = null; ring.remove(); drag = null; pan = null; if (navigator.vibrate) navigator.vibrate(20); request({ type: 'ping', x: w.x, y: w.y, mapId: m.id }); draw(); }, 3000) };
+  }
+  function cancelHoldPing() { if (holdPing) { clearTimeout(holdPing.timer); holdPing.ring.remove(); holdPing = null; } }
   cv.addEventListener('pointermove', e => {
+    if (holdPing && Math.hypot(e.offsetX - holdPing.sx, e.offsetY - holdPing.sy) > 8) cancelHoldPing();
     if (e.pointerType === 'touch' && touches.has(e.pointerId)) {
       touches.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
       if (pinch && touches.size === 2) {
@@ -2697,9 +2720,9 @@ window.peerReady = new Promise(function (resolve) {
     if (pinch) { if (!touches.size) pinch = null; return true; }
     return false;
   };
-  cv.addEventListener('pointercancel', e => { cancelLongPress(); touchEnd(e); drag = null; pan = null; draw(); });
+  cv.addEventListener('pointercancel', e => { cancelHoldPing(); cancelLongPress(); touchEnd(e); drag = null; pan = null; draw(); });
   cv.addEventListener('pointerup', e => {
-    cancelLongPress(); if (touchEnd(e)) return;
+    cancelHoldPing(); cancelLongPress(); if (touchEnd(e)) return;
     const m = activeMap();
     if (pan) { const wasRight = pan.button === 2 && !pan.moved; pan = null; if (wasRight && ctxDown) { const t = hitToken(ctxDown.w.x, ctxDown.w.y); if (t) openCtx(t, ctxDown.x, ctxDown.y); } ctxDown = null; return; }
     if (drag && m) {
@@ -2901,9 +2924,7 @@ window.peerReady = new Promise(function (resolve) {
     box.append(el('div', { class: 'row' },
       el('button', { class: 'primary grow', text: '+ New character', onclick: () => newSheet(false) }),
       el('button', { class: 'pink grow', text: '⇩ Import', title: 'Import from cyberpunk2020character.com', onclick: openImportHelp })));
-    if (isGM()) box.append(el('button', { text: '+ New NPC (only you can edit)', onclick: () => newSheet(true) }), el('button', { class: 'pink', text: '📚 NPC library (premade enemies)', onclick: openNpcLibrary }));
-    box.append(el('button', { class: 'ghost', text: '📦 My library (saved characters' + (isGM() ? ', NPCs' : '') + ' & tokens)', onclick: () => openLibrary() }),
-      el('div', { class: 'row', style: 'gap:6px' }, el('button', { class: 'grow', text: '🛒 Shop & living costs', onclick: () => openShop() }), el('button', { class: 'grow', text: '🕶 Backd88r', onclick: () => openBlackMarket() }), el('button', { class: 'grow', text: '🚓 NCPD database', onclick: () => openNcpd() })));
+    if (isGM()) box.append(el('button', { text: '+ New NPC (only you can edit)', onclick: () => newSheet(true) }));
     const list = Object.values(S.sheets).sort((a, b) => ((b.ownerId === me.id) - (a.ownerId === me.id)) || a.name.localeCompare(b.name));
     if (!list.length) box.append(el('p', { class: 'dim', text: "No characters yet. Make one, or click Import to bring yours over from cyberpunk2020character.com." }));
     for (const s of list) {
@@ -3313,8 +3334,7 @@ window.peerReady = new Promise(function (resolve) {
         row('Font', el('select', { onchange: e => set({ font: e.target.value }) }, el('option', { value: 'terminal', text: 'Terminal (like the character site)', selected: settings.font === 'terminal' }), el('option', { value: 'clean', text: 'Clean (easier to read)', selected: settings.font === 'clean' }))),
         row('Glow effects', el('input', { type: 'checkbox', checked: settings.glow, onchange: e => set({ glow: e.target.checked }) })),
         row('CRT scanlines', el('input', { type: 'checkbox', checked: settings.crt, onchange: e => set({ crt: e.target.checked }) })),
-        row('Desktop look (taskbar, START menu, skyline)', el('input', { type: 'checkbox', checked: settings.desktop !== false, onchange: e => set({ desktop: e.target.checked }) })),
-        row('Desktop icons on the map', el('input', { type: 'checkbox', checked: settings.icons !== false, onchange: e => set({ icons: e.target.checked }) })),
+        row('Datatem look (window bars, skyline)', el('input', { type: 'checkbox', checked: settings.desktop !== false, onchange: e => set({ desktop: e.target.checked }) })),
         row('Grid background', el('input', { type: 'checkbox', checked: settings.grid, onchange: e => set({ grid: e.target.checked }) })),
         row('Rounded corners', el('input', { type: 'checkbox', checked: settings.round, onchange: e => set({ round: e.target.checked }) })),
         row('Side panel width: ' + settings.side + 'px (or drag its edge)', el('input', { type: 'range', min: 300, max: 760, step: 10, value: settings.side, onchange: e => set({ side: Number(e.target.value) }) })),
@@ -3581,8 +3601,7 @@ window.peerReady = new Promise(function (resolve) {
     box.append(el('div', { class: 'row', style: 'flex-wrap:wrap' },
       el('button', { class: 'primary grow', text: '+ New entry', onclick: () => openEntry(null) }),
       isGM() ? el('button', { class: 'grow', text: '+ Folder', onclick: () => askText('New folder name', '', n => request({ type: 'journal.folder.upsert', folder: { name: n } })) }) : null,
-      el('button', { class: 'pink grow', text: '📝 My notepad', onclick: openNotepad }),
-      el('button', { class: 'grow', text: '🚓 NCPD database', onclick: () => openNcpd() })));
+));
     const entryRow = e => { const [vl, vc] = visLabel(e); return el('div', { class: 'entry', onclick: () => openEntry(e.id) },
       e.img ? el('span', { text: '🖼' }) : el('span', { text: '▤' }), el('span', { class: 'nm', text: e.title }),
       e.ownerId !== S.gmId ? el('span', { class: 'dim', style: 'font-size:.72rem', text: playerName(e.ownerId) }) : null,
@@ -3604,7 +3623,6 @@ window.peerReady = new Promise(function (resolve) {
     if (dmLoose.length) box.append(el('div', { class: 'section-h', text: isGM() ? 'Unsorted' : 'From the DM' }), ...dmLoose.map(entryRow));
     if (plLoose.length) box.append(el('div', { class: 'section-h', text: 'Player notes' }), ...plLoose.map(entryRow));
     if (!entries.length && !folders.length) box.append(el('p', { class: 'dim', text: isGM() ? 'Write handouts, NPC files, clues and maps here. Each one can be DM only, shown to everyone, or shown to chosen players, and you can change that any time.' : 'Handouts the DM shows you appear here. You can also write notes for everyone, or just for you and the DM.' }));
-    box.append(el('p', { class: 'dim', style: 'font-size:.78rem', text: '📝 My notepad is private: only you see it.' }));
   }
   function openEntry(id) {
     const ex = id && S.journal.entries[id];
@@ -3877,10 +3895,7 @@ window.peerReady = new Promise(function (resolve) {
       status.textContent = hits ? hits + (hits >= 60 ? '+' : '') + ' result' + (hits === 1 ? '' : 's') : 'Nothing found.';
     };
     q.addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
-    box.append(el('div', { class: 'section-h', text: 'Rules quick reference' }),
-      el('div', { class: 'row' }, el('button', { class: 'primary grow', text: 'Cyberpunk 2020', onclick: () => openQuickRef('2020') }), el('button', { class: 'primary grow', text: 'Cyberpunk RED', onclick: () => openQuickRef('red') })),
-      isGM() ? el('button', { class: 'pink', style: 'width:100%;margin-top:6px', text: '🗓 Lore timeline (DM only)', onclick: openTimeline }) : null,
-      el('div', { class: 'section-h', text: 'Search' }), el('div', { class: 'row' }, q, el('button', { text: 'Go', onclick: doSearch })), results,
+    box.append(el('div', { class: 'section-h', text: 'Search' }), el('div', { class: 'row' }, q, el('button', { text: 'Go', onclick: doSearch })), results,
       el('div', { class: 'section-h', text: 'My books' }));
     const books = bookList();
     for (const [line, label] of Object.entries(BOOK_LINES)) {
@@ -3974,6 +3989,7 @@ window.peerReady = new Promise(function (resolve) {
   };
   function rulesFor(line) { return (S && S.houseRules && S.houseRules[line]) || QUICK_REF[line]; }
   function openQuickRef(line, editing) {
+    line = line === 'red' || line === '2020' ? line : LS.get('nct-qref', '2020'); LS.set('nct-qref', line);
     const custom = !!(S && S.houseRules && S.houseRules[line]);
     const m = modal((line === 'red' ? 'Cyberpunk RED' : 'Cyberpunk 2020') + ': rules quick reference' + (custom ? ' (house rules)' : ''), true);
     if (editing && isGM()) return editQuickRef(m, line);
@@ -5099,36 +5115,30 @@ window.peerReady = new Promise(function (resolve) {
   const svgIco = (k, c) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICO[k] || ICO.folder) + '</svg>';
   function deskApps() {
     const gm = S && isGM();
-    return [
-      ['NPC.db', 'people', '#ffb000', () => openNpcLibrary(), true],
-      ['NCPD.db', 'shield', '#4aa8ff', () => openNcpd()],
-      ['Backd88r', 'lock', '#ff3b3b', () => openBlackMarket()],
-      ['SHOP.exe', 'bag', '#21e6a0', () => openShop()],
-      ['D1C3_R0LL.exe', 'dice', '#ff3bd4', () => openDiceApp()],
-      ['quick_ref.txt', 'book', '#39ff6a', () => openQuickRef()],
-      ['LORE.dat', 'clock', '#ffd400', () => openTimeline(), true],
-      ['notepad.txt', 'note', '#cfd8dc', () => openNotepad()],
-      ['LIBRARY', 'folder', '#ffb000', () => openLibrary()],
-      ['TOKEN_MKR.exe', 'face', '#00e5ff', () => openTokenMaker()],
-      ['NC_MAP.dat', 'map', '#ff7a00', () => openMapSize(), true],
-      ['TALK.com', 'chat', '#ff5fb3', () => goTab('talk')],
-      ['samurai.mp3', 'music', '#b46bff', () => goTab('audio')],
-      ['ANNOUNCE.exe', 'mega', '#ff3b3b', () => gm ? composeAnnouncement() : checkAnnouncements()],
-      ['CALC.exe', 'calc', '#7dff3b', () => openCalc()],
-      ['SETTINGS.sys', 'gear', '#9aa0a6', () => openSettings()]
-    ].filter(a => !a[4] || gm);
+    return [ // [full name, short label, icon, colour, open, DM only]
+      ['NPC.db: premade enemies', 'NPC', 'people', '#ffb000', () => openNpcLibrary(), true],
+      ['NCPD.db: police database', 'NCPD', 'shield', '#4aa8ff', () => openNcpd()],
+      ['Backd88r: black market', 'B4CK', 'lock', '#ff3b3b', () => openBlackMarket()],
+      ['SHOP.exe: shop & living costs', 'SHOP', 'bag', '#21e6a0', () => openShop()],
+      ['D1C3_R0LL.exe: dice', 'DICE', 'dice', '#ff3bd4', () => openDiceApp()],
+      ['quick_ref.txt: rules', 'RULES', 'book', '#39ff6a', () => openQuickRef()],
+      ['LORE.dat: lore timeline', 'LORE', 'clock', '#ffd400', () => openTimeline(), true],
+      ['notepad.txt: my private notes', 'NOTES', 'note', '#cfd8dc', () => openNotepad()],
+      ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', '#ffb000', () => openLibrary()],
+      ['TOKEN_MKR.exe: token maker', 'TOKEN', 'face', '#00e5ff', () => openTokenMaker()],
+      ['CALC.exe: calculator', 'CALC', 'calc', '#7dff3b', () => openCalc()]
+    ].filter(a => !a[5] || gm);
   }
-  function goTab(t) { const b = $('#tabs button[data-tab=' + t + ']'); if (b) b.click(); else toast('That tab is not here', true); }
+  // the apps live in the bar on the far left, under the map tools
+  var deskFor = null;
   function renderDesk() {
-    let d = $('#deskicons'); const on = settings.desktop !== false && settings.icons !== false && S;
-    if (!on) { if (d) d.remove(); return; }
-    const stage = $('#stage'); if (!stage) return;
-    if (!d) { d = el('div', { id: 'deskicons' }); stage.append(d); }
+    const tools = $('#tools'); if (!tools) return;
+    let d = $('#toolapps');
+    if (!S) { if (d) d.remove(); deskFor = null; return; }
+    const key = me.id + '|' + isGM(); if (d && deskFor === key) return; deskFor = key;
+    if (!d) { d = el('div', { id: 'toolapps' }); tools.append(d); }
     d.textContent = '';
-    for (const [name, ico, col, fn] of deskApps()) {
-      const b = el('button', { class: 'dicon', title: name, ondblclick: fn, onclick: e => { if (e.detail === 1 && matchMedia('(pointer:coarse)').matches) fn(); $$('.dicon.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); }, onkeydown: e => { if (e.key === 'Enter') fn(); } });
-      b.innerHTML = svgIco(ico, col); b.append(el('span', { text: name, style: 'color:' + col })); d.append(b);
-    }
+    for (const [name, short, ico, col, fn] of deskApps()) { const b = el('button', { class: 'tapp', title: name, onclick: fn, style: '--ac:' + col }); b.innerHTML = svgIco(ico, col); b.append(el('span', { text: short })); d.append(b); }
   }
   function drawSkyline() {
     let k = $('#skyline'); if (settings.desktop === false) { if (k) k.remove(); return; }
@@ -5139,31 +5149,16 @@ window.peerReady = new Promise(function (resolve) {
       line('0,380 150,300 260,330 370,250 470,280 600,200 710,240 840,170 970,220 1100,190 1230,245 1370,205 1490,260 1600,240', .55, 2) +
       line('0,395 300,385 700,378 1100,372 1600,380', .5, 1.5) + '</svg>';
   }
-  // taskbar: START menu, open game, network, day counter, clock
-  function renderTaskbar() {
-    let tb = $('#taskbar'); const on = settings.desktop !== false && S && $('#table') && !$('#table').classList.contains('hidden');
-    if (!on) { if (tb) tb.remove(); return; }
-    if (!tb) {
-      tb = el('div', { id: 'taskbar' }); $('#table').append(tb);
-      tb.append(el('button', { class: 'tb-start', text: '◆ START', onclick: e => { e.stopPropagation(); toggleStart(); } }),
-        el('div', { class: 'tb-run', id: 'tbRun' }), el('div', { class: 'grow' }),
-        el('button', { class: 'tb-ico', title: 'Show or hide desktop icons', text: '▦', onclick: () => { settings.icons = settings.icons === false; saveSettings(); renderDesk(); } }),
-        el('span', { class: 'tb-net', id: 'tbNet' }), el('button', { class: 'tb-day', id: 'tbDay', onclick: () => { if (!isGM()) return; askText('Which in-game day is it?', String((S && S.day) || 1), v => { const n = parseInt(v, 10); if (n > 0) request({ type: 'meta', day: n }); }); } }),
-        el('div', { class: 'tb-clock', id: 'tbClock' }));
-      document.addEventListener('click', () => { const m = $('#startmenu'); if (m) m.remove(); });
-    }
-    $('#tbRun').textContent = (S.name || 'Game').toUpperCase();
-    $('#tbNet').textContent = $('#netText') ? $('#netText').textContent.toUpperCase() : '';
-    $('#tbDay').textContent = 'DAY ' + ((S && S.day) || 1); $('#tbDay').title = isGM() ? 'Change the in-game day' : 'In-game day';
+  // in-game day + clock, in the top bar (no extra bar taking map space)
+  function renderDayClock() {
+    const tb = $('#topbar'); if (!tb || !S) return;
+    let dc = $('#dayclock');
+    if (!dc) { dc = el('div', { id: 'dayclock' }, el('button', { class: 'small', id: 'tbDay', onclick: () => { if (!isGM()) return; askText('Which in-game day is it?', String((S && S.day) || 1), v => { const n = parseInt(v, 10); if (n > 0) request({ type: 'meta', day: n }); }); } }), el('span', { id: 'tbClock' }));
+      tb.insertBefore(dc, $('#people')); }
+    $('#tbDay').textContent = 'DAY ' + (S.day || 1); $('#tbDay').title = isGM() ? 'Change the in-game day' : 'In-game day';
+    $('#tbClock').textContent = new Date().toLocaleTimeString([], { hour12: false });
   }
-  function toggleStart() {
-    let m = $('#startmenu'); if (m) { m.remove(); return; }
-    m = el('div', { id: 'startmenu', onclick: e => e.stopPropagation() }, el('div', { class: 'sm-head', text: 'NIGHT CITY TABLE · ' + (isGM() ? 'DM' : 'RUNNER') }));
-    for (const [name, ico, col, fn] of deskApps()) { const b = el('button', { onclick: () => { m.remove(); fn(); } }); b.innerHTML = svgIco(ico, col); b.append(el('span', { text: name })); m.append(b); }
-    m.append(el('button', { class: 'sm-exit', text: '⏻ Leave game', onclick: () => { m.remove(); $('#leaveBtn').click(); } }));
-    document.body.append(m);
-  }
-  setInterval(() => { const c = $('#tbClock'); if (c) { const d = new Date(); c.innerHTML = ''; c.append(el('b', { text: d.toLocaleTimeString([], { hour12: false }) }), el('span', { text: d.toLocaleDateString() })); } renderTaskbar(); if (S && !$('#deskicons')) renderDesk(); if (!S && $('#deskicons')) $('#deskicons').remove(); }, 1000);
+  setInterval(() => { renderDayClock(); renderDesk(); }, 1000);
   // small apps
   function openDiceApp() {
     const m = modal('D1C3_R0LL.exe'); const f = el('input', { value: '1d10', class: 'grow' });
