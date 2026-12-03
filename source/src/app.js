@@ -864,7 +864,8 @@
       el('button', { class: 'primary grow', text: '+ New character', onclick: () => newSheet(false) }),
       el('button', { class: 'pink grow', text: '⇩ Import', title: 'Import from cyberpunk2020character.com', onclick: openImportHelp })));
     if (isGM()) box.append(el('button', { text: '+ New NPC (only you can edit)', onclick: () => newSheet(true) }), el('button', { class: 'pink', text: '📚 NPC library (premade enemies)', onclick: openNpcLibrary }));
-    box.append(el('button', { class: 'ghost', text: '📦 My library (saved characters' + (isGM() ? ', NPCs' : '') + ' & tokens)', onclick: () => openLibrary() }));
+    box.append(el('button', { class: 'ghost', text: '📦 My library (saved characters' + (isGM() ? ', NPCs' : '') + ' & tokens)', onclick: () => openLibrary() }),
+      el('div', { class: 'row', style: 'gap:6px' }, el('button', { class: 'grow', text: '🛒 Shop & living costs', onclick: () => openShop() }), el('button', { class: 'grow', text: '🚓 NCPD database', onclick: () => openNcpd() })));
     const list = Object.values(S.sheets).sort((a, b) => ((b.ownerId === me.id) - (a.ownerId === me.id)) || a.name.localeCompare(b.name));
     if (!list.length) box.append(el('p', { class: 'dim', text: "No characters yet. Make one, or click Import to bring yours over from cyberpunk2020character.com." }));
     for (const s of list) {
@@ -1084,6 +1085,7 @@
       ed ? el('button', { class: 'small', style: 'margin-top:6px', text: '+ Add', onclick: () => { arr.push(add()); saveSheetSoon(); renderSheetModal(false); } }) : null);
     const cyberBox = cyberwareBox(s, ed, change);
     const gearBox = listBox('GEAR', s.gear, [['name', 'Item'], ['notes', 'Notes']], () => ({ name: '', notes: '' }));
+    if (canEd) gearBox.prepend(el('button', { class: 'small pink', style: 'float:right', text: '🛒 Shop', onclick: () => openShop('gear', s.id) }));
     const notes = el('div', { class: 'box full' }, el('h3', { text: 'NOTES · LIFEPATH · CONTACTS' }), el('textarea', { disabled: !ed, style: 'width:100%;min-height:120px', value: s.notes, onchange: change(v => { s.notes = v; }, false) }));
     const foot = el('div', { class: 'row full' }, el('div', { class: 'grow' }),
       ed ? el('button', { class: 'ghost', text: 'Download sheet', onclick: () => downloadJSON(s, s.name.replace(/[^\w-]+/g, '_') + '.nct-character.json') }) : null,

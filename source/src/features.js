@@ -341,7 +341,8 @@
     box.append(el('div', { class: 'row', style: 'flex-wrap:wrap' },
       el('button', { class: 'primary grow', text: '+ New entry', onclick: () => openEntry(null) }),
       isGM() ? el('button', { class: 'grow', text: '+ Folder', onclick: () => askText('New folder name', '', n => request({ type: 'journal.folder.upsert', folder: { name: n } })) }) : null,
-      el('button', { class: 'pink grow', text: '📝 My notepad', onclick: openNotepad })));
+      el('button', { class: 'pink grow', text: '📝 My notepad', onclick: openNotepad }),
+      el('button', { class: 'grow', text: '🚓 NCPD database', onclick: () => openNcpd() })));
     const entryRow = e => { const [vl, vc] = visLabel(e); return el('div', { class: 'entry', onclick: () => openEntry(e.id) },
       e.img ? el('span', { text: '🖼' }) : el('span', { text: '▤' }), el('span', { class: 'nm', text: e.title }),
       e.ownerId !== S.gmId ? el('span', { class: 'dim', style: 'font-size:.72rem', text: playerName(e.ownerId) }) : null,
@@ -363,7 +364,7 @@
     if (dmLoose.length) box.append(el('div', { class: 'section-h', text: isGM() ? 'Unsorted' : 'From the DM' }), ...dmLoose.map(entryRow));
     if (plLoose.length) box.append(el('div', { class: 'section-h', text: 'Player notes' }), ...plLoose.map(entryRow));
     if (!entries.length && !folders.length) box.append(el('p', { class: 'dim', text: isGM() ? 'Write handouts, NPC files, clues and maps here. Each one can be DM only, shown to everyone, or shown to chosen players, and you can change that any time.' : 'Handouts the DM shows you appear here. You can also write notes for everyone, or just for you and the DM.' }));
-    box.append(el('p', { class: 'dim', style: 'font-size:.78rem', text: '📝 My notepad is private. It stays on this computer and nobody else can see it.' }));
+    box.append(el('p', { class: 'dim', style: 'font-size:.78rem', text: '📝 My notepad is private: only you see it.' }));
   }
   function openEntry(id) {
     const ex = id && S.journal.entries[id];
@@ -1573,6 +1574,7 @@
       hi.psycho ? el('div', { class: 'notice', style: 'border-color:var(--red);color:var(--red)', text: '⚠ Humanity is at 0 or below: this character is a cyberpsycho. Time to talk to the DM.' }) : null,
       hi.unrolled.length ? el('div', { class: 'row', style: 'margin:6px 0' }, el('span', { class: 'dim grow', text: '🎲 Not rolled yet: ' + hi.unrolled.join(', ') + '. Their Humanity Loss is not counted until rolled.' }),
         ed ? el('button', { class: 'small pink', text: 'Roll them all', onclick: () => { list.forEach(c => { if (/d/i.test(String(c.hl || '')) && !/^\d+(\.\d+)?$/.test(String(c.hl).trim())) rollHL(c); }); saveSheetSoon(); renderSheetModal(false); } }) : null) : null].filter(Boolean));
+    box.append(el('div', { class: 'row', style: 'margin:4px 0' }, el('div', { class: 'grow' }), el('button', { class: 'small pink', text: '🛒 Buy cyberware', onclick: () => openShop('cyberware', s.id) })));
     // add
     if (ed) {
       const dl = el('datalist', { id: 'cyberPresets' }, ...CYBER_PRESETS.map(p => el('option', { value: p[0] })));
@@ -1619,4 +1621,212 @@
     }
     box.append(grid, el('datalist', { id: 'cyberLocs' }, ...CYBER_LOCS.map(l => el('option', { value: l }))));
     return box;
+  }
+
+  // ================= SHOP & LIVING COSTS =================
+  const SHOP_TABS = [['cyberware', '🦾 Cyberware'], ['weapon', '🔫 Weapons'], ['armor', '🛡 Armor'], ['gear', '🎒 Gear'], ['service', '🏥 Services'], ['living', '🏠 Living costs']];
+  const eb = n => (Number(n) || 0).toLocaleString() + ' eb';
+  function shopBuyers() { return Object.values(S.sheets).filter(x => isGM() || x.ownerId === me.id).sort((a, b) => (b.ownerId === me.id) - (a.ownerId === me.id) || a.name.localeCompare(b.name)); }
+  function itemDetail(it) {
+    if (it.cat === 'cyberware') return [it.sub, it.loc, 'HL ' + (it.hl || '0'), it.bonus ? (it.bonus.v > 0 ? '+' : '') + it.bonus.v + ' ' + it.bonus.stat : ''].filter(Boolean).join(' · ');
+    if (it.cat === 'weapon') return [it.w.type, 'WA ' + it.w.wa, it.w.damage, it.w.shots ? it.w.shots + ' rds · ROF ' + it.w.rof : '', it.w.range + ' m', it.w.rel].filter(Boolean).join(' · ');
+    if (it.cat === 'armor') return 'SP ' + it.sp + ' · ' + it.covers.split(',').map(k => (N.LOCS.find(L => L[0] === k) || [k, k])[1]).join(', ');
+    return it.notes || '';
+  }
+  function openShop(tab, buyerId) {
+    if (!S) return; N.upgrade(S);
+    let cur = tab || LS.get('nct-shop-tab', 'cyberware'), editing = false;
+    const m = modal('🛒 Shop', true); m.classList.add('shop-modal');
+    const buyers = shopBuyers();
+    const buyerSel = el('select', { class: 'grow' }, ...buyers.map(b => el('option', { value: b.id, text: b.name + ' · ' + eb(b.eddies), selected: b.id === buyerId })));
+    if (!buyers.length) buyerSel.append(el('option', { value: '', text: 'Make a character first' }));
+    const buyer = () => S.sheets[buyerSel.value];
+    const q = el('input', { class: 'grow', placeholder: 'Search…' });
+    const tabs = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' });
+    const body = el('div', { class: 'shoplist' });
+    const tools = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' });
+    const refreshBuyers = () => { const v = buyerSel.value; buyerSel.textContent = ''; shopBuyers().forEach(b => buyerSel.append(el('option', { value: b.id, text: b.name + ' · ' + eb(b.eddies), selected: b.id === v }))); };
+    const buy = (it, qty, free) => { const b = buyer(); if (!b) return toast('Pick who is buying', true);
+      request({ type: 'shop.buy', itemId: it.id, sheetId: b.id, qty, free: !!free }); setTimeout(() => { refreshBuyers(); draw(); }, 250); };
+    const saveShop = shop => { request({ type: 'shop.set', shop }); setTimeout(draw, 150); };
+    const draw = () => {
+      tabs.textContent = ''; SHOP_TABS.forEach(([k, l]) => tabs.append(el('button', { class: 'small' + (k === cur ? ' primary' : ''), text: l, onclick: () => { cur = k; LS.set('nct-shop-tab', k); draw(); } })));
+      tools.textContent = '';
+      if (isGM()) tools.append(el('button', { class: 'small' + (editing ? ' primary' : ' pink'), text: editing ? '✓ Done editing' : '✎ Edit shop', onclick: () => { editing = !editing; draw(); } }),
+        el('label', { class: 'row small', style: 'gap:4px' }, el('input', { type: 'checkbox', checked: S.shop.open, onchange: e => { const sh = N.clone(S.shop); sh.open = e.target.checked; saveShop(sh); } }), 'Open to players'),
+        editing ? el('button', { class: 'small', text: '📋 Paste a price list…', onclick: () => openShopImport(cur === 'living' ? 'gear' : cur) }) : null,
+        editing ? el('button', { class: 'small ghost', text: '↺ Starter list', onclick: () => askConfirm('Reset the shop to the starter list?', 'Your own items and price changes are replaced. Characters keep what they bought.', 'Reset', () => { request({ type: 'shop.set', reset: true }); setTimeout(() => openShop(cur), 200); }) }) : null);
+      body.textContent = '';
+      if (!S.shop.open && !isGM()) { body.append(el('p', { class: 'notice', text: 'The shop is closed right now. Ask your DM.' })); }
+      if (cur === 'living') return drawLiving();
+      const f = q.value.trim().toLowerCase();
+      let items = S.shop.items.filter(i => i.cat === cur && (!f || (i.name + ' ' + itemDetail(i)).toLowerCase().includes(f)));
+      if (cur === 'cyberware') items.sort((a, b) => N.CYBER_CATS.indexOf(a.sub) - N.CYBER_CATS.indexOf(b.sub) || a.name.localeCompare(b.name));
+      let lastSub = null;
+      for (const it of items) {
+        if (cur === 'cyberware' && it.sub !== lastSub) { lastSub = it.sub; body.append(el('div', { class: 'shop-sub', text: (CYBER_ICON[it.sub] || '') + ' ' + it.sub.toUpperCase() })); }
+        if (editing) { body.append(editRow(it)); continue; }
+        const qty = el('input', { type: 'number', min: 1, max: 99, value: 1, class: 'shop-qty', title: 'How many' });
+        const out = it.stock === 0, b = buyer(), afford = b && (Number(b.eddies) || 0) >= it.cost;
+        body.append(el('div', { class: 'shoprow' + (it.hidden ? ' hiddenitem' : '') },
+          el('div', { class: 'grow', style: 'min-width:0' }, el('b', { text: it.name }), it.hidden ? el('span', { class: 'tag', text: 'HIDDEN' }) : null, it.stock >= 0 ? el('span', { class: 'tag' + (out ? ' warn' : ''), text: out ? 'SOLD OUT' : it.stock + ' left' }) : null,
+            el('div', { class: 'dim', style: 'font-size:.78rem', text: itemDetail(it) })),
+          el('b', { class: 'price', text: eb(it.cost) }),
+          ['gear', 'service'].includes(it.cat) ? qty : null,
+          el('button', { class: 'small primary', text: 'Buy', disabled: out || !b, title: !b ? 'Pick who is buying' : afford ? 'Buy for ' + b.name : b.name + ' is short of eddies', onclick: () => buy(it, Number(qty.value) || 1) }),
+          isGM() ? el('button', { class: 'small ghost', text: 'Give', title: 'Give it for free', disabled: out || !b, onclick: () => buy(it, Number(qty.value) || 1, true) }) : null));
+      }
+      if (editing) body.append(el('button', { class: 'small', style: 'margin-top:8px', text: '+ Add an item here', onclick: () => { const sh = N.clone(S.shop); sh.items.push({ id: 'x' + Date.now().toString(36), cat: cur, name: 'New item', cost: 0, sub: 'Other', w: {}, sp: 10, covers: 'torso' }); saveShop(sh); } }));
+      else if (!items.length) body.append(el('p', { class: 'dim', text: 'Nothing here' + (f ? ' matches.' : ' yet.') }));
+    };
+    const editRow = it => {
+      const upd = patch => { const sh = N.clone(S.shop); Object.assign(sh.items.find(x => x.id === it.id), patch); saveShop(sh); };
+      return el('div', { class: 'shoprow edit' },
+        el('input', { class: 'grow', value: it.name, onchange: e => upd({ name: e.target.value }) }),
+        it.cat === 'cyberware' ? el('input', { value: it.hl || '', placeholder: 'HL', title: 'Humanity Loss (number or dice)', style: 'width:64px', onchange: e => upd({ hl: e.target.value }) }) : null,
+        it.cat === 'cyberware' ? el('select', { title: 'Category', class: 'cy-cat', onchange: e => upd({ sub: e.target.value }) }, ...N.CYBER_CATS.map(k => el('option', { value: k, text: k, selected: k === it.sub }))) : null,
+        it.cat === 'weapon' ? el('input', { value: it.w.damage, title: 'Damage', style: 'width:70px', onchange: e => upd({ w: Object.assign({}, it.w, { damage: e.target.value }) }) }) : null,
+        it.cat === 'armor' ? el('input', { type: 'number', value: it.sp, title: 'SP', style: 'width:56px', onchange: e => upd({ sp: Number(e.target.value) }) }) : null,
+        el('input', { type: 'number', value: it.cost, min: 0, title: 'Price (eb)', style: 'width:90px', onchange: e => upd({ cost: Number(e.target.value) }) }),
+        el('input', { type: 'number', value: it.stock < 0 ? '' : it.stock, min: 0, placeholder: '∞', title: 'Stock (empty = unlimited)', style: 'width:56px', onchange: e => upd({ stock: e.target.value === '' ? -1 : Number(e.target.value) }) }),
+        el('label', { class: 'row', title: 'Hidden from players', style: 'gap:3px;font-size:.75rem' }, el('input', { type: 'checkbox', checked: !!it.hidden, onchange: e => upd({ hidden: e.target.checked }) }), 'hide'),
+        el('button', { class: 'small ghost danger', text: '✕', title: 'Remove from the shop', onclick: () => { const sh = N.clone(S.shop); sh.items = sh.items.filter(x => x.id !== it.id); saveShop(sh); } }));
+    };
+    const drawLiving = () => {
+      const b = buyer(); const chosen = new Set((b && b.living) || []);
+      const monthly = S.shop.living.filter(l => chosen.has(l.id)).reduce((a, l) => a + l.cost, 0);
+      body.append(el('p', { class: 'dim', text: 'Pick what ' + (b ? b.name : 'your character') + ' pays for each month. When the DM charges a month, it comes off their eddies.' }));
+      for (const kind of ['Housing', 'Food', 'Other']) {
+        body.append(el('div', { class: 'shop-sub', text: kind.toUpperCase() }));
+        for (const l of S.shop.living.filter(x => x.kind === kind)) {
+          if (editing) { const upd = patch => { const sh = N.clone(S.shop); Object.assign(sh.living.find(x => x.id === l.id), patch); saveShop(sh); };
+            body.append(el('div', { class: 'shoprow edit' }, el('input', { class: 'grow', value: l.name, onchange: e => upd({ name: e.target.value }) }), el('input', { type: 'number', value: l.cost, style: 'width:90px', title: 'Per month (eb)', onchange: e => upd({ cost: Number(e.target.value) }) }),
+              el('button', { class: 'small ghost danger', text: '✕', onclick: () => { const sh = N.clone(S.shop); sh.living = sh.living.filter(x => x.id !== l.id); saveShop(sh); } }))); continue; }
+          body.append(el('label', { class: 'shoprow living' }, el('input', { type: 'checkbox', checked: chosen.has(l.id), disabled: !b, onchange: e => { const ids = new Set((buyer() && buyer().living) || []); e.target.checked ? ids.add(l.id) : ids.delete(l.id); request({ type: 'shop.living', sheetId: b.id, ids: [...ids] }); setTimeout(draw, 200); } }),
+            el('span', { class: 'grow', text: l.name }), el('b', { class: 'price', text: eb(l.cost) + ' / month' })));
+        }
+        if (editing) body.append(el('button', { class: 'small', text: '+ Add ' + kind.toLowerCase() + ' cost', onclick: () => { const sh = N.clone(S.shop); sh.living.push({ id: 'l' + Date.now().toString(36), kind, name: 'New cost', cost: 0 }); saveShop(sh); } }));
+      }
+      if (!editing) body.append(el('div', { class: 'living-total' }, el('span', { text: 'MONTHLY TOTAL' }), el('b', { text: eb(monthly) })));
+      if (isGM() && !editing) { const months = el('input', { type: 'number', min: 1, max: 12, value: 1, style: 'width:56px' });
+        body.append(el('div', { class: 'row', style: 'margin-top:10px' }, el('div', { class: 'grow' }), el('span', { class: 'dim', text: 'Charge everyone for' }), months, el('span', { class: 'dim', text: 'month(s)' }),
+          el('button', { class: 'pink', text: '💸 Charge living costs', onclick: () => askConfirm('Charge everyone ' + months.value + ' month(s) of living costs?', 'Each character pays the total of what they picked. Anyone short goes into debt (negative eddies).', 'Charge', () => { request({ type: 'shop.charge', months: Number(months.value) || 1 }); setTimeout(() => openShop('living'), 300); }) }))); }
+    };
+    buyerSel.onchange = draw; q.oninput = draw;
+    m.append(el('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:6px' }, el('span', { class: 'dim', text: isGM() ? 'BUYING FOR' : 'BUYER' }), buyerSel, q),
+      tabs, tools, body,
+      el('p', { class: 'dim', style: 'font-size:.72rem;margin-top:8px', text: 'Starter prices and Humanity Loss follow Cyberpunk 2020; the DM can change any of them. Bought cyberware lands on the Cyberware tab with its HL dice ready to roll.' }));
+    draw();
+  }
+  // ---- paste a price list (e.g. copied from another site's black market) ----
+  function parsePriceList(text, forceCat) {
+    const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+    const preRe = /(?:€\$|e\$|\$)\s*(\d[\d,]*(?:\.\d+)?)/i, postRe = /(?:^|[^\dd])(\d[\d,]*(?:\.\d+)?)\s*(?:€\$|e\$|eb\b|eddies|ed\b)/i;
+    const weaponRe = /pistol|revolver|smg|submachine|rifle|shotgun|carbine|launcher|machine ?gun|\blmg\b|katana|sword|knife|blade|machete|club|\bbat\b|axe|hammer|bow\b|crossbow/i;
+    const skip = /casino|blackjack|roulette|slots?\b|poker|wager|jackpot|place a bet|\bbet\b/i;
+    const out = []; let pendingName = null;
+    for (const line of lines) {
+      if (skip.test(line)) { pendingName = null; continue; }
+      let m = line.match(preRe), idx = m ? m.index : -1;
+      if (!m) { m = line.match(postRe); if (m) idx = m.index + (m[0].length - m[0].replace(/^[^\d]/, '').length); }
+      if (!m) { if (line.length >= 3 && line.length <= 80 && /[a-z]/i.test(line)) pendingName = line; continue; }
+      const cost = Number(String(m[1]).replace(/[,\s]/g, '')) || 0;
+      let name = line.slice(0, idx).replace(/\bHL[:\s]*[0-9]+d[0-9]+(?:[+\-\/][0-9]+)?|\bHL[:\s]*[0-9.]+|\bSP[:\s]*\d+|\b\d+d\d+(?:[+\-]\d+)?\b/gi, '').replace(/[\s:–—\-|·•.()]+$/, '').replace(/\s{2,}/g, ' ').trim();
+      if (!name || name.length < 2) name = pendingName || '';
+      pendingName = null; if (!name) continue;
+      const hl = (line.match(/\bHL[:\s]*([0-9]+d[0-9]+(?:[+\-\/][0-9]+)?|[0-9.]+)/i) || [])[1] || '';
+      const dmg = (line.match(/\b(\d+d\d+(?:[+\-]\d+)?)\b/) || [])[1] || '';
+      const sp = (line.match(/\bSP[:\s]*(\d+)/i) || [])[1];
+      let cat = forceCat && forceCat !== 'auto' ? forceCat : hl ? 'cyberware' : sp || /armor|armour|kevlar|vest|helmet|flak/i.test(name) ? 'armor' : weaponRe.test(name) || (dmg && !/grenade/i.test(name)) ? 'weapon' : N.guessCyberCat(name) !== 'Other' ? 'cyberware' : 'gear';
+      out.push({ name: name.slice(0, 100), cost, cat, hl, dmg, sp: sp ? Number(sp) : 10 });
+    }
+    return out;
+  }
+  function openShopImport(defCat) {
+    const m = modal('📋 Paste a price list', true);
+    const ta = el('textarea', { style: 'width:100%;min-height:200px', placeholder: 'Paste here. Example:\nMonowire ............ 1,200 eb\nKiroshi Optics (HL 2d6) 3500eb\nSmartgun link: €$100' });
+    const cat = el('select', null, el('option', { value: 'auto', text: 'Work out each category' }), ...SHOP_TABS.filter(t => t[0] !== 'living').map(([k, l]) => el('option', { value: k, text: 'All are: ' + l, selected: false })));
+    const prev = el('div', { class: 'shoplist', style: 'max-height:36vh' });
+    let rows = [];
+    const show = () => { rows = parsePriceList(ta.value, cat.value); prev.textContent = '';
+      if (!rows.length) { prev.append(el('p', { class: 'dim', text: ta.value.trim() ? 'No prices found. Each item needs a price with eb, €$ or $ next to it.' : 'Paste a list to see what will be added.' })); return; }
+      rows.forEach(r => { r.keep = r.keep !== false; prev.append(el('label', { class: 'shoprow' }, el('input', { type: 'checkbox', checked: r.keep, onchange: e => { r.keep = e.target.checked; } }),
+        el('span', { class: 'grow', text: r.name }), el('select', { onchange: e => { r.cat = e.target.value; } }, ...SHOP_TABS.filter(t => t[0] !== 'living').map(([k, l]) => el('option', { value: k, text: l, selected: k === r.cat }))),
+        r.hl ? el('span', { class: 'tag', text: 'HL ' + r.hl }) : null, el('b', { class: 'price', text: eb(r.cost) }))); }); };
+    ta.oninput = show; cat.onchange = show;
+    m.append(el('p', { class: 'dim', text: 'Open the price list (for example your black market page), select everything with Ctrl+A, copy with Ctrl+C, and paste it below. Each line with a price becomes an item. Casino lines are skipped.' }),
+      ta, el('div', { class: 'row', style: 'margin:6px 0' }, cat), prev,
+      el('div', { class: 'row', style: 'margin-top:10px' }, el('div', { class: 'grow' }), el('button', { class: 'ghost', text: 'Cancel', onclick: () => openShop(defCat) }),
+        el('button', { class: 'primary', text: '+ Add to the shop', onclick: () => { const keep = rows.filter(r => r.keep); if (!keep.length) return toast('Nothing to add', true);
+          const sh = N.clone(S.shop); keep.forEach((r, i) => sh.items.push({ id: 'p' + Date.now().toString(36) + i, cat: r.cat, name: r.name, cost: r.cost, hl: r.hl, sub: N.guessCyberCat(r.name), sp: r.sp, covers: 'torso', w: { type: /shotgun/i.test(r.name) ? 'Shotgun' : /rifle/i.test(r.name) ? 'Rifle' : /smg|submachine/i.test(r.name) ? 'SMG' : /knife|sword|katana|blade|club|bat/i.test(r.name) ? 'Melee' : 'Pistol', damage: r.dmg || '1d6', wa: 0, shots: '', rof: '1', rel: 'ST', range: '50' } }));
+          request({ type: 'shop.set', shop: sh }); toast('Added ' + keep.length + ' item' + (keep.length > 1 ? 's' : '') + ' to the shop'); setTimeout(() => openShop(keep[0].cat), 250); } })));
+    show(); setTimeout(() => ta.focus(), 50);
+  }
+
+  // ================= NCPD DATABASE =================
+  const NCPD_COL = { wanted: '#ff3344', 'person of interest': '#ffb000', 'at large': '#ff7a00', 'in custody': '#4aa8ff', deceased: '#888', cleared: '#39ff6a', unknown: '#aaa' };
+  const NCPD_ICON = { person: '👤', gang: '🏴', corp: '🏢', other: '📁' };
+  function openNcpd(focusId) {
+    if (!S) return; N.upgrade(S);
+    const m = modal('🚓 NCPD CRIMINAL DATABASE', true); m.classList.add('ncpd');
+    const q = el('input', { class: 'grow', placeholder: 'Search name, alias, gang…' });
+    let kind = 'all', status = 'all';
+    const kinds = el('div', { class: 'row', style: 'gap:4px;flex-wrap:wrap' }), list = el('div', { class: 'ncpd-list' });
+    const statusSel = el('select', null, el('option', { value: 'all', text: 'Any status' }), ...N.NCPD_STATUS.map(st => el('option', { value: st, text: st })));
+    statusSel.onchange = () => { status = statusSel.value; draw(); };
+    const draw = () => {
+      kinds.textContent = ''; [['all', 'All'], ['person', '👤 People'], ['gang', '🏴 Gangs'], ['corp', '🏢 Corps'], ['other', '📁 Other']].forEach(([k, l]) => kinds.append(el('button', { class: 'small' + (kind === k ? ' primary' : ''), text: l, onclick: () => { kind = k; draw(); } })));
+      const f = q.value.trim().toLowerCase(); list.textContent = '';
+      const recs = (S.ncpd.records || []).filter(r => (kind === 'all' || r.kind === kind) && (status === 'all' || r.status === status) && (!f || (r.name + ' ' + r.alias + ' ' + r.affil + ' ' + r.desc).toLowerCase().includes(f)))
+        .sort((a, b) => (b.status === 'wanted') - (a.status === 'wanted') || b.threat - a.threat || a.name.localeCompare(b.name));
+      for (const r of recs) list.append(el('div', { class: 'ncpd-card', onclick: () => showRec(r) },
+        r.img ? el('img', { src: r.img }) : el('div', { class: 'ncpd-ph', text: NCPD_ICON[r.kind] || '📁' }),
+        el('div', { class: 'grow', style: 'min-width:0' }, el('div', { class: 'row', style: 'gap:6px' }, el('b', { class: 'grow', text: r.name }), isGM() && !r.public ? el('span', { class: 'tag', text: 'DM ONLY' }) : null),
+          r.alias ? el('div', { class: 'dim', style: 'font-size:.75rem', text: 'aka ' + r.alias }) : null,
+          el('div', { class: 'row', style: 'gap:6px;margin-top:4px;flex-wrap:wrap' }, el('span', { class: 'ncpd-st', style: '--c:' + (NCPD_COL[r.status] || '#aaa'), text: r.status.toUpperCase() }),
+            el('span', { class: 'ncpd-thr', text: '★'.repeat(r.threat) + '☆'.repeat(5 - r.threat) }), r.bounty ? el('span', { class: 'tag warn', text: 'BOUNTY ' + eb(r.bounty) }) : null),
+          r.affil ? el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:3px', text: r.affil }) : null)));
+      if (!recs.length) list.append(el('p', { class: 'dim', text: 'No records match.' }));
+    };
+    const showRec = r => {
+      const d = modal((NCPD_ICON[r.kind] || '') + ' ' + r.name.toUpperCase(), true); d.classList.add('ncpd');
+      d.append(el('div', { class: 'ncpd-detail' }, r.img ? el('img', { src: r.img, onclick: () => viewPicture(r.img) }) : el('div', { class: 'ncpd-ph big', text: NCPD_ICON[r.kind] || '📁' }),
+        el('div', { class: 'grow' },
+          el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, el('span', { class: 'ncpd-st', style: '--c:' + (NCPD_COL[r.status] || '#aaa'), text: r.status.toUpperCase() }), el('span', { class: 'ncpd-thr', text: 'THREAT ' + '★'.repeat(r.threat) + '☆'.repeat(5 - r.threat) }), r.bounty ? el('span', { class: 'tag warn', text: 'BOUNTY ' + eb(r.bounty) }) : null),
+          r.alias ? el('p', null, el('b', { text: 'Alias: ' }), r.alias) : null, r.affil ? el('p', null, el('b', { text: r.kind === 'person' ? 'Affiliation: ' : 'Territory / base: ' }), r.affil) : null,
+          r.crimes ? el('p', null, el('b', { text: 'Charges: ' }), r.crimes) : null, el('p', { style: 'white-space:pre-wrap;line-height:1.5', text: r.desc || 'No details on file.' }),
+          isGM() && r.dmNotes ? el('p', { class: 'notice', style: 'white-space:pre-wrap', text: 'DM notes: ' + r.dmNotes }) : null)),
+        el('div', { class: 'row', style: 'margin-top:12px;flex-wrap:wrap' }, el('button', { class: 'ghost', text: '← Back', onclick: () => openNcpd() }), el('div', { class: 'grow' }),
+          isGM() ? el('button', { class: 'small', text: '📣 Post wanted notice', onclick: () => request({ type: 'announce.send', title: 'NCPD ' + (r.status === 'wanted' ? 'WANTED' : 'NOTICE') + ': ' + r.name, text: [r.alias && 'Alias: ' + r.alias, r.affil, r.crimes && 'Charges: ' + r.crimes, r.bounty ? 'Bounty: ' + eb(r.bounty) : '', r.desc].filter(Boolean).join('\n'), imgs: r.img ? [r.img] : [] }) }) : null,
+          isGM() ? el('button', { class: 'pink', text: '✎ Edit record', onclick: () => editRec(r) }) : null));
+    };
+    const editRec = r0 => {
+      const r = Object.assign({ id: 'n' + Date.now().toString(36), kind: kind === 'all' ? 'person' : kind, name: '', alias: '', affil: '', status: 'wanted', threat: 2, bounty: 0, desc: '', crimes: '', dmNotes: '', img: '', public: true }, r0 ? N.clone(r0) : {});
+      const d = modal(r0 ? 'Edit record: ' + r0.name : 'New NCPD record', true);
+      const f = (label, node) => el('label', { class: 'col', style: 'gap:2px;font-size:.75rem;color:var(--d)' }, label, node);
+      const pic = el('div', { class: 'ncpd-ph big', style: r.img ? 'background:url(' + r.img + ') center/cover' : '', text: r.img ? '' : '📷', title: 'Click to add a mugshot', onclick: () => pickImage(512, u => { r.img = u; pic.style.background = 'url(' + u + ') center/cover'; pic.textContent = ''; }) });
+      const inp = (k, ph) => el('input', { value: r[k] || '', placeholder: ph || '', oninput: e => { r[k] = e.target.value; } });
+      d.append(el('div', { class: 'ncpd-detail' }, el('div', { class: 'col', style: 'gap:4px;align-items:center' }, pic, el('span', { class: 'dim', style: 'font-size:.7rem', text: 'click for mugshot' })),
+        el('div', { class: 'grow col', style: 'gap:8px' },
+          el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' }, f('Name', inp('name', 'Name')), f('Alias', inp('alias', 'Street name')),
+            f('Type', el('select', { onchange: e => { r.kind = e.target.value; } }, ...N.NCPD_KINDS.map(k => el('option', { value: k, text: k, selected: k === r.kind }))))),
+          el('div', { class: 'row', style: 'gap:8px;flex-wrap:wrap' },
+            f('Status', el('select', { onchange: e => { r.status = e.target.value; } }, ...N.NCPD_STATUS.map(k => el('option', { value: k, text: k, selected: k === r.status })))),
+            f('Threat (0–5)', el('input', { type: 'number', min: 0, max: 5, value: r.threat, style: 'width:70px', oninput: e => { r.threat = Number(e.target.value); } })),
+            f('Bounty (eb)', el('input', { type: 'number', min: 0, value: r.bounty, style: 'width:110px', oninput: e => { r.bounty = Number(e.target.value); } }))),
+          f('Affiliation / territory', inp('affil', 'Gang, corp, district…')), f('Charges', inp('crimes', 'e.g. Murder, arms trafficking')),
+          f('Record (players see this)', el('textarea', { value: r.desc, style: 'min-height:90px', oninput: e => { r.desc = e.target.value; } })),
+          f('DM notes (never shown to players)', el('textarea', { value: r.dmNotes, style: 'min-height:60px', oninput: e => { r.dmNotes = e.target.value; } })),
+          el('label', { class: 'row', style: 'gap:6px' }, el('input', { type: 'checkbox', checked: r.public, onchange: e => { r.public = e.target.checked; } }), 'Players can see this record'))),
+        el('div', { class: 'row', style: 'margin-top:12px' }, r0 ? el('button', { class: 'small danger', text: 'Delete record', onclick: () => askConfirm('Delete the record for ' + r0.name + '?', 'This cannot be undone.', 'Delete', () => { request({ type: 'ncpd.delete', id: r0.id }); setTimeout(() => openNcpd(), 150); }) }) : null,
+          el('div', { class: 'grow' }), el('button', { class: 'ghost', text: 'Cancel', onclick: () => openNcpd() }),
+          el('button', { class: 'primary', text: '✓ Save record', onclick: () => { if (!r.name.trim()) return toast('Give the record a name', true); request({ type: 'ncpd.put', rec: r }); setTimeout(() => openNcpd(), 150); } })));
+    };
+    q.oninput = draw;
+    m.append(el('div', { class: 'ncpd-banner', text: 'NIGHT CITY POLICE DEPARTMENT · CENTRAL RECORDS' + (isGM() ? ' · DM ACCESS' : ' · PUBLIC ACCESS') }),
+      el('div', { class: 'row', style: 'flex-wrap:wrap;margin:8px 0' }, q, statusSel, isGM() ? el('button', { class: 'pink', text: '+ New record', onclick: () => editRec(null) }) : null),
+      kinds, list,
+      el('p', { class: 'dim', style: 'font-size:.72rem;margin-top:8px', text: 'Records start filled in from Cyberpunk lore (as of 2077, written for Night City Table).' + (isGM() ? ' Edit anything; only records marked for players are shown to them.' : '') }));
+    draw();
+    if (focusId) { const r = S.ncpd.records.find(x => x.id === focusId); if (r) showRec(r); }
   }
