@@ -155,6 +155,13 @@
     ['gear', 'Rope (30 m)', 5, ''], ['gear', 'Grenade (fragmentation)', 30, '7d6, 5 m radius'], ['gear', 'Flashbang grenade', 30, 'Blinds and stuns'], ['gear', 'Smoke grenade', 20, ''],
     ['gear', 'Ammo: 50 pistol rounds', 15, ''], ['gear', 'Ammo: 100 rifle rounds', 40, ''], ['gear', 'Ammo: 25 shotgun shells', 15, ''], ['gear', 'Datachip (blank)', 10, ''],
     ['gear', 'Cyberdeck (basic)', 1000, ''], ['gear', 'Motorcycle', 1500, ''], ['gear', 'Compact car', 2000, ''],
+    ['gear', 'Sedan', 6000, ''], ['gear', 'Cargo van', 10000, ''], ['gear', 'Sports car', 20000, ''], ['gear', 'Off-road bike', 3000, ''],
+    ['gear', 'Drug: Stim (1 dose)', 50, 'Ignore fatigue for a few hours'], ['gear', 'Drug: Speedheal (1 dose)', 100, 'Heals 1d6 extra damage; DM decides side effects'], ['gear', 'Drug: Boost (1 dose)', 50, '+1 INT for an hour'],
+    ['gear', 'Drug: Black Lace (1 dose)', 50, 'Pain resistance, addictive'], ['gear', 'Drug: Synthcoke (1 dose)', 20, '+1 REF for an hour, addictive'], ['gear', 'Poison dose', 150, 'Effect set by the DM'], ['gear', 'Antidote / detox kit', 100, ''],
+    ['gear', 'Streetwear outfit', 20, 'Clothing'], ['gear', 'Leisurewear outfit', 40, 'Clothing'], ['gear', 'Businesswear outfit', 60, 'Clothing'], ['gear', 'High fashion outfit', 200, 'Clothing'], ['gear', 'Mirrorshades', 50, ''],
+    ['gear', 'Scrap electronics bundle', 30, 'Parts for Tech repairs'], ['gear', 'Used cyberdeck', 500, 'Seen better days'], ['gear', 'Jammer', 300, 'Blocks radio and phone signals nearby'], ['gear', 'Bug detector', 200, ''], ['gear', 'Tiny tracer / bug', 50, ''],
+    ['gear', 'Datafile: corporate intel', 500, 'What is on it is up to the DM'], ['gear', 'Security codes (one building)', 1000, ''], ['gear', 'Fake ID card', 500, ''], ['gear', 'New identity (full records)', 5000, 'Records wiped and rebuilt'],
+    ['gear', 'Spare organ (cloned)', 1500, 'For surgery; DM decides quality'],
     ['service', 'Cyberware surgery: Negligible (N)', 0, 'Can be done at a mall clinic'], ['service', 'Cyberware surgery: Minor (M)', 500, ''], ['service', 'Cyberware surgery: Major (MA)', 1500, ''], ['service', 'Cyberware surgery: Critical (CR)', 2500, ''],
     ['service', 'Trauma Team: Silver card (per month)', 500, 'Pickup and treatment'], ['service', 'Trauma Team: Gold card (per month)', 1000, 'Faster response, armed team'],
     ['service', 'Medical: hospital stay (per day)', 100, ''], ['service', 'Therapy session', 200, 'Can win back Humanity (DM decides)']];
@@ -163,6 +170,29 @@
     ['Housing', 'Condo, executive zone (per room)', 800], ['Housing', 'Living with family / squatting', 0],
     ['Food', 'Kibble', 50], ['Food', 'Generic prepak', 150], ['Food', 'Good prepak', 200], ['Food', 'Fresh food', 300],
     ['Other', 'Utilities (power, water, net)', 100], ['Other', 'Phone / data plan', 50], ['Other', 'Public transit pass', 20], ['Other', 'Vehicle upkeep & fuel', 150]];
+  // black market vendors: [name, kind, quote, colour, icon, trust 1-5, discount %, scam %, tags, what they sell (regex on name/category)]
+  const SHOP_VENDORS = [
+    ['Rusty Kowalski', 'Arms dealer', 'Clean serials cost extra. These ones are free.', '#ff3b3b', '🔫', 3, 25, 0, 'stolen', 'weapon|ammo|grenade'],
+    ['Doc Ngata', 'Back-alley ripperdoc', 'Half the price of a clinic, and only a bit more blood.', '#21e6a0', '🩺', 2, 45, 12, 'defective', 'cyberware'],
+    ['The Broker', "Fixer's corner", 'Whatever you need, I know a guy. The guy costs extra.', '#ffb000', '🎩', 4, 15, 0, 'exclusive', 'security codes|datafile|fake id|trauma team|identity'],
+    ['Kettle Labs', 'Chem lab', 'Bulk pricing on anything that fits in a syringe.', '#b46bff', '⚗️', 3, 35, 8, 'bulk', 'drug|antidote|medkit|trauma kit'],
+    ['Corporal Vance', 'Military surplus', 'Fell off a convoy. Repeatedly.', '#3b8cff', '🎖️', 2, 55, 15, 'rare,restricted,stolen', 'rifle|machine gun|launcher|flak|door gunner|metalgear|helmet|grenade|heavy'],
+    ['Tamsin "Hotwire" Reyes', 'Stolen vehicle lot', 'Paperwork? Never heard of it.', '#ff7a00', '🚗', 2, 60, 10, 'stolen', 'car|bike|motorcycle|van|sedan'],
+    ['Null_Sector', 'Data miner', 'Your data, their data. All data has a price.', '#00e5ff', '💾', 3, 20, 6, 'traceable', 'datafile|security codes|cyberdeck|jammer|bug|tracer'],
+    ['Velvet', 'Fashion pirate', 'Runway looks at street prices.', '#ff5fb3', '👗', 3, 70, 0, 'counterfeit,stolen', 'outfit|mirrorshades|fashionware|tattoo|techhair|chemskin|shift-tacts|leather'],
+    ['Meathook', 'Organ legger', 'Fresh parts. No waiting list.', '#d0103a', '🫀', 1, 50, 20, 'defective,stolen', 'organ|bioware|antibod|toxin|nanosurg|muscle'],
+    ['Scrapjack', 'Tech scavenger', 'One gonk\'s trash is your next upgrade.', '#ffd400', '🔧', 3, 50, 5, 'defective', 'scrap|used|flashlight|techscanner|agent|phone|binoglass|lockpick|rope|cyberoptic|cyberaudio'],
+    ['Auntie Viper', 'Exotic chemist', 'Poisons, cures, and things in between.', '#7dff3b', '🐍', 2, 25, 10, 'restricted', 'poison|antidote|drug'],
+    ['Ghost', 'Ghost broker', 'Need to disappear? Talk to nobody.', '#9aa0a6', '👻', 4, 0, 0, 'exclusive,traceable', 'identity|fake id|security codes']];
+  const VENDOR_TAGS = ['stolen', 'defective', 'counterfeit', 'traceable', 'restricted', 'rare', 'exclusive', 'bulk'];
+  function vendorStock(v, items) { // weekly restock: random picks from what this vendor sells
+    let re; try { re = new RegExp(v.sells || '.', 'i'); } catch (e) { re = /./; }
+    const pool = items.filter(i => re.test(i.name) || re.test(i.cat) || (i.sub && re.test(i.sub)));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    return pool.slice(0, Math.max(1, Math.min(30, v.size || 10))).map(i => ({ itemId: i.id, qty: 1 + Math.floor(Math.random() * 3) }));
+  }
+  const RADIO_SEED = ['Word on the street: Maelstrom are buying up military chrome. Prices are climbing in Watson.', 'NCPD sweep planned for Kabuki this week. Keep your head down.',
+    'Somebody is paying good eddies for Arasaka security badges. No questions asked.', 'Scavs hit a clinic in Heywood. Check your ripperdoc\'s reviews.', 'Trauma Team response times up 20% in the Combat Zone. Don\'t get shot there.'];
   let shopSeq = 0;
   const sid = p => p + '-' + (++shopSeq).toString(36);
   function defaultShop() {
@@ -173,7 +203,8 @@
     for (const [name, sp, covers, cost] of SHOP_ARMOR) items.push({ id: sid('a'), cat: 'armor', name, cost, sp, covers, notes: '' });
     for (const [cat, name, cost, notes] of SHOP_GEAR) items.push({ id: sid(cat[0]), cat, name, cost, notes });
     const living = SHOP_LIVING.map(([kind, name, cost]) => ({ id: sid('l'), kind, name, cost }));
-    return { items, living, open: true, v: 1 };
+    const vendors = SHOP_VENDORS.map(([name, kind, quote, color, icon, trust, discount, scam, tags, sells]) => { const v = { id: sid('v'), name, kind, quote, color, icon, trust, discount, scam, tags: tags.split(','), sells, size: 10, online: true }; v.stock = vendorStock(v, items); return v; });
+    return { items, living, vendors, fence: 30, orders: [], radio: RADIO_SEED.map((t, i) => ({ id: 'r' + i, text: t, ts: Date.now() - (i + 1) * 3600e3 })), open: true, v: 1 };
   }
   const SHOP_CATS = ['cyberware', 'weapon', 'armor', 'gear', 'service'];
   function cleanShopItem(x) {
@@ -186,7 +217,14 @@
   }
   function cleanShop(sh) {
     sh = sh || {};
-    return { items: (Array.isArray(sh.items) ? sh.items : []).slice(0, 800).map(cleanShopItem), living: (Array.isArray(sh.living) ? sh.living : []).slice(0, 60).map(l => ({ id: str(l.id || uid(), 24), kind: ['Housing', 'Food', 'Other'].includes(l.kind) ? l.kind : 'Other', name: str(l.name || 'Cost', 80), cost: clamp(l.cost, 0, 1e7) })), open: sh.open !== false, v: 1 };
+    const items = (Array.isArray(sh.items) ? sh.items : []).slice(0, 800).map(cleanShopItem), ids = new Set(items.map(i => i.id));
+    const vendors = (Array.isArray(sh.vendors) ? sh.vendors : []).slice(0, 40).map(v => ({ id: str(v.id || uid(), 24), name: str(v.name || 'Vendor', 60), kind: str(v.kind || '', 60), quote: str(v.quote || '', 200),
+      color: /^#[0-9a-f]{3,8}$/i.test(v.color) ? v.color : '#ff2a6d', icon: str(v.icon || '🕶', 8), trust: clamp(v.trust, 1, 5), discount: clamp(v.discount, -200, 95), scam: clamp(v.scam, 0, 100),
+      tags: (Array.isArray(v.tags) ? v.tags : []).filter(t => VENDOR_TAGS.includes(t)), sells: str(v.sells || '', 300), size: clamp(v.size || 10, 1, 30), online: v.online !== false,
+      stock: (Array.isArray(v.stock) ? v.stock : []).filter(x => ids.has(x.itemId)).slice(0, 60).map(x => ({ itemId: str(x.itemId, 24), qty: clamp(x.qty, 0, 99) })) }));
+    const orders = (Array.isArray(sh.orders) ? sh.orders : []).slice(-60).map(o => ({ id: str(o.id || uid(), 24), sheetId: str(o.sheetId || '', 24), by: str(o.by || '', 24), text: str(o.text || '', 300), offer: clamp(o.offer, 0, 1e9), price: clamp(o.price, 0, 1e9), status: ['open', 'ready', 'done', 'declined'].includes(o.status) ? o.status : 'open', ts: Number(o.ts) || Date.now() }));
+    const radio = (Array.isArray(sh.radio) ? sh.radio : []).slice(-50).map(r => ({ id: str(r.id || uid(), 24), text: str(r.text || '', 400), ts: Number(r.ts) || Date.now() }));
+    return { items, vendors, orders, radio, fence: clamp(sh.fence === undefined ? 30 : sh.fence, 0, 100), living: (Array.isArray(sh.living) ? sh.living : []).slice(0, 60).map(l => ({ id: str(l.id || uid(), 24), kind: ['Housing', 'Food', 'Other'].includes(l.kind) ? l.kind : 'Other', name: str(l.name || 'Cost', 80), cost: clamp(l.cost, 0, 1e7) })), open: sh.open !== false, v: 1 };
   }
   // what buying puts on the character sheet
   function giveItem(sheet, it, qty) {
@@ -346,6 +384,7 @@
     if (!state.audio.tracks) state.audio.tracks = {};
     if (!state.audio.music) state.audio.music = { playing: false, track: null, startedAt: 0, offset: 0, loop: true, volume: 0.6 };
     if (!state.shop) state.shop = defaultShop();
+    if (!state.shop.vendors) { const d = defaultShop(); state.shop.vendors = d.vendors.map(v => Object.assign(v, { stock: vendorStock(v, state.shop.items) })); state.shop.orders = []; state.shop.radio = d.radio; state.shop.fence = 30; }
     if (!state.ncpd) state.ncpd = seedNcpd();
     return state;
   }
@@ -359,7 +398,7 @@
     switch (op.type) {
       case 'chat': state.chat.push(op.msg); if (state.chat.length > MAX_CHAT) state.chat.splice(0, state.chat.length - MAX_CHAT); break;
       case 'player.upsert': state.players[op.player.id] = Object.assign(state.players[op.player.id] || {}, op.player); break;
-      case 'meta': if (op.name) state.name = op.name; if (op.theme !== undefined) state.theme = op.theme; break;
+      case 'meta': if (op.name) state.name = op.name; if (op.theme !== undefined) state.theme = op.theme; if (op.day) state.day = op.day; break;
       case 'map.add': state.maps[op.map.id] = op.map; if (!state.activeMapId) state.activeMapId = op.map.id; break;
       case 'map.update': if (state.maps[op.id]) { const m = state.maps[op.id]; if (op.patch.grid) m.grid = Object.assign({}, m.grid, op.patch.grid); for (const k of ['name', 'bg', 'img', 'w', 'h']) if (op.patch[k] !== undefined) m[k] = op.patch[k]; } break;
       case 'map.delete': delete state.maps[op.id]; if (state.activeMapId === op.id) state.activeMapId = Object.keys(state.maps)[0] || null; break;
@@ -372,6 +411,7 @@
       case 'init.set': state.init = op.init; break;
       case 'web.allow': state.allowWeb = !!op.on; break;
       case 'shop.set': state.shop = op.shop; break;
+      case 'shop.vstock': { const v = state.shop && (state.shop.vendors || []).find(x => x.id === op.vid); const e = v && v.stock.find(x => x.itemId === op.itemId); if (e) e.qty = op.qty; break; }
       case 'shop.stock': { const it = state.shop && state.shop.items.find(x => x.id === op.id); if (it) it.stock = op.stock; break; }
       case 'ncpd.put': { state.ncpd = state.ncpd || { records: [] }; const i = state.ncpd.records.findIndex(r => r.id === op.rec.id); if (i >= 0) state.ncpd.records[i] = op.rec; else state.ncpd.records.push(op.rec); break; }
       case 'ncpd.delete': if (state.ncpd) state.ncpd.records = state.ncpd.records.filter(r => r.id !== op.id); break;
@@ -660,6 +700,7 @@
       case 'meta': {
         if (!isGM) return deny(); const op = { type: 'meta' };
         if (req.name) op.name = str(req.name, 80);
+        if (req.day) op.day = clamp(req.day, 1, 99999);
         if (req.theme === null) op.theme = null;
         else if (req.theme) { const t = {}; for (const k of ['p', 's', 't', 'd', 'bg']) if (/^#[0-9a-f]{6}$/i.test(req.theme[k])) t[k] = req.theme[k]; if (t.p && t.bg) op.theme = t; }
         out.ops.push(op); return out;
@@ -762,6 +803,53 @@
         if (it.stock >= 0) out.ops.push({ type: 'shop.stock', id: it.id, stock: it.stock - qty });
         out.ops.push({ type: 'chat', msg: chatMsg({ text: '🛒 ' + (sh.name || 'Someone') + ' bought ' + (qty > 1 ? qty + ' × ' : '') + it.name + (free ? ' (free, from the DM)' : ' for ' + total.toLocaleString() + ' eb') + (it.cat === 'cyberware' && /d/i.test(it.hl) ? '. Roll ' + it.hl + ' Humanity Loss on the Cyberware tab.' : '') + (worn.length ? ' Armor put on.' : '') }) });
         return out;
+      }
+      case 'shop.vbuy': { // buy from a black-market vendor: cheaper, but risky
+        upgrade(state); const v = (state.shop.vendors || []).find(x => x.id === req.vid); if (!v || (!v.online && !isGM)) return deny('That vendor is offline');
+        const e = v.stock.find(x => x.itemId === req.itemId), it = state.shop.items.find(x => x.id === req.itemId); if (!e || !it) return deny('Not in stock'); if (e.qty < 1) return deny('Sold out');
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('You can only buy for your own characters');
+        const price = Math.max(0, Math.round(it.cost * (1 - v.discount / 100))); if ((Number(sh.eddies) || 0) < price) return deny('Not enough eddies: ' + (sh.name || '') + ' has ' + (Number(sh.eddies) || 0) + ' eb, this costs ' + price + ' eb');
+        const ns = clone(sh); ns.eddies = (Number(ns.eddies) || 0) - price; const who = sh.name || 'Someone';
+        out.ops.push({ type: 'shop.vstock', vid: v.id, itemId: it.id, qty: e.qty - 1 });
+        if (Math.random() * 100 < v.scam) { const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: clean });
+          out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + who + ' paid ' + v.name + ' ' + price.toLocaleString() + ' eb for ' + it.name + '… and got scammed. The package was empty.' }) }); out.scammed = true; return out; }
+        const bad = [], g = clone(it); if (v.tags.includes('defective') && Math.random() < 0.25) { bad.push('DEFECTIVE'); if (g.w) g.w.rel = 'UR'; }
+        if (v.tags.includes('counterfeit') && Math.random() < 0.35) bad.push('counterfeit'); if (v.tags.includes('stolen')) bad.push('stolen'); if (v.tags.includes('traceable')) bad.push('traceable');
+        if (bad.length) g.notes = [g.notes, bad.join(', ') + ' (from ' + v.name + ')'].filter(Boolean).join(' · '); giveItem(ns, g, 1);
+        const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: clean });
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + who + ' bought ' + it.name + ' from ' + v.name + ' for ' + price.toLocaleString() + ' eb' + (bad.includes('DEFECTIVE') ? '. It turned out defective.' : '.') + (it.cat === 'cyberware' && /d/i.test(it.hl) ? ' Roll ' + it.hl + ' Humanity Loss.' : '') }) });
+        return out;
+      }
+      case 'shop.restock': { if (!isGM) return deny(); upgrade(state); const sh = clone(state.shop); for (const v of sh.vendors) if (!req.vid || v.id === req.vid) v.stock = vendorStock(v, sh.items); out.ops.push({ type: 'shop.set', shop: cleanShop(sh) });
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 The black market has restocked.' }) }); return out; }
+      case 'shop.sell': { // fence an item from a sheet
+        upgrade(state); const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('Not your character');
+        const list = req.list === 'weapons' ? 'weapons' : req.list === 'cyberware' ? 'cyberware' : 'gear'; const x = (sh[list] || [])[req.index]; if (!x) return deny('That item is gone');
+        const base = String(x.name || '').replace(/\s*\(SP \d+\)$/, '').toLowerCase(); const it = state.shop.items.find(i => i.name.toLowerCase() === base) || state.shop.items.find(i => base && i.name.toLowerCase().startsWith(base));
+        let value = it ? it.cost : (Number(x.cost) || 0); if (!value) return deny('The fence does not know what that is worth. Ask the DM.');
+        if (/DEFECTIVE|counterfeit/i.test(x.notes || '')) value = value / 2; const pay = Math.round(value * state.shop.fence / 100);
+        const ns = clone(sh); ns[list].splice(req.index, 1); ns.eddies = (Number(ns.eddies) || 0) + pay; const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId;
+        out.ops.push({ type: 'sheet.upsert', sheet: clean }); out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + (sh.name || 'Someone') + ' fenced ' + x.name + ' for ' + pay.toLocaleString() + ' eb.' }) }); return out;
+      }
+      case 'shop.order': { // special order: player asks, DM prices it, player pays
+        upgrade(state); const sh = clone(state.shop); const o = req.order || {};
+        if (o.id) { const cur = sh.orders.find(x => x.id === o.id); if (!cur) return deny('Order gone');
+          if (o.status === 'paid') { const ch = state.sheets[cur.sheetId]; if (!ch || (!isGM && ch.ownerId !== sender.id)) return deny('Not your order'); if (cur.status !== 'ready') return deny('Not ready yet');
+            if ((Number(ch.eddies) || 0) < cur.price) return deny('Not enough eddies'); const ns = clone(ch); ns.eddies -= cur.price; ns.gear.push({ name: cur.text.slice(0, 80), notes: 'Special order' }); const clean = sanitizeSheet(ns); clean.id = ch.id; clean.ownerId = ch.ownerId;
+            out.ops.push({ type: 'sheet.upsert', sheet: clean }); cur.status = 'done'; out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + (ch.name || '') + ' picked up a special order: ' + cur.text + ' (' + cur.price.toLocaleString() + ' eb).' }) }); }
+          else { if (!isGM) return deny('Only the DM can price orders'); if (o.status) cur.status = o.status; if (o.price !== undefined) cur.price = Number(o.price) || 0; }
+        } else { const ch = state.sheets[o.sheetId]; if (!ch || (!isGM && ch.ownerId !== sender.id)) return deny('Pick your character'); if (!String(o.text || '').trim()) return deny('Say what you want');
+          sh.orders.push({ id: uid(), sheetId: ch.id, by: sender.id, text: o.text, offer: Number(o.offer) || 0, price: 0, status: 'open', ts: Date.now() }); }
+        out.ops.push({ type: 'shop.set', shop: cleanShop(sh) }); return out;
+      }
+      case 'shop.radio': { if (!isGM) return deny(); upgrade(state); const sh = clone(state.shop);
+        if (req.del) sh.radio = sh.radio.filter(r => r.id !== req.del); else if (String(req.text || '').trim()) sh.radio.push({ id: uid(), text: req.text, ts: Date.now() });
+        out.ops.push({ type: 'shop.set', shop: cleanShop(sh) }); return out; }
+      case 'ncpd.claim': { // DM pays out a bounty
+        if (!isGM) return deny(); upgrade(state); const r = state.ncpd.records.find(x => x.id === req.id); const ch = state.sheets[req.sheetId]; if (!r || !ch) return deny('Pick a record and a character');
+        const ns = clone(ch); ns.eddies = (Number(ns.eddies) || 0) + r.bounty; const clean = sanitizeSheet(ns); clean.id = ch.id; clean.ownerId = ch.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: clean });
+        out.ops.push({ type: 'ncpd.put', rec: Object.assign({}, r, { status: NCPD_STATUS.includes(req.status) ? req.status : 'in custody', bounty: 0 }) });
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '🚓 Bounty on ' + r.name + ' paid to ' + (ch.name || '') + ': ' + r.bounty.toLocaleString() + ' eb.' }) }); return out;
       }
       case 'shop.living': { // choose a character's monthly costs
         const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('Not your character');
@@ -896,7 +984,7 @@
     { const own = s.notepads && s.notepads[playerId]; s.notepads = own ? { [playerId]: own } : {}; } // everyone only gets their own notepad
     if (playerId !== s.gmId) {
       if (s.ncpd) s.ncpd = { records: s.ncpd.records.filter(r => r.public).map(r => Object.assign({}, r, { dmNotes: '' })) };
-      if (s.shop) s.shop = Object.assign({}, s.shop, { items: s.shop.items.filter(i => !i.hidden) });
+      if (s.shop) s.shop = Object.assign({}, s.shop, { items: s.shop.items.filter(i => !i.hidden), vendors: (s.shop.vendors || []).filter(v => v.online), orders: (s.shop.orders || []).filter(o => o.by === playerId) });
     }
     for (const id in s.sheets) if (!s.sheets[id].ownerId) delete s.sheets[id];
     upgrade(s);
@@ -917,7 +1005,7 @@
       if (o.type === 'notepad.set' && o.pid !== playerId) continue;
       if (o.type === 'ncpd.put' && !o.rec.public) { out.push({ type: 'ncpd.delete', id: o.rec.id }); continue; }
       if (o.type === 'ncpd.put') { out.push({ type: 'ncpd.put', rec: Object.assign({}, o.rec, { dmNotes: '' }) }); continue; }
-      if (o.type === 'shop.set') { out.push({ type: 'shop.set', shop: Object.assign({}, o.shop, { items: o.shop.items.filter(i => !i.hidden) }) }); continue; }
+      if (o.type === 'shop.set') { out.push({ type: 'shop.set', shop: Object.assign({}, o.shop, { items: o.shop.items.filter(i => !i.hidden), vendors: (o.shop.vendors || []).filter(v => v.online), orders: (o.shop.orders || []).filter(x => x.by === playerId) }) }); continue; }
       if (o.type === 'sheet.upsert' && !o.sheet.ownerId) { out.push({ type: 'sheet.delete', id: o.sheet.id }); continue; }
       if (o.type.startsWith('journal.') || o.type.startsWith('audio.track.')) continue; // journal goes out through journalDiff; the library stays with the DM
       out.push(o);

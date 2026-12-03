@@ -31,3 +31,27 @@ run({ type: 'ncpd.put', rec: { name: 'Cillian Byrne', kind: 'person', status: 'w
 const rec = N.viewFor(S, 'a').ncpd.records.find(r => r.name === 'Cillian Byrne'); assert.equal(rec.bounty, 5000); assert.equal(rec.dmNotes, '', 'DM notes never reach players');
 assert.ok(N.handleRequest(S, { type: 'ncpd.put', rec: { name: 'x' } }, ann).error, 'players cannot edit records');
 console.log('SHOP / LIVING / NCPD TESTS PASSED');
+// ---- black market ----
+{ const N2 = N; assert.ok(S.shop.vendors.length >= 12 && S.shop.vendors.every(v => v.stock.length), 'vendors are stocked');
+  const v = S.shop.vendors.find(x => x.name === 'Rusty Kowalski'); v.scam = 0; const e = v.stock[0]; const it = S.shop.items.find(i => i.id === e.itemId);
+  const ch = S.sheets[cid]; ch.eddies = 99999; const before = ch.eddies;
+  run({ type: 'shop.vbuy', vid: v.id, itemId: it.id, sheetId: cid }, ann);
+  assert.equal(S.sheets[cid].eddies, before - Math.round(it.cost * 0.75), 'vendor discount applied');
+  v.scam = 100; const b2 = S.sheets[cid].eddies, n = S.sheets[cid].weapons.length + S.sheets[cid].gear.length; const e2 = v.stock.find(x => x.qty > 0); const it2 = S.shop.items.find(i => i.id === e2.itemId);
+  const r = run({ type: 'shop.vbuy', vid: v.id, itemId: it2.id, sheetId: cid }, ann); assert.ok(r.scammed); assert.equal(S.sheets[cid].weapons.length + S.sheets[cid].gear.length, n, 'scam: no item');
+  // fence
+  const g = S.sheets[cid].gear.length; S.sheets[cid].gear.push({ name: 'Medkit', notes: '' }); const b3 = S.sheets[cid].eddies;
+  run({ type: 'shop.sell', sheetId: cid, list: 'gear', index: g }, ann); assert.equal(S.sheets[cid].eddies, b3 + 15, 'fence pays 30%');
+  // orders
+  run({ type: 'shop.order', order: { sheetId: cid, text: 'Militech prototype', offer: 1000 } }, ann); const o = S.shop.orders[0];
+  assert.equal(N.viewFor(S, 'b').shop.orders.length, 0, 'other players do not see your order');
+  assert.ok(N.handleRequest(S, { type: 'shop.order', order: { id: o.id, price: 5 } }, ann).error);
+  run({ type: 'shop.order', order: { id: o.id, status: 'ready', price: 2000 } }, gm); const b4 = S.sheets[cid].eddies;
+  run({ type: 'shop.order', order: { id: o.id, status: 'paid' } }, ann); assert.equal(S.sheets[cid].eddies, b4 - 2000); assert.equal(S.shop.orders[0].status, 'done');
+  // bounty
+  const rec = S.ncpd.records.find(x => x.bounty > 0); const b5 = S.sheets[cid].eddies, amt = rec.bounty;
+  run({ type: 'ncpd.claim', id: rec.id, sheetId: cid }, gm); assert.equal(S.sheets[cid].eddies, b5 + amt);
+  run({ type: 'shop.restock' }, gm); run({ type: 'shop.radio', text: 'Test rumor' }, gm); assert.ok(S.shop.radio.some(r => r.text === 'Test rumor'));
+  // old saves get vendors
+  const old = N.clone(S); delete old.shop.vendors; N.upgrade(old); assert.ok(old.shop.vendors.length >= 12);
+  console.log('BLACK MARKET TESTS PASSED'); }

@@ -534,6 +534,71 @@ table.wt input{width:100%;padding:2px 4px}
 .ncpd-thr{color:#ffb000;font-size:.8rem;letter-spacing:1px}
 @media (max-width:760px){.ncpd-detail{flex-direction:column}.ncpd-list,.shoplist{max-height:none}}
 
+/* ---- DATATERM desktop look ---- */
+#skyline{position:fixed;left:0;right:0;bottom:0;height:42vh;pointer-events:none;z-index:0}
+#skyline svg{width:100%;height:100%;display:block}
+body.desktop{background:radial-gradient(ellipse at 70% 40%,color-mix(in srgb,var(--p) 10%,#000) 0%,transparent 45%),linear-gradient(color-mix(in srgb,var(--p) 6%,transparent) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,color-mix(in srgb,var(--p) 6%,transparent) 1px,transparent 1px) 0 0/44px 44px,color-mix(in srgb,var(--bg) 55%,#000)}
+body.desktop #home,body.desktop #table{position:relative;z-index:1}
+body.desktop #table{grid-template-rows:42px 1fr 30px}
+body.desktop #topbar{background:color-mix(in srgb,var(--bg) 70%,#000);border-bottom:1px solid var(--p);box-shadow:none}
+body.desktop #tools,body.desktop #side{background:color-mix(in srgb,var(--bg) 60%,#000)}
+body.desktop #stage{background:transparent}
+#taskbar{grid-column:1/-1;display:flex;align-items:center;gap:8px;padding:0 8px;background:#000;border-top:1px solid var(--p);font-size:.72rem;letter-spacing:.08em;z-index:3}
+#taskbar button{padding:2px 10px;font-size:.72rem;border-radius:0}
+.tb-start{border-color:var(--p)!important;color:var(--p);background:color-mix(in srgb,var(--p) 14%,transparent)!important;font-weight:700}
+.tb-run{border:1px solid var(--line);padding:2px 10px;color:var(--dim);max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tb-net{color:var(--dim)}
+.tb-day{border:1px solid var(--line)!important;color:var(--p)!important;background:transparent!important}
+.tb-clock{display:flex;flex-direction:column;align-items:flex-end;line-height:1.05;color:var(--p)}
+.tb-clock b{font-size:.78rem}.tb-clock span{font-size:.6rem;color:var(--dim)}
+.tb-ico{background:transparent!important}
+#startmenu{position:fixed;left:6px;bottom:34px;width:260px;max-height:70vh;overflow:auto;background:color-mix(in srgb,var(--bg) 85%,#000);border:1px solid var(--p);box-shadow:0 0 20px var(--glow);z-index:60;padding:4px}
+#startmenu .sm-head{font-size:.7rem;letter-spacing:.12em;color:var(--p);padding:6px 8px;border-bottom:1px solid var(--line);margin-bottom:4px}
+#startmenu button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;text-transform:none;padding:6px 8px;color:var(--text);font-size:.85rem;text-align:left}
+#startmenu button:hover{background:color-mix(in srgb,var(--p) 15%,transparent)}
+#startmenu button svg{width:20px;height:20px;flex:none}
+#startmenu .sm-exit{border-top:1px solid var(--line);margin-top:4px;color:var(--dim)}
+#deskicons{position:absolute;left:8px;top:8px;display:grid;grid-template-columns:repeat(2,64px);grid-auto-rows:62px;gap:2px 6px;z-index:4;pointer-events:none}
+.dicon{pointer-events:auto;display:flex;flex-direction:column;align-items:center;gap:3px;background:transparent;border:1px solid transparent;padding:4px 0;text-transform:none;letter-spacing:0}
+.dicon svg{width:28px;height:28px;filter:drop-shadow(0 0 4px currentColor)}
+.dicon span{font-size:.55rem;font-weight:700;max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 0 4px #000,0 0 2px #000}
+.dicon:hover,.dicon.sel{background:color-mix(in srgb,var(--p) 12%,transparent);border-color:var(--line)}
+body.desktop .modal{padding-top:0;border-width:1px}
+body.desktop .modal.frame::before,body.desktop .modal.frame::after{display:none}
+body.desktop .modal h2{margin:0 -18px 14px;padding:7px 96px 7px 12px;background:color-mix(in srgb,var(--p) 14%,#000);border-bottom:1px solid var(--p);font-size:.82rem;text-shadow:none}
+body.desktop .modal h2::before{content:attr(data-file);color:var(--dim);font-size:.7rem;margin-right:10px}
+body.desktop .modal h2[data-file=""]::before{content:''}
+body.desktop .modal h2::after{content:'_  □';position:absolute;right:44px;top:7px;color:var(--dim);font-size:.8rem;letter-spacing:.3em}
+body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
+@media (max-width:760px){#deskicons{display:none}body.desktop #table{grid-template-rows:none}#taskbar{order:9;flex:0 0 32px}.tb-run,.tb-net{display:none}}
+.calc-out{font-size:1.8rem;text-align:right;border:1px solid var(--line);padding:8px 12px;margin-bottom:8px;background:var(--field);font-family:var(--display);color:var(--p)}
+.calc-keys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.calc-keys button{font-size:1.1rem;padding:10px}
+/* ---- Backd88r ---- */
+.bm .bm-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.bm .bm-tabs button{border-color:var(--line);font-size:.75rem}.bm .bm-tabs button.on{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
+.bm-who{margin-bottom:8px}
+.bm-body{max-height:62vh;overflow:auto}
+.bm-logo{font-family:var(--display);font-weight:900;font-size:3rem;text-align:center;color:#ff2a2a;letter-spacing:.06em;text-shadow:0 0 14px #ff2a2a,3px 0 #600;margin-top:6px}
+.bm-sub{text-align:center;font-size:.65rem;letter-spacing:.2em;color:#ff6b6b;margin-bottom:14px}
+.bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.bm-card{border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent),inset 0 0 18px color-mix(in srgb,var(--c) 8%,transparent);padding:10px;background:#050505;display:flex;flex-direction:column;gap:8px;text-transform:none}
+.bm-card.off{opacity:.45}
+.bm-new{border-style:dashed;border-color:#39ff6a;color:#39ff6a;min-height:200px;justify-content:center;align-items:center;--c:#39ff6a}
+.bm-node{display:flex;align-items:center;gap:6px;font-size:.6rem;color:#777;border-bottom:1px solid #222;padding-bottom:5px}
+.bm-dot{width:7px;height:7px;border-radius:50%;background:#39ff6a;box-shadow:0 0 6px #39ff6a}.bm-card.off .bm-dot{background:#ff3b3b;box-shadow:0 0 6px #ff3b3b}
+.bm-ava{width:52px;height:52px;flex:none;border:1px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 0 8px color-mix(in srgb,var(--c) 40%,transparent)}
+.bm-name{color:var(--c);font-family:var(--display);font-size:1rem;text-shadow:0 0 6px var(--c)}
+.bm-kind{font-size:.62rem;letter-spacing:.12em;color:#bbb;margin:2px 0 4px}
+.bm-quote{font-size:.7rem;color:#888}
+.bm-stats{display:flex;justify-content:space-around;border:1px solid #222;padding:6px;text-align:center}
+.bm-stats span{display:block;font-size:.55rem;color:#777;letter-spacing:.1em}.bm-trust{color:#ffd400;letter-spacing:-1px}
+.bm-risk{border:1px solid #222;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bm-risk>span:first-child{width:100%;font-size:.55rem;color:#777;letter-spacing:.1em}
+.bm-tag{font-size:.58rem;padding:1px 5px;border:1px solid var(--t);color:var(--t);letter-spacing:.05em}
+.bm-open{border-color:var(--c)!important;color:var(--c)!important;font-size:.7rem;letter-spacing:.25em;background:transparent}
+.bm-vhead{display:flex;align-items:center;gap:10px;border:1px solid var(--c);padding:8px;margin-bottom:8px}
+.bm-radio-head{color:#ffd400;letter-spacing:.15em;font-size:.8rem;margin-bottom:8px}
+.bm-radio{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:baseline}.bm-radio .dim{font-size:.7rem;white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -1000,6 +1065,13 @@ function nctSiteHelper() {
     ['gear', 'Rope (30 m)', 5, ''], ['gear', 'Grenade (fragmentation)', 30, '7d6, 5 m radius'], ['gear', 'Flashbang grenade', 30, 'Blinds and stuns'], ['gear', 'Smoke grenade', 20, ''],
     ['gear', 'Ammo: 50 pistol rounds', 15, ''], ['gear', 'Ammo: 100 rifle rounds', 40, ''], ['gear', 'Ammo: 25 shotgun shells', 15, ''], ['gear', 'Datachip (blank)', 10, ''],
     ['gear', 'Cyberdeck (basic)', 1000, ''], ['gear', 'Motorcycle', 1500, ''], ['gear', 'Compact car', 2000, ''],
+    ['gear', 'Sedan', 6000, ''], ['gear', 'Cargo van', 10000, ''], ['gear', 'Sports car', 20000, ''], ['gear', 'Off-road bike', 3000, ''],
+    ['gear', 'Drug: Stim (1 dose)', 50, 'Ignore fatigue for a few hours'], ['gear', 'Drug: Speedheal (1 dose)', 100, 'Heals 1d6 extra damage; DM decides side effects'], ['gear', 'Drug: Boost (1 dose)', 50, '+1 INT for an hour'],
+    ['gear', 'Drug: Black Lace (1 dose)', 50, 'Pain resistance, addictive'], ['gear', 'Drug: Synthcoke (1 dose)', 20, '+1 REF for an hour, addictive'], ['gear', 'Poison dose', 150, 'Effect set by the DM'], ['gear', 'Antidote / detox kit', 100, ''],
+    ['gear', 'Streetwear outfit', 20, 'Clothing'], ['gear', 'Leisurewear outfit', 40, 'Clothing'], ['gear', 'Businesswear outfit', 60, 'Clothing'], ['gear', 'High fashion outfit', 200, 'Clothing'], ['gear', 'Mirrorshades', 50, ''],
+    ['gear', 'Scrap electronics bundle', 30, 'Parts for Tech repairs'], ['gear', 'Used cyberdeck', 500, 'Seen better days'], ['gear', 'Jammer', 300, 'Blocks radio and phone signals nearby'], ['gear', 'Bug detector', 200, ''], ['gear', 'Tiny tracer / bug', 50, ''],
+    ['gear', 'Datafile: corporate intel', 500, 'What is on it is up to the DM'], ['gear', 'Security codes (one building)', 1000, ''], ['gear', 'Fake ID card', 500, ''], ['gear', 'New identity (full records)', 5000, 'Records wiped and rebuilt'],
+    ['gear', 'Spare organ (cloned)', 1500, 'For surgery; DM decides quality'],
     ['service', 'Cyberware surgery: Negligible (N)', 0, 'Can be done at a mall clinic'], ['service', 'Cyberware surgery: Minor (M)', 500, ''], ['service', 'Cyberware surgery: Major (MA)', 1500, ''], ['service', 'Cyberware surgery: Critical (CR)', 2500, ''],
     ['service', 'Trauma Team: Silver card (per month)', 500, 'Pickup and treatment'], ['service', 'Trauma Team: Gold card (per month)', 1000, 'Faster response, armed team'],
     ['service', 'Medical: hospital stay (per day)', 100, ''], ['service', 'Therapy session', 200, 'Can win back Humanity (DM decides)']];
@@ -1008,6 +1080,29 @@ function nctSiteHelper() {
     ['Housing', 'Condo, executive zone (per room)', 800], ['Housing', 'Living with family / squatting', 0],
     ['Food', 'Kibble', 50], ['Food', 'Generic prepak', 150], ['Food', 'Good prepak', 200], ['Food', 'Fresh food', 300],
     ['Other', 'Utilities (power, water, net)', 100], ['Other', 'Phone / data plan', 50], ['Other', 'Public transit pass', 20], ['Other', 'Vehicle upkeep & fuel', 150]];
+  // black market vendors: [name, kind, quote, colour, icon, trust 1-5, discount %, scam %, tags, what they sell (regex on name/category)]
+  const SHOP_VENDORS = [
+    ['Rusty Kowalski', 'Arms dealer', 'Clean serials cost extra. These ones are free.', '#ff3b3b', '🔫', 3, 25, 0, 'stolen', 'weapon|ammo|grenade'],
+    ['Doc Ngata', 'Back-alley ripperdoc', 'Half the price of a clinic, and only a bit more blood.', '#21e6a0', '🩺', 2, 45, 12, 'defective', 'cyberware'],
+    ['The Broker', "Fixer's corner", 'Whatever you need, I know a guy. The guy costs extra.', '#ffb000', '🎩', 4, 15, 0, 'exclusive', 'security codes|datafile|fake id|trauma team|identity'],
+    ['Kettle Labs', 'Chem lab', 'Bulk pricing on anything that fits in a syringe.', '#b46bff', '⚗️', 3, 35, 8, 'bulk', 'drug|antidote|medkit|trauma kit'],
+    ['Corporal Vance', 'Military surplus', 'Fell off a convoy. Repeatedly.', '#3b8cff', '🎖️', 2, 55, 15, 'rare,restricted,stolen', 'rifle|machine gun|launcher|flak|door gunner|metalgear|helmet|grenade|heavy'],
+    ['Tamsin "Hotwire" Reyes', 'Stolen vehicle lot', 'Paperwork? Never heard of it.', '#ff7a00', '🚗', 2, 60, 10, 'stolen', 'car|bike|motorcycle|van|sedan'],
+    ['Null_Sector', 'Data miner', 'Your data, their data. All data has a price.', '#00e5ff', '💾', 3, 20, 6, 'traceable', 'datafile|security codes|cyberdeck|jammer|bug|tracer'],
+    ['Velvet', 'Fashion pirate', 'Runway looks at street prices.', '#ff5fb3', '👗', 3, 70, 0, 'counterfeit,stolen', 'outfit|mirrorshades|fashionware|tattoo|techhair|chemskin|shift-tacts|leather'],
+    ['Meathook', 'Organ legger', 'Fresh parts. No waiting list.', '#d0103a', '🫀', 1, 50, 20, 'defective,stolen', 'organ|bioware|antibod|toxin|nanosurg|muscle'],
+    ['Scrapjack', 'Tech scavenger', 'One gonk\'s trash is your next upgrade.', '#ffd400', '🔧', 3, 50, 5, 'defective', 'scrap|used|flashlight|techscanner|agent|phone|binoglass|lockpick|rope|cyberoptic|cyberaudio'],
+    ['Auntie Viper', 'Exotic chemist', 'Poisons, cures, and things in between.', '#7dff3b', '🐍', 2, 25, 10, 'restricted', 'poison|antidote|drug'],
+    ['Ghost', 'Ghost broker', 'Need to disappear? Talk to nobody.', '#9aa0a6', '👻', 4, 0, 0, 'exclusive,traceable', 'identity|fake id|security codes']];
+  const VENDOR_TAGS = ['stolen', 'defective', 'counterfeit', 'traceable', 'restricted', 'rare', 'exclusive', 'bulk'];
+  function vendorStock(v, items) { // weekly restock: random picks from what this vendor sells
+    let re; try { re = new RegExp(v.sells || '.', 'i'); } catch (e) { re = /./; }
+    const pool = items.filter(i => re.test(i.name) || re.test(i.cat) || (i.sub && re.test(i.sub)));
+    for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+    return pool.slice(0, Math.max(1, Math.min(30, v.size || 10))).map(i => ({ itemId: i.id, qty: 1 + Math.floor(Math.random() * 3) }));
+  }
+  const RADIO_SEED = ['Word on the street: Maelstrom are buying up military chrome. Prices are climbing in Watson.', 'NCPD sweep planned for Kabuki this week. Keep your head down.',
+    'Somebody is paying good eddies for Arasaka security badges. No questions asked.', 'Scavs hit a clinic in Heywood. Check your ripperdoc\'s reviews.', 'Trauma Team response times up 20% in the Combat Zone. Don\'t get shot there.'];
   let shopSeq = 0;
   const sid = p => p + '-' + (++shopSeq).toString(36);
   function defaultShop() {
@@ -1018,7 +1113,8 @@ function nctSiteHelper() {
     for (const [name, sp, covers, cost] of SHOP_ARMOR) items.push({ id: sid('a'), cat: 'armor', name, cost, sp, covers, notes: '' });
     for (const [cat, name, cost, notes] of SHOP_GEAR) items.push({ id: sid(cat[0]), cat, name, cost, notes });
     const living = SHOP_LIVING.map(([kind, name, cost]) => ({ id: sid('l'), kind, name, cost }));
-    return { items, living, open: true, v: 1 };
+    const vendors = SHOP_VENDORS.map(([name, kind, quote, color, icon, trust, discount, scam, tags, sells]) => { const v = { id: sid('v'), name, kind, quote, color, icon, trust, discount, scam, tags: tags.split(','), sells, size: 10, online: true }; v.stock = vendorStock(v, items); return v; });
+    return { items, living, vendors, fence: 30, orders: [], radio: RADIO_SEED.map((t, i) => ({ id: 'r' + i, text: t, ts: Date.now() - (i + 1) * 3600e3 })), open: true, v: 1 };
   }
   const SHOP_CATS = ['cyberware', 'weapon', 'armor', 'gear', 'service'];
   function cleanShopItem(x) {
@@ -1031,7 +1127,14 @@ function nctSiteHelper() {
   }
   function cleanShop(sh) {
     sh = sh || {};
-    return { items: (Array.isArray(sh.items) ? sh.items : []).slice(0, 800).map(cleanShopItem), living: (Array.isArray(sh.living) ? sh.living : []).slice(0, 60).map(l => ({ id: str(l.id || uid(), 24), kind: ['Housing', 'Food', 'Other'].includes(l.kind) ? l.kind : 'Other', name: str(l.name || 'Cost', 80), cost: clamp(l.cost, 0, 1e7) })), open: sh.open !== false, v: 1 };
+    const items = (Array.isArray(sh.items) ? sh.items : []).slice(0, 800).map(cleanShopItem), ids = new Set(items.map(i => i.id));
+    const vendors = (Array.isArray(sh.vendors) ? sh.vendors : []).slice(0, 40).map(v => ({ id: str(v.id || uid(), 24), name: str(v.name || 'Vendor', 60), kind: str(v.kind || '', 60), quote: str(v.quote || '', 200),
+      color: /^#[0-9a-f]{3,8}$/i.test(v.color) ? v.color : '#ff2a6d', icon: str(v.icon || '🕶', 8), trust: clamp(v.trust, 1, 5), discount: clamp(v.discount, -200, 95), scam: clamp(v.scam, 0, 100),
+      tags: (Array.isArray(v.tags) ? v.tags : []).filter(t => VENDOR_TAGS.includes(t)), sells: str(v.sells || '', 300), size: clamp(v.size || 10, 1, 30), online: v.online !== false,
+      stock: (Array.isArray(v.stock) ? v.stock : []).filter(x => ids.has(x.itemId)).slice(0, 60).map(x => ({ itemId: str(x.itemId, 24), qty: clamp(x.qty, 0, 99) })) }));
+    const orders = (Array.isArray(sh.orders) ? sh.orders : []).slice(-60).map(o => ({ id: str(o.id || uid(), 24), sheetId: str(o.sheetId || '', 24), by: str(o.by || '', 24), text: str(o.text || '', 300), offer: clamp(o.offer, 0, 1e9), price: clamp(o.price, 0, 1e9), status: ['open', 'ready', 'done', 'declined'].includes(o.status) ? o.status : 'open', ts: Number(o.ts) || Date.now() }));
+    const radio = (Array.isArray(sh.radio) ? sh.radio : []).slice(-50).map(r => ({ id: str(r.id || uid(), 24), text: str(r.text || '', 400), ts: Number(r.ts) || Date.now() }));
+    return { items, vendors, orders, radio, fence: clamp(sh.fence === undefined ? 30 : sh.fence, 0, 100), living: (Array.isArray(sh.living) ? sh.living : []).slice(0, 60).map(l => ({ id: str(l.id || uid(), 24), kind: ['Housing', 'Food', 'Other'].includes(l.kind) ? l.kind : 'Other', name: str(l.name || 'Cost', 80), cost: clamp(l.cost, 0, 1e7) })), open: sh.open !== false, v: 1 };
   }
   // what buying puts on the character sheet
   function giveItem(sheet, it, qty) {
@@ -1191,6 +1294,7 @@ function nctSiteHelper() {
     if (!state.audio.tracks) state.audio.tracks = {};
     if (!state.audio.music) state.audio.music = { playing: false, track: null, startedAt: 0, offset: 0, loop: true, volume: 0.6 };
     if (!state.shop) state.shop = defaultShop();
+    if (!state.shop.vendors) { const d = defaultShop(); state.shop.vendors = d.vendors.map(v => Object.assign(v, { stock: vendorStock(v, state.shop.items) })); state.shop.orders = []; state.shop.radio = d.radio; state.shop.fence = 30; }
     if (!state.ncpd) state.ncpd = seedNcpd();
     return state;
   }
@@ -1204,7 +1308,7 @@ function nctSiteHelper() {
     switch (op.type) {
       case 'chat': state.chat.push(op.msg); if (state.chat.length > MAX_CHAT) state.chat.splice(0, state.chat.length - MAX_CHAT); break;
       case 'player.upsert': state.players[op.player.id] = Object.assign(state.players[op.player.id] || {}, op.player); break;
-      case 'meta': if (op.name) state.name = op.name; if (op.theme !== undefined) state.theme = op.theme; break;
+      case 'meta': if (op.name) state.name = op.name; if (op.theme !== undefined) state.theme = op.theme; if (op.day) state.day = op.day; break;
       case 'map.add': state.maps[op.map.id] = op.map; if (!state.activeMapId) state.activeMapId = op.map.id; break;
       case 'map.update': if (state.maps[op.id]) { const m = state.maps[op.id]; if (op.patch.grid) m.grid = Object.assign({}, m.grid, op.patch.grid); for (const k of ['name', 'bg', 'img', 'w', 'h']) if (op.patch[k] !== undefined) m[k] = op.patch[k]; } break;
       case 'map.delete': delete state.maps[op.id]; if (state.activeMapId === op.id) state.activeMapId = Object.keys(state.maps)[0] || null; break;
@@ -1217,6 +1321,7 @@ function nctSiteHelper() {
       case 'init.set': state.init = op.init; break;
       case 'web.allow': state.allowWeb = !!op.on; break;
       case 'shop.set': state.shop = op.shop; break;
+      case 'shop.vstock': { const v = state.shop && (state.shop.vendors || []).find(x => x.id === op.vid); const e = v && v.stock.find(x => x.itemId === op.itemId); if (e) e.qty = op.qty; break; }
       case 'shop.stock': { const it = state.shop && state.shop.items.find(x => x.id === op.id); if (it) it.stock = op.stock; break; }
       case 'ncpd.put': { state.ncpd = state.ncpd || { records: [] }; const i = state.ncpd.records.findIndex(r => r.id === op.rec.id); if (i >= 0) state.ncpd.records[i] = op.rec; else state.ncpd.records.push(op.rec); break; }
       case 'ncpd.delete': if (state.ncpd) state.ncpd.records = state.ncpd.records.filter(r => r.id !== op.id); break;
@@ -1505,6 +1610,7 @@ function nctSiteHelper() {
       case 'meta': {
         if (!isGM) return deny(); const op = { type: 'meta' };
         if (req.name) op.name = str(req.name, 80);
+        if (req.day) op.day = clamp(req.day, 1, 99999);
         if (req.theme === null) op.theme = null;
         else if (req.theme) { const t = {}; for (const k of ['p', 's', 't', 'd', 'bg']) if (/^#[0-9a-f]{6}$/i.test(req.theme[k])) t[k] = req.theme[k]; if (t.p && t.bg) op.theme = t; }
         out.ops.push(op); return out;
@@ -1607,6 +1713,53 @@ function nctSiteHelper() {
         if (it.stock >= 0) out.ops.push({ type: 'shop.stock', id: it.id, stock: it.stock - qty });
         out.ops.push({ type: 'chat', msg: chatMsg({ text: '🛒 ' + (sh.name || 'Someone') + ' bought ' + (qty > 1 ? qty + ' × ' : '') + it.name + (free ? ' (free, from the DM)' : ' for ' + total.toLocaleString() + ' eb') + (it.cat === 'cyberware' && /d/i.test(it.hl) ? '. Roll ' + it.hl + ' Humanity Loss on the Cyberware tab.' : '') + (worn.length ? ' Armor put on.' : '') }) });
         return out;
+      }
+      case 'shop.vbuy': { // buy from a black-market vendor: cheaper, but risky
+        upgrade(state); const v = (state.shop.vendors || []).find(x => x.id === req.vid); if (!v || (!v.online && !isGM)) return deny('That vendor is offline');
+        const e = v.stock.find(x => x.itemId === req.itemId), it = state.shop.items.find(x => x.id === req.itemId); if (!e || !it) return deny('Not in stock'); if (e.qty < 1) return deny('Sold out');
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('You can only buy for your own characters');
+        const price = Math.max(0, Math.round(it.cost * (1 - v.discount / 100))); if ((Number(sh.eddies) || 0) < price) return deny('Not enough eddies: ' + (sh.name || '') + ' has ' + (Number(sh.eddies) || 0) + ' eb, this costs ' + price + ' eb');
+        const ns = clone(sh); ns.eddies = (Number(ns.eddies) || 0) - price; const who = sh.name || 'Someone';
+        out.ops.push({ type: 'shop.vstock', vid: v.id, itemId: it.id, qty: e.qty - 1 });
+        if (Math.random() * 100 < v.scam) { const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: clean });
+          out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + who + ' paid ' + v.name + ' ' + price.toLocaleString() + ' eb for ' + it.name + '… and got scammed. The package was empty.' }) }); out.scammed = true; return out; }
+        const bad = [], g = clone(it); if (v.tags.includes('defective') && Math.random() < 0.25) { bad.push('DEFECTIVE'); if (g.w) g.w.rel = 'UR'; }
+        if (v.tags.includes('counterfeit') && Math.random() < 0.35) bad.push('counterfeit'); if (v.tags.includes('stolen')) bad.push('stolen'); if (v.tags.includes('traceable')) bad.push('traceable');
+        if (bad.length) g.notes = [g.notes, bad.join(', ') + ' (from ' + v.name + ')'].filter(Boolean).join(' · '); giveItem(ns, g, 1);
+        const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: clean });
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + who + ' bought ' + it.name + ' from ' + v.name + ' for ' + price.toLocaleString() + ' eb' + (bad.includes('DEFECTIVE') ? '. It turned out defective.' : '.') + (it.cat === 'cyberware' && /d/i.test(it.hl) ? ' Roll ' + it.hl + ' Humanity Loss.' : '') }) });
+        return out;
+      }
+      case 'shop.restock': { if (!isGM) return deny(); upgrade(state); const sh = clone(state.shop); for (const v of sh.vendors) if (!req.vid || v.id === req.vid) v.stock = vendorStock(v, sh.items); out.ops.push({ type: 'shop.set', shop: cleanShop(sh) });
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 The black market has restocked.' }) }); return out; }
+      case 'shop.sell': { // fence an item from a sheet
+        upgrade(state); const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('Not your character');
+        const list = req.list === 'weapons' ? 'weapons' : req.list === 'cyberware' ? 'cyberware' : 'gear'; const x = (sh[list] || [])[req.index]; if (!x) return deny('That item is gone');
+        const base = String(x.name || '').replace(/\s*\(SP \d+\)$/, '').toLowerCase(); const it = state.shop.items.find(i => i.name.toLowerCase() === base) || state.shop.items.find(i => base && i.name.toLowerCase().startsWith(base));
+        let value = it ? it.cost : (Number(x.cost) || 0); if (!value) return deny('The fence does not know what that is worth. Ask the DM.');
+        if (/DEFECTIVE|counterfeit/i.test(x.notes || '')) value = value / 2; const pay = Math.round(value * state.shop.fence / 100);
+        const ns = clone(sh); ns[list].splice(req.index, 1); ns.eddies = (Number(ns.eddies) || 0) + pay; const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId;
+        out.ops.push({ type: 'sheet.upsert', sheet: clean }); out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + (sh.name || 'Someone') + ' fenced ' + x.name + ' for ' + pay.toLocaleString() + ' eb.' }) }); return out;
+      }
+      case 'shop.order': { // special order: player asks, DM prices it, player pays
+        upgrade(state); const sh = clone(state.shop); const o = req.order || {};
+        if (o.id) { const cur = sh.orders.find(x => x.id === o.id); if (!cur) return deny('Order gone');
+          if (o.status === 'paid') { const ch = state.sheets[cur.sheetId]; if (!ch || (!isGM && ch.ownerId !== sender.id)) return deny('Not your order'); if (cur.status !== 'ready') return deny('Not ready yet');
+            if ((Number(ch.eddies) || 0) < cur.price) return deny('Not enough eddies'); const ns = clone(ch); ns.eddies -= cur.price; ns.gear.push({ name: cur.text.slice(0, 80), notes: 'Special order' }); const clean = sanitizeSheet(ns); clean.id = ch.id; clean.ownerId = ch.ownerId;
+            out.ops.push({ type: 'sheet.upsert', sheet: clean }); cur.status = 'done'; out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + (ch.name || '') + ' picked up a special order: ' + cur.text + ' (' + cur.price.toLocaleString() + ' eb).' }) }); }
+          else { if (!isGM) return deny('Only the DM can price orders'); if (o.status) cur.status = o.status; if (o.price !== undefined) cur.price = Number(o.price) || 0; }
+        } else { const ch = state.sheets[o.sheetId]; if (!ch || (!isGM && ch.ownerId !== sender.id)) return deny('Pick your character'); if (!String(o.text || '').trim()) return deny('Say what you want');
+          sh.orders.push({ id: uid(), sheetId: ch.id, by: sender.id, text: o.text, offer: Number(o.offer) || 0, price: 0, status: 'open', ts: Date.now() }); }
+        out.ops.push({ type: 'shop.set', shop: cleanShop(sh) }); return out;
+      }
+      case 'shop.radio': { if (!isGM) return deny(); upgrade(state); const sh = clone(state.shop);
+        if (req.del) sh.radio = sh.radio.filter(r => r.id !== req.del); else if (String(req.text || '').trim()) sh.radio.push({ id: uid(), text: req.text, ts: Date.now() });
+        out.ops.push({ type: 'shop.set', shop: cleanShop(sh) }); return out; }
+      case 'ncpd.claim': { // DM pays out a bounty
+        if (!isGM) return deny(); upgrade(state); const r = state.ncpd.records.find(x => x.id === req.id); const ch = state.sheets[req.sheetId]; if (!r || !ch) return deny('Pick a record and a character');
+        const ns = clone(ch); ns.eddies = (Number(ns.eddies) || 0) + r.bounty; const clean = sanitizeSheet(ns); clean.id = ch.id; clean.ownerId = ch.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: clean });
+        out.ops.push({ type: 'ncpd.put', rec: Object.assign({}, r, { status: NCPD_STATUS.includes(req.status) ? req.status : 'in custody', bounty: 0 }) });
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '🚓 Bounty on ' + r.name + ' paid to ' + (ch.name || '') + ': ' + r.bounty.toLocaleString() + ' eb.' }) }); return out;
       }
       case 'shop.living': { // choose a character's monthly costs
         const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('Not your character');
@@ -1741,7 +1894,7 @@ function nctSiteHelper() {
     { const own = s.notepads && s.notepads[playerId]; s.notepads = own ? { [playerId]: own } : {}; } // everyone only gets their own notepad
     if (playerId !== s.gmId) {
       if (s.ncpd) s.ncpd = { records: s.ncpd.records.filter(r => r.public).map(r => Object.assign({}, r, { dmNotes: '' })) };
-      if (s.shop) s.shop = Object.assign({}, s.shop, { items: s.shop.items.filter(i => !i.hidden) });
+      if (s.shop) s.shop = Object.assign({}, s.shop, { items: s.shop.items.filter(i => !i.hidden), vendors: (s.shop.vendors || []).filter(v => v.online), orders: (s.shop.orders || []).filter(o => o.by === playerId) });
     }
     for (const id in s.sheets) if (!s.sheets[id].ownerId) delete s.sheets[id];
     upgrade(s);
@@ -1762,7 +1915,7 @@ function nctSiteHelper() {
       if (o.type === 'notepad.set' && o.pid !== playerId) continue;
       if (o.type === 'ncpd.put' && !o.rec.public) { out.push({ type: 'ncpd.delete', id: o.rec.id }); continue; }
       if (o.type === 'ncpd.put') { out.push({ type: 'ncpd.put', rec: Object.assign({}, o.rec, { dmNotes: '' }) }); continue; }
-      if (o.type === 'shop.set') { out.push({ type: 'shop.set', shop: Object.assign({}, o.shop, { items: o.shop.items.filter(i => !i.hidden) }) }); continue; }
+      if (o.type === 'shop.set') { out.push({ type: 'shop.set', shop: Object.assign({}, o.shop, { items: o.shop.items.filter(i => !i.hidden), vendors: (o.shop.vendors || []).filter(v => v.online), orders: (o.shop.orders || []).filter(x => x.by === playerId) }) }); continue; }
       if (o.type === 'sheet.upsert' && !o.sheet.ownerId) { out.push({ type: 'sheet.delete', id: o.sheet.id }); continue; }
       if (o.type.startsWith('journal.') || o.type.startsWith('audio.track.')) continue; // journal goes out through journalDiff; the library stays with the DM
       out.push(o);
@@ -2750,7 +2903,7 @@ window.peerReady = new Promise(function (resolve) {
       el('button', { class: 'pink grow', text: '⇩ Import', title: 'Import from cyberpunk2020character.com', onclick: openImportHelp })));
     if (isGM()) box.append(el('button', { text: '+ New NPC (only you can edit)', onclick: () => newSheet(true) }), el('button', { class: 'pink', text: '📚 NPC library (premade enemies)', onclick: openNpcLibrary }));
     box.append(el('button', { class: 'ghost', text: '📦 My library (saved characters' + (isGM() ? ', NPCs' : '') + ' & tokens)', onclick: () => openLibrary() }),
-      el('div', { class: 'row', style: 'gap:6px' }, el('button', { class: 'grow', text: '🛒 Shop & living costs', onclick: () => openShop() }), el('button', { class: 'grow', text: '🚓 NCPD database', onclick: () => openNcpd() })));
+      el('div', { class: 'row', style: 'gap:6px' }, el('button', { class: 'grow', text: '🛒 Shop & living costs', onclick: () => openShop() }), el('button', { class: 'grow', text: '🕶 Backd88r', onclick: () => openBlackMarket() }), el('button', { class: 'grow', text: '🚓 NCPD database', onclick: () => openNcpd() })));
     const list = Object.values(S.sheets).sort((a, b) => ((b.ownerId === me.id) - (a.ownerId === me.id)) || a.name.localeCompare(b.name));
     if (!list.length) box.append(el('p', { class: 'dim', text: "No characters yet. Make one, or click Import to bring yours over from cyberpunk2020character.com." }));
     for (const s of list) {
@@ -2775,7 +2928,8 @@ window.peerReady = new Promise(function (resolve) {
   function modal(title, wide) {
     closeModal();
     const ov = el('div', { class: 'overlay', id: 'overlay', onclick: e => { if (e.target.id === 'overlay') closeModal(); } });
-    const m = el('div', { class: 'modal frame' + (wide ? ' wide' : '') }, el('button', { class: 'small ghost x', text: '✕', onclick: closeModal }), el('h2', { text: title }));
+    const fname = String(title).replace(/[^\w .#-]/g, '').trim().replace(/\s+/g, '_').toUpperCase().slice(0, 28);
+    const m = el('div', { class: 'modal frame' + (wide ? ' wide' : '') }, el('button', { class: 'small ghost x', text: '✕', title: 'Close', onclick: closeModal }), el('h2', { text: title, 'data-file': /\.(exe|db|dat|txt|com|sys|mp3)$/i.test(fname) ? '' : (fname || 'WINDOW') + '.exe' }));
     ov.appendChild(m); document.body.appendChild(ov); return m;
   }
   function closeModal() { const o = $('#overlay'); if (o) o.remove(); openSheet = null; }
@@ -3082,6 +3236,7 @@ window.peerReady = new Promise(function (resolve) {
 
   // ================= THEMES & SETTINGS (look of cyberpunk2020character.com) =================
   const BASIC_THEMES = {
+    'dataterm': { p: '#ff2a2a', s: '#ff6b6b', t: '#ffb000', d: '#3a0000', bg: '#140303', label: 'DATATERM RED' },
     'retro-green': { p: '#00ff00', s: '#00aa00', d: '#004400', bg: '#0d1a0d', label: 'TERMINAL GREEN' },
     'neon-amber': { p: '#ffaa00', s: '#aa7700', d: '#443300', bg: '#1a150d', label: 'B33H1VE' },
     'cyber-cyan': { p: '#00ffff', s: '#00aaaa', d: '#004444', bg: '#0d1a1a', label: 'CYBER CYAN' },
@@ -3107,7 +3262,7 @@ window.peerReady = new Promise(function (resolve) {
     '6th-street': { p: '#ff6600', s: '#3366ff', t: '#ffffff', d: '#332200', bg: '#0a0500', label: '6TH STREET' },
     'synthwave-sunset': { p: '#ff6699', s: '#9933ff', t: '#ffcc00', d: '#330033', bg: '#0a0010', label: 'SYNTHWAVE' }
   };
-  const SET_DEFAULT = { theme: 'retro-green', custom: { p: '#00ff00', s: '#00aa00', t: '#ffff00', d: '#004400', bg: '#0d1a0d' }, fontSize: 16, font: 'terminal', glow: true, crt: false, grid: true, round: false, side: 400, followDM: true };
+  const SET_DEFAULT = { desktop: true, theme: 'dataterm', custom: { p: '#00ff00', s: '#00aa00', t: '#ffff00', d: '#004400', bg: '#0d1a0d' }, fontSize: 16, font: 'terminal', glow: true, crt: false, grid: true, round: false, side: 400, followDM: true };
   let settings = Object.assign({}, SET_DEFAULT, LS.get('nct-settings', {}));
   let TH = { p: '#00ff00', s: '#00aa00', t: '#ffff00', d: '#004400', bg: '#0d1a0d' };
   const saveSettings = () => LS.set('nct-settings', settings);
@@ -3124,6 +3279,7 @@ window.peerReady = new Promise(function (resolve) {
     r.setProperty('--p', TH.p); r.setProperty('--s', TH.s); r.setProperty('--t', TH.t); r.setProperty('--d', TH.d); r.setProperty('--bg', TH.bg);
     r.setProperty('--glow', hexA(TH.p, 0.4)); r.setProperty('--fs', settings.fontSize + 'px'); r.setProperty('--side', settings.side + 'px');
     const b = document.body.classList;
+    b.toggle('desktop', settings.desktop !== false); drawSkyline(); renderDesk();
     b.toggle('clean-font', settings.font === 'clean'); b.toggle('no-glow', !settings.glow); b.toggle('crt', !!settings.crt); b.toggle('gridbg', !!settings.grid); b.toggle('round', !!settings.round);
     const mc = document.querySelector('meta[name=theme-color]'); if (mc) mc.setAttribute('content', TH.bg);
     if (!$('#table').classList.contains('hidden')) resizeCanvas();
@@ -3157,6 +3313,8 @@ window.peerReady = new Promise(function (resolve) {
         row('Font', el('select', { onchange: e => set({ font: e.target.value }) }, el('option', { value: 'terminal', text: 'Terminal (like the character site)', selected: settings.font === 'terminal' }), el('option', { value: 'clean', text: 'Clean (easier to read)', selected: settings.font === 'clean' }))),
         row('Glow effects', el('input', { type: 'checkbox', checked: settings.glow, onchange: e => set({ glow: e.target.checked }) })),
         row('CRT scanlines', el('input', { type: 'checkbox', checked: settings.crt, onchange: e => set({ crt: e.target.checked }) })),
+        row('Desktop look (taskbar, START menu, skyline)', el('input', { type: 'checkbox', checked: settings.desktop !== false, onchange: e => set({ desktop: e.target.checked }) })),
+        row('Desktop icons on the map', el('input', { type: 'checkbox', checked: settings.icons !== false, onchange: e => set({ icons: e.target.checked }) })),
         row('Grid background', el('input', { type: 'checkbox', checked: settings.grid, onchange: e => set({ grid: e.target.checked }) })),
         row('Rounded corners', el('input', { type: 'checkbox', checked: settings.round, onchange: e => set({ round: e.target.checked }) })),
         row('Side panel width: ' + settings.side + 'px (or drag its edge)', el('input', { type: 'range', min: 300, max: 760, step: 10, value: settings.side, onchange: e => set({ side: Number(e.target.value) }) })),
@@ -4732,7 +4890,8 @@ window.peerReady = new Promise(function (resolve) {
       request({ type: 'shop.buy', itemId: it.id, sheetId: b.id, qty, free: !!free }); setTimeout(() => { refreshBuyers(); draw(); }, 250); };
     const saveShop = shop => { request({ type: 'shop.set', shop }); setTimeout(draw, 150); };
     const draw = () => {
-      tabs.textContent = ''; SHOP_TABS.forEach(([k, l]) => tabs.append(el('button', { class: 'small' + (k === cur ? ' primary' : ''), text: l, onclick: () => { cur = k; LS.set('nct-shop-tab', k); draw(); } })));
+      tabs.textContent = ''; SHOP_TABS.forEach(([k, l]) => tabs.append(el('button', { class: 'small' + (k === cur ? ' primary' : ''), text: l, onclick: () => { cur = k; LS.set('nct-shop-tab', k); draw(); } })))
+      tabs.append(el('button', { class: 'small pink', text: '🕶 Black market', onclick: () => openBlackMarket() }));
       tools.textContent = '';
       if (isGM()) tools.append(el('button', { class: 'small' + (editing ? ' primary' : ' pink'), text: editing ? '✓ Done editing' : '✎ Edit shop', onclick: () => { editing = !editing; draw(); } }),
         el('label', { class: 'row small', style: 'gap:4px' }, el('input', { type: 'checkbox', checked: S.shop.open, onchange: e => { const sh = N.clone(S.shop); sh.open = e.target.checked; saveShop(sh); } }), 'Open to players'),
@@ -4911,6 +5070,213 @@ window.peerReady = new Promise(function (resolve) {
       el('p', { class: 'dim', style: 'font-size:.72rem;margin-top:8px', text: 'Records start filled in from Cyberpunk lore (as of 2077, written for Night City Table).' + (isGM() ? ' Edit anything; only records marked for players are shown to them.' : '') }));
     draw();
     if (focusId) { const r = S.ncpd.records.find(x => x.id === focusId); if (r) showRec(r); }
+  }
+
+  // ================= DATATERM DESKTOP LOOK (taskbar, desktop icons, window bars) =================
+  // line icons drawn in the app's own style
+  const ICO = {
+    db: '<ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    people: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5"/><circle cx="17" cy="9" r="2.6"/><path d="M16 14.6c2.8.2 4.8 2 5.5 5"/>',
+    shield: '<path d="M12 2l8 3v6c0 5-3.4 9-8 11-4.6-2-8-6-8-11V5z"/><path d="M9 12l2 2 4-4"/>',
+    bag: '<rect x="3" y="7" width="18" height="14" rx="1"/><path d="M8 7V5a4 4 0 0 1 8 0v2"/>',
+    lock: '<rect x="4" y="10" width="16" height="11" rx="1"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.5"/>',
+    dice: '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.3"/><circle cx="16" cy="8" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="8" cy="16" r="1.3"/><circle cx="16" cy="16" r="1.3"/>',
+    book: '<path d="M4 4h7a3 3 0 0 1 3 3v14a2.5 2.5 0 0 0-2.5-2.5H4z"/><path d="M20 4h-4a2 2 0 0 0-2 2"/><path d="M20 4v14.5h-6"/>',
+    target: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 1v5M12 18v5M1 12h5M18 12h5"/>',
+    map: '<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/>',
+    note: '<path d="M5 3h10l4 4v14H5z"/><path d="M15 3v4h4M8 12h8M8 16h6"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',
+    folder: '<path d="M3 6h6l2 2h10v12H3z"/>',
+    chat: '<path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    music: '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',
+    brush: '<path d="M18 3l3 3-9 9-3-3z"/><path d="M9 12c-3 0-4 2-4 4s-1 3-3 3c3 2 8 1 9-2 .4-1.2.2-2.4-.5-3.2"/>',
+    calc: '<rect x="5" y="2" width="14" height="20" rx="1"/><rect x="8" y="5" width="8" height="4"/><path d="M8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01"/>',
+    gear: '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>',
+    mega: '<path d="M3 10v4h4l7 5V5L7 10z"/><path d="M18 8a5 5 0 0 1 0 8"/>',
+    face: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.2-7 8-7s7 2.5 8 7"/>',
+    trash: '<path d="M4 6h16M9 6V3h6v3M6 6l1 15h10l1-15"/>'
+  };
+  const svgIco = (k, c) => '<svg viewBox="0 0 24 24" fill="none" stroke="' + c + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">' + (ICO[k] || ICO.folder) + '</svg>';
+  function deskApps() {
+    const gm = S && isGM();
+    return [
+      ['NPC.db', 'people', '#ffb000', () => openNpcLibrary(), true],
+      ['NCPD.db', 'shield', '#4aa8ff', () => openNcpd()],
+      ['Backd88r', 'lock', '#ff3b3b', () => openBlackMarket()],
+      ['SHOP.exe', 'bag', '#21e6a0', () => openShop()],
+      ['D1C3_R0LL.exe', 'dice', '#ff3bd4', () => openDiceApp()],
+      ['quick_ref.txt', 'book', '#39ff6a', () => openQuickRef()],
+      ['LORE.dat', 'clock', '#ffd400', () => openTimeline(), true],
+      ['notepad.txt', 'note', '#cfd8dc', () => openNotepad()],
+      ['LIBRARY', 'folder', '#ffb000', () => openLibrary()],
+      ['TOKEN_MKR.exe', 'face', '#00e5ff', () => openTokenMaker()],
+      ['NC_MAP.dat', 'map', '#ff7a00', () => openMapSize(), true],
+      ['TALK.com', 'chat', '#ff5fb3', () => goTab('talk')],
+      ['samurai.mp3', 'music', '#b46bff', () => goTab('audio')],
+      ['ANNOUNCE.exe', 'mega', '#ff3b3b', () => gm ? composeAnnouncement() : checkAnnouncements()],
+      ['CALC.exe', 'calc', '#7dff3b', () => openCalc()],
+      ['SETTINGS.sys', 'gear', '#9aa0a6', () => openSettings()]
+    ].filter(a => !a[4] || gm);
+  }
+  function goTab(t) { const b = $('#tabs button[data-tab=' + t + ']'); if (b) b.click(); else toast('That tab is not here', true); }
+  function renderDesk() {
+    let d = $('#deskicons'); const on = settings.desktop !== false && settings.icons !== false && S;
+    if (!on) { if (d) d.remove(); return; }
+    const stage = $('#stage'); if (!stage) return;
+    if (!d) { d = el('div', { id: 'deskicons' }); stage.append(d); }
+    d.textContent = '';
+    for (const [name, ico, col, fn] of deskApps()) {
+      const b = el('button', { class: 'dicon', title: name, ondblclick: fn, onclick: e => { if (e.detail === 1 && matchMedia('(pointer:coarse)').matches) fn(); $$('.dicon.sel').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); }, onkeydown: e => { if (e.key === 'Enter') fn(); } });
+      b.innerHTML = svgIco(ico, col); b.append(el('span', { text: name, style: 'color:' + col })); d.append(b);
+    }
+  }
+  function drawSkyline() {
+    let k = $('#skyline'); if (settings.desktop === false) { if (k) k.remove(); return; }
+    if (!k) { k = el('div', { id: 'skyline' }); document.body.prepend(k); }
+    const c = TH.p, line = (pts, o, w) => '<polyline points="' + pts + '" fill="none" stroke="' + c + '" stroke-opacity="' + o + '" stroke-width="' + w + '"/>';
+    k.innerHTML = '<svg viewBox="0 0 1600 400" preserveAspectRatio="none">' +
+      line('0,330 120,240 230,300 390,170 520,240 680,110 790,170 920,70 1050,150 1180,85 1320,140 1440,110 1600,170', .35, 1.5) +
+      line('0,380 150,300 260,330 370,250 470,280 600,200 710,240 840,170 970,220 1100,190 1230,245 1370,205 1490,260 1600,240', .55, 2) +
+      line('0,395 300,385 700,378 1100,372 1600,380', .5, 1.5) + '</svg>';
+  }
+  // taskbar: START menu, open game, network, day counter, clock
+  function renderTaskbar() {
+    let tb = $('#taskbar'); const on = settings.desktop !== false && S && $('#table') && !$('#table').classList.contains('hidden');
+    if (!on) { if (tb) tb.remove(); return; }
+    if (!tb) {
+      tb = el('div', { id: 'taskbar' }); $('#table').append(tb);
+      tb.append(el('button', { class: 'tb-start', text: '◆ START', onclick: e => { e.stopPropagation(); toggleStart(); } }),
+        el('div', { class: 'tb-run', id: 'tbRun' }), el('div', { class: 'grow' }),
+        el('button', { class: 'tb-ico', title: 'Show or hide desktop icons', text: '▦', onclick: () => { settings.icons = settings.icons === false; saveSettings(); renderDesk(); } }),
+        el('span', { class: 'tb-net', id: 'tbNet' }), el('button', { class: 'tb-day', id: 'tbDay', onclick: () => { if (!isGM()) return; askText('Which in-game day is it?', String((S && S.day) || 1), v => { const n = parseInt(v, 10); if (n > 0) request({ type: 'meta', day: n }); }); } }),
+        el('div', { class: 'tb-clock', id: 'tbClock' }));
+      document.addEventListener('click', () => { const m = $('#startmenu'); if (m) m.remove(); });
+    }
+    $('#tbRun').textContent = (S.name || 'Game').toUpperCase();
+    $('#tbNet').textContent = $('#netText') ? $('#netText').textContent.toUpperCase() : '';
+    $('#tbDay').textContent = 'DAY ' + ((S && S.day) || 1); $('#tbDay').title = isGM() ? 'Change the in-game day' : 'In-game day';
+  }
+  function toggleStart() {
+    let m = $('#startmenu'); if (m) { m.remove(); return; }
+    m = el('div', { id: 'startmenu', onclick: e => e.stopPropagation() }, el('div', { class: 'sm-head', text: 'NIGHT CITY TABLE · ' + (isGM() ? 'DM' : 'RUNNER') }));
+    for (const [name, ico, col, fn] of deskApps()) { const b = el('button', { onclick: () => { m.remove(); fn(); } }); b.innerHTML = svgIco(ico, col); b.append(el('span', { text: name })); m.append(b); }
+    m.append(el('button', { class: 'sm-exit', text: '⏻ Leave game', onclick: () => { m.remove(); $('#leaveBtn').click(); } }));
+    document.body.append(m);
+  }
+  setInterval(() => { const c = $('#tbClock'); if (c) { const d = new Date(); c.innerHTML = ''; c.append(el('b', { text: d.toLocaleTimeString([], { hour12: false }) }), el('span', { text: d.toLocaleDateString() })); } renderTaskbar(); if (S && !$('#deskicons')) renderDesk(); if (!S && $('#deskicons')) $('#deskicons').remove(); }, 1000);
+  // small apps
+  function openDiceApp() {
+    const m = modal('D1C3_R0LL.exe'); const f = el('input', { value: '1d10', class: 'grow' });
+    const roll = x => { request({ type: 'roll', formula: x || f.value, private: false }); toast('Rolled ' + (x || f.value) + ' (see chat)'); };
+    m.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' }, ...['1d6', '2d6', '3d6', '1d10', '1d10!', '1d100'].map(x => el('button', { text: x, onclick: () => roll(x.replace('!', '')) }))),
+      el('div', { class: 'row', style: 'margin-top:10px' }, f, el('button', { class: 'primary', text: 'Roll', onclick: () => roll() })),
+      el('p', { class: 'dim', style: 'font-size:.75rem', text: 'Results go to the chat for everyone. Type things like 3d6+2.' }));
+    f.onkeydown = e => { if (e.key === 'Enter') roll(); };
+  }
+  function openCalc() {
+    const m = modal('CALC.exe'); const out = el('div', { class: 'calc-out', text: '0' }); let expr = '';
+    const press = k => { if (k === 'C') expr = ''; else if (k === '=') { try { expr = /^[\d+\-*/(). ]+$/.test(expr) ? String(Math.round(Function('return (' + expr + ')')() * 1e6) / 1e6) : ''; } catch (e) { expr = 'ERR'; } } else { if (expr === 'ERR') expr = ''; expr += k; } out.textContent = expr || '0'; };
+    m.append(out, el('div', { class: 'calc-keys' }, ...'789/456*123-0.=+'.split('').concat(['C', '(', ')']).map(k => el('button', { text: k, onclick: () => press(k) }))));
+  }
+
+  // ================= BACKD88R: the black market =================
+  const BM_TAG_COL = { stolen: '#ff3b3b', defective: '#ff7a00', counterfeit: '#ff5fb3', traceable: '#ffd400', restricted: '#ff3b3b', rare: '#b46bff', exclusive: '#ffd400', bulk: '#39ff6a' };
+  function openBlackMarket(tab, vid) {
+    if (!S) return; N.upgrade(S); tab = tab || 'vendors';
+    const m = modal('BACKD88R', true); m.classList.add('bm');
+    const buyers = shopBuyers(); const sel = el('select', null, ...buyers.map(b => el('option', { value: b.id, text: b.name + ' · ' + eb(b.eddies) })));
+    if (!buyers.length) sel.append(el('option', { value: '', text: 'Make a character first' }));
+    const buyer = () => S.sheets[sel.value];
+    const orders = (S.shop.orders || []); const nOrd = isGM() ? orders.filter(o => o.status === 'open').length : orders.filter(o => o.status === 'ready').length;
+    const bounties = (S.ncpd.records || []).filter(r => r.bounty > 0 && (r.public || isGM()));
+    m.append(el('div', { class: 'bm-tabs' }, ...[['vendors', 'VENDORS'], ['fence', 'FENCE'], ['orders', 'ORDERS (' + nOrd + ')'], ['bounties', 'BOUNTIES (' + bounties.length + ')'], ['radio', 'RADIO']].map(([k, l]) =>
+      el('button', { class: k === tab ? 'on' : '', text: l, onclick: () => openBlackMarket(k) })), el('div', { class: 'grow' }),
+      isGM() && tab === 'vendors' ? el('button', { class: 'small', text: '↻ Restock all', title: 'New stock for every vendor', onclick: () => { request({ type: 'shop.restock' }); setTimeout(() => openBlackMarket('vendors'), 250); } }) : null),
+      el('div', { class: 'row bm-who' }, el('span', { class: 'dim', text: 'RUNNER' }), sel));
+    const body = el('div', { class: 'bm-body' }); m.append(body);
+    sel.onchange = () => openBlackMarket(tab, vid);
+    if (tab === 'vendors') {
+      const vs = (S.shop.vendors || []);
+      if (vid) { const v = vs.find(x => x.id === vid); if (v) return vendorView(body, v, buyer, sel); }
+      body.append(el('div', { class: 'bm-logo', text: 'BACKD88R' }), el('div', { class: 'bm-sub', text: 'NIGHT CITY UNDERGROUND MARKETPLACE · ' + vs.filter(v => v.online).length + ' vendors online' }));
+      const grid = el('div', { class: 'bm-grid' }); body.append(grid);
+      vs.forEach((v, i) => grid.append(el('div', { class: 'bm-card' + (v.online ? '' : ' off'), style: '--c:' + v.color },
+        el('div', { class: 'bm-node' }, el('span', { class: 'bm-dot' }), 'NODE_' + String(i + 1).padStart(3, '0'), el('span', { class: 'grow' }), v.online ? '[ENCRYPTED]' : '[OFFLINE]'),
+        el('div', { class: 'row', style: 'align-items:flex-start;gap:10px' }, el('div', { class: 'bm-ava', text: v.icon }),
+          el('div', { class: 'grow' }, el('b', { class: 'bm-name', text: v.name }), el('div', { class: 'bm-kind', text: '◆ ' + v.kind.toUpperCase() }), el('i', { class: 'bm-quote', text: '"' + v.quote + '"' }))),
+        el('div', { class: 'bm-stats' }, el('div', null, el('span', { text: 'TRUST' }), el('b', { class: 'bm-trust', text: '█'.repeat(v.trust) + '░'.repeat(5 - v.trust) })),
+          el('div', null, el('span', { text: 'DISCOUNT' }), el('b', { style: 'color:#39ff6a', text: (v.discount >= 0 ? '−' : '+') + Math.abs(v.discount) + '%' }))),
+        el('div', { class: 'bm-risk' }, el('span', { text: 'RISK FACTORS:' }), ...v.tags.map(t => el('span', { class: 'bm-tag', style: '--t:' + (BM_TAG_COL[t] || '#aaa'), text: t.toUpperCase() })),
+          v.scam ? el('span', { class: 'bm-tag', style: '--t:' + (v.scam >= 12 ? '#ff3b3b' : '#ff7a00'), text: (v.scam >= 12 ? 'HIGH' : 'MED') + ' SCAM ' + v.scam + '%' }) : null, !v.tags.length && !v.scam ? el('span', { class: 'dim', text: 'none' }) : null),
+        el('button', { class: 'bm-open', text: '▸ ACCESS INVENTORY ◂', onclick: () => openBlackMarket('vendors', v.id) }),
+        isGM() ? el('div', { class: 'row', style: 'gap:4px;margin-top:6px' }, el('button', { class: 'small ghost grow', text: v.online ? 'Take offline' : 'Bring online', onclick: () => editVendor(v, { online: !v.online }) }), el('button', { class: 'small ghost grow', text: '✎ Edit', onclick: () => vendorEditor(v) })) : null)));
+      if (isGM()) grid.append(el('button', { class: 'bm-card bm-new', text: '+ NEW VENDOR', onclick: () => vendorEditor(null) }));
+    }
+    if (tab === 'fence') {
+      const b = buyer(); body.append(el('p', { class: 'dim', text: 'The fence pays ' + S.shop.fence + '% of the street price. Defective or counterfeit items fetch half that.' }));
+      if (isGM()) body.append(el('div', { class: 'row' }, el('span', { class: 'dim', text: 'Fence pays' }), el('input', { type: 'number', value: S.shop.fence, min: 0, max: 100, style: 'width:70px', onchange: e => { const sh = N.clone(S.shop); sh.fence = Number(e.target.value); request({ type: 'shop.set', shop: sh }); } }), el('span', { class: 'dim', text: '% of the price' })));
+      if (!b) return body.append(el('p', { text: 'Pick a character above.' }));
+      const rows = [];
+      for (const list of ['weapons', 'gear', 'cyberware']) (b[list] || []).forEach((x, i) => { const base = String(x.name).replace(/\s*\(SP \d+\)$/, '').toLowerCase(); const it = S.shop.items.find(t => t.name.toLowerCase() === base) || S.shop.items.find(t => base && t.name.toLowerCase().startsWith(base));
+        let val = it ? it.cost : (Number(x.cost) || 0); if (/DEFECTIVE|counterfeit/i.test(x.notes || '')) val /= 2; rows.push([list, i, x, Math.round(val * S.shop.fence / 100)]); });
+      if (!rows.length) body.append(el('p', { class: 'dim', text: b.name + ' has nothing to sell.' }));
+      for (const [list, i, x, pay] of rows) body.append(el('div', { class: 'shoprow' }, el('span', { class: 'tag', text: list === 'cyberware' ? 'CHROME' : list === 'weapons' ? 'WEAPON' : 'GEAR' }), el('div', { class: 'grow' }, el('b', { text: x.name }), x.notes ? el('div', { class: 'dim', style: 'font-size:.75rem', text: x.notes }) : null),
+        el('b', { class: 'price', text: pay ? eb(pay) : '?' }), el('button', { class: 'small primary', text: 'Sell', disabled: !pay, title: pay ? '' : 'The fence does not know this item. Ask the DM.', onclick: () => askConfirm('Sell ' + x.name + ' for ' + eb(pay) + '?', 'It is removed from ' + b.name + "'s sheet.", 'Sell', () => { request({ type: 'shop.sell', sheetId: b.id, list, index: i }); setTimeout(() => openBlackMarket('fence'), 300); }) })));
+    }
+    if (tab === 'orders') {
+      const b = buyer(); body.append(el('p', { class: 'dim', text: "Can't find it on the market? Put in a special order. The DM sets the price; you pay when it's ready." }));
+      const txt = el('input', { class: 'grow', placeholder: 'What do you want? e.g. Militech prototype smartgun' }), offer = el('input', { type: 'number', placeholder: 'Offer (eb)', style: 'width:120px' });
+      body.append(el('div', { class: 'row', style: 'flex-wrap:wrap' }, txt, offer, el('button', { class: 'primary', text: 'Place order', disabled: !b, onclick: () => { request({ type: 'shop.order', order: { sheetId: b.id, text: txt.value, offer: Number(offer.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 300); } })));
+      const list = (S.shop.orders || []).slice().reverse(); if (!list.length) body.append(el('p', { class: 'dim', text: 'No orders yet.' }));
+      for (const o of list) { const ch = S.sheets[o.sheetId]; const price = el('input', { type: 'number', value: o.price || o.offer || '', style: 'width:100px', placeholder: 'Price' });
+        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: '#ffd400', ready: '#39ff6a', done: '#888', declined: '#ff3b3b' })[o.status], text: o.status.toUpperCase() }),
+          el('div', { class: 'grow' }, el('b', { text: o.text }), el('div', { class: 'dim', style: 'font-size:.75rem', text: (ch ? ch.name : '?') + (o.offer ? ' · offered ' + eb(o.offer) : '') + (o.price ? ' · price ' + eb(o.price) : '') })),
+          isGM() && o.status === 'open' ? price : null,
+          isGM() && o.status === 'open' ? el('button', { class: 'small primary', text: 'Ready', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'ready', price: Number(price.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
+          isGM() && o.status === 'open' ? el('button', { class: 'small ghost', text: 'Decline', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'declined' } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
+          o.status === 'ready' && (isGM() || (ch && ch.ownerId === me.id)) ? el('button', { class: 'small primary', text: 'Pay ' + eb(o.price), onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'paid' } }); setTimeout(() => openBlackMarket('orders'), 300); } }) : null)); }
+    }
+    if (tab === 'bounties') {
+      body.append(el('p', { class: 'dim', text: 'Open bounties from the NCPD database. Bring them in and the DM pays out.' }));
+      if (!bounties.length) body.append(el('p', { class: 'dim', text: 'No bounties posted.' }));
+      for (const r of bounties.sort((a, b) => b.bounty - a.bounty)) body.append(el('div', { class: 'shoprow' }, el('span', { class: 'ncpd-st', style: '--c:' + (NCPD_COL[r.status] || '#aaa'), text: r.status.toUpperCase() }),
+        el('div', { class: 'grow' }, el('b', { text: r.name }), el('div', { class: 'dim', style: 'font-size:.75rem', text: [r.affil, r.crimes].filter(Boolean).join(' · ') })), el('b', { class: 'price', text: eb(r.bounty) }),
+        el('button', { class: 'small ghost', text: 'File', onclick: () => openNcpd(r.id) }),
+        isGM() ? el('button', { class: 'small primary', text: 'Pay out', disabled: !buyer(), title: 'Pay the bounty to the runner picked above', onclick: () => askConfirm('Pay the ' + eb(r.bounty) + ' bounty on ' + r.name + ' to ' + buyer().name + '?', 'The record is marked in custody.', 'Pay out', () => { request({ type: 'ncpd.claim', id: r.id, sheetId: buyer().id }); setTimeout(() => openBlackMarket('bounties'), 300); }) }) : null));
+    }
+    if (tab === 'radio') {
+      body.append(el('div', { class: 'bm-radio-head', text: '📻 STREET RADIO · 88.7 PIRATE FM' }));
+      if (isGM()) { const t = el('input', { class: 'grow', placeholder: 'New rumor or street news…' }); body.append(el('div', { class: 'row' }, t, el('button', { class: 'primary', text: 'Broadcast', onclick: () => { request({ type: 'shop.radio', text: t.value }); setTimeout(() => openBlackMarket('radio'), 250); } }))); }
+      for (const r of (S.shop.radio || []).slice().reverse()) body.append(el('div', { class: 'bm-radio' }, el('span', { class: 'dim', text: new Date(r.ts).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) }), el('span', { class: 'grow', text: r.text }),
+        isGM() ? el('button', { class: 'small ghost', text: '✕', onclick: () => { request({ type: 'shop.radio', del: r.id }); setTimeout(() => openBlackMarket('radio'), 250); } }) : null));
+    }
+  }
+  function vendorView(body, v, buyer) {
+    body.append(el('div', { class: 'bm-vhead', style: '--c:' + v.color }, el('button', { class: 'small ghost', text: '← ALL VENDORS', onclick: () => openBlackMarket('vendors') }), el('span', { class: 'bm-ava', text: v.icon }),
+      el('div', { class: 'grow' }, el('b', { class: 'bm-name', text: v.name }), el('div', { class: 'bm-kind', text: '◆ ' + v.kind.toUpperCase() + ' · DISCOUNT ' + v.discount + '%' + (v.scam ? ' · SCAM RISK ' + v.scam + '%' : '') })),
+      isGM() ? el('button', { class: 'small', text: '↻ Restock', onclick: () => { request({ type: 'shop.restock', vid: v.id }); setTimeout(() => openBlackMarket('vendors', v.id), 250); } }) : null));
+    const items = v.stock.map(e => [e, S.shop.items.find(i => i.id === e.itemId)]).filter(x => x[1]);
+    if (!items.length) body.append(el('p', { class: 'dim', text: 'Nothing in stock right now.' }));
+    for (const [e, it] of items) { const price = Math.max(0, Math.round(it.cost * (1 - v.discount / 100))); const b = buyer();
+      body.append(el('div', { class: 'shoprow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dim', style: 'font-size:.75rem', text: itemDetail(it) })),
+        el('span', { class: 'tag' + (e.qty ? '' : ' warn'), text: e.qty ? e.qty + ' left' : 'SOLD OUT' }), price !== it.cost ? el('s', { class: 'dim', text: eb(it.cost) }) : null, el('b', { class: 'price', text: eb(price) }),
+        el('button', { class: 'small primary', text: 'Buy', disabled: !e.qty || !b, onclick: () => { request({ type: 'shop.vbuy', vid: v.id, itemId: it.id, sheetId: b.id }); setTimeout(() => openBlackMarket('vendors', v.id), 300); } }))); }
+    body.append(el('p', { class: 'dim', style: 'font-size:.72rem;margin-top:8px', text: 'Black-market deals can go wrong: a scam takes your eddies and leaves you nothing, and items can turn up defective, counterfeit, stolen or traceable.' }));
+  }
+  function editVendor(v, patch) { const sh = N.clone(S.shop); Object.assign(sh.vendors.find(x => x.id === v.id), patch); request({ type: 'shop.set', shop: sh }); setTimeout(() => openBlackMarket('vendors'), 200); }
+  function vendorEditor(v0) {
+    const v = Object.assign({ id: 'v' + Date.now().toString(36), name: '', kind: '', quote: '', color: '#ff2a6d', icon: '🕶', trust: 3, discount: 20, scam: 0, tags: [], sells: 'gear', size: 10, online: true, stock: [] }, v0 ? N.clone(v0) : {});
+    const m = modal(v0 ? 'Edit vendor' : 'New vendor', true); const f = (l, n) => el('label', { class: 'col', style: 'gap:2px;font-size:.75rem;color:var(--d)' }, l, n);
+    const inp = (k, o) => el('input', Object.assign({ value: v[k], oninput: e => { v[k] = o && o.type === 'number' ? Number(e.target.value) : e.target.value; } }, o || {}));
+    m.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px' }, f('Name', inp('name')), f('What they are', inp('kind', { placeholder: 'Arms dealer' })), f('Icon', inp('icon', { style: 'width:60px' })), f('Colour', inp('color', { type: 'color' }))),
+      f('Catchphrase', inp('quote')),
+      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px' }, f('Trust (1–5)', inp('trust', { type: 'number', min: 1, max: 5, style: 'width:70px' })), f('Discount %', inp('discount', { type: 'number', style: 'width:80px' })), f('Scam chance %', inp('scam', { type: 'number', min: 0, max: 100, style: 'width:80px' })), f('Items in stock', inp('size', { type: 'number', min: 1, max: 30, style: 'width:70px' }))),
+      f('Sells (words to match item names or categories, separated by |)', inp('sells', { placeholder: 'weapon|ammo|cyberware' })),
+      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:8px;margin:8px 0' }, ...Object.keys(BM_TAG_COL).map(t => el('label', { class: 'row', style: 'gap:3px' }, el('input', { type: 'checkbox', checked: v.tags.includes(t), onchange: e => { v.tags = e.target.checked ? v.tags.concat(t) : v.tags.filter(x => x !== t); } }), t))),
+      el('div', { class: 'row' }, v0 ? el('button', { class: 'small danger', text: 'Delete vendor', onclick: () => { const sh = N.clone(S.shop); sh.vendors = sh.vendors.filter(x => x.id !== v.id); request({ type: 'shop.set', shop: sh }); setTimeout(() => openBlackMarket('vendors'), 200); } }) : null, el('div', { class: 'grow' }),
+        el('button', { class: 'ghost', text: 'Cancel', onclick: () => openBlackMarket('vendors') }),
+        el('button', { class: 'primary', text: '✓ Save vendor', onclick: () => { if (!v.name.trim()) return toast('Give the vendor a name', true); const sh = N.clone(S.shop); const i = sh.vendors.findIndex(x => x.id === v.id); if (i >= 0) sh.vendors[i] = v; else sh.vendors.push(v);
+          request({ type: 'shop.set', shop: sh }); if (!v0) setTimeout(() => request({ type: 'shop.restock', vid: v.id }), 150); setTimeout(() => openBlackMarket('vendors'), 400); } })));
   }
 
   // ================= INSTALL AS AN APP =================
