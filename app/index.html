@@ -636,6 +636,15 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 .cb-wait{background:#000c;border:1px solid var(--line);padding:6px 10px;font-size:.7rem;color:var(--dim);max-width:120px;text-align:center}
 @media (max-width:760px){.cb-card{width:48px;height:64px}.cb-card.now{width:58px;height:76px}.cb-name{font-size:.5rem}.cb-end{padding:8px;font-size:.7rem}}
 
+#dicepop{position:fixed;z-index:70;background:color-mix(in srgb,var(--bg) 88%,#000);border:1px solid var(--p);box-shadow:0 0 14px var(--glow);padding:6px}
+#dicepop .dp-h{font-size:.65rem;letter-spacing:.1em;color:var(--dim);margin-bottom:4px}
+#dicepop .dp-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}
+#dicepop button{padding:5px 6px;font-size:.78rem;text-transform:none;font-family:var(--mono)}
+.dice-grid{display:flex;flex-direction:column;gap:5px}
+.dice-row{display:grid;grid-template-columns:52px repeat(10,1fr);gap:4px;align-items:center}
+.dice-row b{color:var(--p);font-family:var(--display)}
+.dice-row button{padding:6px 0;font-family:var(--mono)}
+
 </style>
 </head>
 <body>
@@ -743,7 +752,7 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
       <div id="ammobar" class="hidden"></div>
       <div id="macrobar" class="hidden" style="border-top:1px solid var(--line);padding:6px 8px"></div>
       <div id="chatbox">
-        <div id="quickdice"><span class="qd-lbl">ROLL</span><button data-roll="1d10!">d10!</button><button data-roll="1d10">d10</button><button data-roll="1d6">d6</button><button data-roll="2d6">2d6</button><button data-roll="3d6">3d6</button><button data-roll="4d6">4d6</button><button data-roll="1d100">d100</button></div>
+        <div id="quickdice"><span class="qd-lbl">ROLL</span><button data-roll="1d10!" title="Cyberpunk roll: d10 that explodes on a 10">d10!</button><button data-die="d4" title="Pick how many d4 to roll">d4</button><button data-die="d6" title="Pick how many d6 to roll">d6</button><button data-die="d8" title="Pick how many d8 to roll">d8</button><button data-die="d10" title="Pick how many d10 to roll">d10</button><button data-die="d12" title="Pick how many d12 to roll">d12</button><button data-die="d20" title="Pick how many d20 to roll">d20</button><button data-die="d100" title="Pick how many d100 to roll">d100</button></div>
         <div class="chat-input"><label class="secret-chip" title="Secret rolls only go to you and the DM"><input type="checkbox" id="privRoll"><span>🔒 Secret</span></label><input id="chatInput" class="grow" placeholder="Message, or /r 1d10!+5 Shoot"><button id="sendBtn" class="primary" title="Send (Enter)">➤</button></div>
       </div>
     </div>
@@ -2524,6 +2533,13 @@ window.peerReady = new Promise(function (resolve) {
   $('#sendBtn').onclick = sendChat;
   $('#chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
   $$('#quickdice button[data-roll]').forEach(b => b.onclick = () => request({ type: 'roll', formula: b.dataset.roll, private: $('#privRoll').checked }));
+  // preset dice: pick a die, then how many (1-10)
+  $$('#quickdice button[data-die]').forEach(b => b.onclick = e => { e.stopPropagation(); const old = $('#dicepop'); if (old) { old.remove(); if (old.dataset.die === b.dataset.die) return; }
+    const d = b.dataset.die, r = b.getBoundingClientRect();
+    const pop = el('div', { id: 'dicepop', 'data-die': d, onclick: ev => ev.stopPropagation() }, el('div', { class: 'dp-h', text: 'How many ' + d + '?' }),
+      el('div', { class: 'dp-grid' }, ...Array.from({ length: 10 }, (_, i) => el('button', { text: (i + 1) + d, onclick: () => { pop.remove(); rollReq((i + 1) + d); } }))));
+    document.body.append(pop); const w = pop.offsetWidth; pop.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; pop.style.top = (r.top - pop.offsetHeight - 6) + 'px'; });
+  document.addEventListener('click', () => { const p = $('#dicepop'); if (p) p.remove(); });
   function rollReq(formula, label, extra) { request(Object.assign({ type: 'roll', formula, label, private: $('#privRoll').checked }, extra || {})); if (curTab !== 'chat' && window.innerWidth > 900) flashChat(); }
   function flashChat() { const b = $('#tabs button[data-tab=chat]'); b.style.color = 'var(--yellow)'; setTimeout(() => { b.style.color = ''; }, 900); }
 
@@ -5192,11 +5208,12 @@ window.peerReady = new Promise(function (resolve) {
   setInterval(() => { renderDayClock(); renderDesk(); }, 1000);
   // small apps
   function openDiceApp() {
-    const m = modal('D1C3_R0LL.exe'); const f = el('input', { value: '1d10', class: 'grow' });
-    const roll = x => { request({ type: 'roll', formula: x || f.value, private: false }); toast('Rolled ' + (x || f.value) + ' (see chat)'); };
-    m.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' }, ...['1d6', '2d6', '3d6', '1d10', '1d10!', '1d100'].map(x => el('button', { text: x, onclick: () => roll(x.replace('!', '')) }))),
-      el('div', { class: 'row', style: 'margin-top:10px' }, f, el('button', { class: 'primary', text: 'Roll', onclick: () => roll() })),
-      el('p', { class: 'dim', style: 'font-size:.75rem', text: 'Results go to the chat for everyone. Type things like 3d6+2.' }));
+    const m = modal('D1C3_R0LL.exe', true); const f = el('input', { value: '1d10', class: 'grow' });
+    const roll = x => { rollReq(x || f.value); toast('Rolled ' + (x || f.value) + ' (see chat)'); };
+    m.append(el('div', { class: 'dice-grid' }, ...['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].map(d => el('div', { class: 'dice-row' }, el('b', { text: d }),
+      ...Array.from({ length: 10 }, (_, i) => el('button', { text: String(i + 1), title: 'Roll ' + (i + 1) + d, onclick: () => roll((i + 1) + d) }))))),
+      el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'pink', text: 'd10! (Cyberpunk)', title: 'A d10 that explodes on a 10', onclick: () => roll('1d10!') }), f, el('button', { class: 'primary', text: 'Roll', onclick: () => roll() })),
+      el('p', { class: 'dim', style: 'font-size:.75rem', text: 'Click a number to roll that many dice. Results go to the chat (tick 🔒 Secret by the chat box to roll secretly). You can also type things like 3d6+2.' }));
     f.onkeydown = e => { if (e.key === 'Enter') roll(); };
   }
   function openCalc() {

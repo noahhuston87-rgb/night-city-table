@@ -442,6 +442,13 @@
   $('#sendBtn').onclick = sendChat;
   $('#chatInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendChat(); });
   $$('#quickdice button[data-roll]').forEach(b => b.onclick = () => request({ type: 'roll', formula: b.dataset.roll, private: $('#privRoll').checked }));
+  // preset dice: pick a die, then how many (1-10)
+  $$('#quickdice button[data-die]').forEach(b => b.onclick = e => { e.stopPropagation(); const old = $('#dicepop'); if (old) { old.remove(); if (old.dataset.die === b.dataset.die) return; }
+    const d = b.dataset.die, r = b.getBoundingClientRect();
+    const pop = el('div', { id: 'dicepop', 'data-die': d, onclick: ev => ev.stopPropagation() }, el('div', { class: 'dp-h', text: 'How many ' + d + '?' }),
+      el('div', { class: 'dp-grid' }, ...Array.from({ length: 10 }, (_, i) => el('button', { text: (i + 1) + d, onclick: () => { pop.remove(); rollReq((i + 1) + d); } }))));
+    document.body.append(pop); const w = pop.offsetWidth; pop.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.left + r.width / 2 - w / 2)) + 'px'; pop.style.top = (r.top - pop.offsetHeight - 6) + 'px'; });
+  document.addEventListener('click', () => { const p = $('#dicepop'); if (p) p.remove(); });
   function rollReq(formula, label, extra) { request(Object.assign({ type: 'roll', formula, label, private: $('#privRoll').checked }, extra || {})); if (curTab !== 'chat' && window.innerWidth > 900) flashChat(); }
   function flashChat() { const b = $('#tabs button[data-tab=chat]'); b.style.color = 'var(--yellow)'; setTimeout(() => { b.style.color = ''; }, 900); }
 

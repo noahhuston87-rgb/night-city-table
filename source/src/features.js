@@ -1904,11 +1904,12 @@
   setInterval(() => { renderDayClock(); renderDesk(); }, 1000);
   // small apps
   function openDiceApp() {
-    const m = modal('D1C3_R0LL.exe'); const f = el('input', { value: '1d10', class: 'grow' });
-    const roll = x => { request({ type: 'roll', formula: x || f.value, private: false }); toast('Rolled ' + (x || f.value) + ' (see chat)'); };
-    m.append(el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px' }, ...['1d6', '2d6', '3d6', '1d10', '1d10!', '1d100'].map(x => el('button', { text: x, onclick: () => roll(x.replace('!', '')) }))),
-      el('div', { class: 'row', style: 'margin-top:10px' }, f, el('button', { class: 'primary', text: 'Roll', onclick: () => roll() })),
-      el('p', { class: 'dim', style: 'font-size:.75rem', text: 'Results go to the chat for everyone. Type things like 3d6+2.' }));
+    const m = modal('D1C3_R0LL.exe', true); const f = el('input', { value: '1d10', class: 'grow' });
+    const roll = x => { rollReq(x || f.value); toast('Rolled ' + (x || f.value) + ' (see chat)'); };
+    m.append(el('div', { class: 'dice-grid' }, ...['d4', 'd6', 'd8', 'd10', 'd12', 'd20', 'd100'].map(d => el('div', { class: 'dice-row' }, el('b', { text: d }),
+      ...Array.from({ length: 10 }, (_, i) => el('button', { text: String(i + 1), title: 'Roll ' + (i + 1) + d, onclick: () => roll((i + 1) + d) }))))),
+      el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { class: 'pink', text: 'd10! (Cyberpunk)', title: 'A d10 that explodes on a 10', onclick: () => roll('1d10!') }), f, el('button', { class: 'primary', text: 'Roll', onclick: () => roll() })),
+      el('p', { class: 'dim', style: 'font-size:.75rem', text: 'Click a number to roll that many dice. Results go to the chat (tick 🔒 Secret by the chat box to roll secretly). You can also type things like 3d6+2.' }));
     f.onkeydown = e => { if (e.key === 'Enter') roll(); };
   }
   function openCalc() {
