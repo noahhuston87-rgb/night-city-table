@@ -563,7 +563,7 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 .bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .bm-card{border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent),inset 0 0 18px color-mix(in srgb,var(--c) 8%,transparent);padding:10px;background:#050505;display:flex;flex-direction:column;gap:8px;text-transform:none}
 .bm-card.off{opacity:.45}
-.bm-new{border-style:dashed;border-color:#39ff6a;color:#39ff6a;min-height:200px;justify-content:center;align-items:center;--c:#39ff6a}
+.bm-new{border-style:dashed;border-color:var(--p);color:var(--p);min-height:200px;justify-content:center;align-items:center;--c:var(--p)}
 .bm-node{display:flex;align-items:center;gap:6px;font-size:.6rem;color:#777;border-bottom:1px solid #222;padding-bottom:5px}
 .bm-dot{width:7px;height:7px;border-radius:50%;background:#39ff6a;box-shadow:0 0 6px #39ff6a}.bm-card.off .bm-dot{background:#ff3b3b;box-shadow:0 0 6px #ff3b3b}
 .bm-ava{width:52px;height:52px;flex:none;border:1px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 0 8px color-mix(in srgb,var(--c) 40%,transparent)}
@@ -698,7 +698,7 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 .chiplvl{min-width:26px;text-align:center;color:var(--p)}
 .drugfx{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px}
 .drugopt{display:grid;grid-template-columns:auto 1fr auto;gap:2px 6px;align-items:center;border:1px solid var(--line);padding:5px 7px;cursor:pointer}
-.drugopt .dbdesc{grid-column:2/4}.drugopt.on{border-color:var(--green,#39ff6a);background:color-mix(in srgb,#39ff6a 10%,transparent)}.drugopt.side.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.drugopt .dbdesc{grid-column:2/4}.drugopt.on{border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,transparent)}.drugopt.side.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
 .drugsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
 .drugsum>div{border:1px solid var(--line);padding:6px;text-align:center}.drugsum span{display:block;font-size:.58rem;letter-spacing:.1em;color:var(--dim)}.drugsum b{font-family:var(--display);font-size:1.15rem;color:var(--p)}
 @media (max-width:760px){.drugsum{grid-template-columns:repeat(2,1fr)}}
@@ -707,8 +707,8 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 .sitepage{display:flex;flex-direction:column;gap:12px}
 .cols2{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
 @media (max-width:900px){.cols2{grid-template-columns:1fr}}
-.pan{--pc:#39ff6a;border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 5%,#020402);padding:10px 12px;box-shadow:inset 0 0 18px color-mix(in srgb,var(--pc) 6%,transparent);min-width:0}
-.pan.red{--pc:#ff3344}.pan.cyan{--pc:#00e5ff}.pan.amber{--pc:#ffb000}.pan.orange{--pc:#ff7a00}.pan.pink{--pc:#ff3bd4}
+.pan{--pc:var(--p);border:1px solid color-mix(in srgb,var(--pc) 55%,transparent);background:color-mix(in srgb,var(--pc) 6%,var(--bg));padding:10px 12px;box-shadow:inset 0 0 18px color-mix(in srgb,var(--pc) 6%,transparent);min-width:0}
+.pan.green{--pc:var(--p)}.pan.red{--pc:var(--p)}.pan.cyan{--pc:var(--s)}.pan.amber{--pc:var(--t)}.pan.orange{--pc:var(--t)}.pan.pink{--pc:var(--s)}
 .pan-h{display:flex;align-items:center;gap:6px;color:var(--pc);font-size:.78rem;letter-spacing:.12em;font-weight:700;border-bottom:1px solid color-mix(in srgb,var(--pc) 30%,transparent);padding-bottom:6px;margin-bottom:8px}
 .pan-h .big,.pan .big{font-size:1rem;letter-spacing:.14em}
 .pan .pan-search{border-color:color-mix(in srgb,var(--pc) 40%,transparent)}
@@ -724,33 +724,33 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 .storebtn{background:#3a2a00!important;border-color:#ffb000!important;color:#ffd400!important;font-size:.6rem!important}
 .dropbtn{border-color:#ff7a00!important;color:#ff7a00!important;font-size:.6rem!important}
 .xbtn{border-color:#4aa8ff!important;color:#4aa8ff!important;font-size:.6rem!important;padding:1px 6px!important}
-.minus{color:#ff3344!important;border-color:#ff3344!important;padding:0 6px!important}.plus{color:#39ff6a!important;border-color:#39ff6a!important;padding:0 6px!important}
-.ammoadd{background:#1d5c1d!important;border-color:#39ff6a!important;color:#fff!important;font-size:.6rem!important}
+.minus{color:#ff3344!important;border-color:#ff3344!important;padding:0 6px!important}.plus{color:var(--p)!important;border-color:var(--p)!important;padding:0 6px!important}
+.ammoadd{background:color-mix(in srgb,var(--p) 30%,#000)!important;border-color:var(--p)!important;color:#fff!important;font-size:.6rem!important}
 .ammorow{border-left:3px solid #ffb000;padding:5px 8px;margin:4px 0;background:rgba(255,176,0,.06)}
 .ammorow b{color:#ffb000}.ammorow input[type=range]{accent-color:#4aa8ff}.ammoct{min-width:36px;text-align:right}
 .warnbox{border:1px solid #ff3344;color:#ff6b6b;background:rgba(255,51,68,.12);padding:6px 10px;font-size:.7rem}
-.hum-now{font-family:var(--display);font-size:1.3rem;color:#39ff6a}
-.hum-bar{position:relative;height:16px;margin:8px 0 4px;background:linear-gradient(90deg,#ff3344,#ff7a00 20%,#ffd400 40%,#7dff3b 70%,#39ff6a);border:1px solid #39ff6a}
-.hum-mark{position:absolute;top:-3px;width:10px;height:20px;margin-left:-5px;background:#39ff6a;border:2px solid #000;box-shadow:0 0 8px #39ff6a}
+.hum-now{font-family:var(--display);font-size:1.3rem;color:var(--p)}
+.hum-bar{position:relative;height:16px;margin:8px 0 4px;background:linear-gradient(90deg,#ff3344,#ff7a00 20%,#ffd400 40%,#7dff3b 70%,#39ff6a);border:1px solid var(--p)}
+.hum-mark{position:absolute;top:-3px;width:10px;height:20px;margin-left:-5px;background:var(--p);border:2px solid #000;box-shadow:0 0 8px var(--p)}
 .hum-lab{display:flex;justify-content:space-between;font-size:.6rem;letter-spacing:.06em}
 .bm-wrap{display:flex;gap:14px;align-items:flex-start}
 .bodymap{width:120px;height:230px;flex:none}
-.bm-part{fill:transparent;stroke:color-mix(in srgb,#39ff6a 55%,transparent);stroke-width:1.5;cursor:pointer}
-.bm-part:hover{fill:rgba(57,255,106,.12)}.bm-part.has{fill:rgba(0,229,255,.15);stroke:#00e5ff}.bm-part.on{fill:rgba(57,255,106,.3);stroke:#39ff6a}
+.bm-part{fill:transparent;stroke:color-mix(in srgb,var(--p) 55%,transparent);stroke-width:1.5;cursor:pointer}
+.bm-part:hover{fill:color-mix(in srgb,var(--p) 12%,transparent)}.bm-part.has{fill:rgba(0,229,255,.15);stroke:#00e5ff}.bm-part.on{fill:color-mix(in srgb,var(--p) 30%,transparent);stroke:var(--p)}
 .bm-info{display:flex;flex-direction:column;gap:6px;font-size:.78rem}
 .chiplvl{min-width:20px;text-align:center;color:var(--pc)}
 .storeloc{border:1px solid rgba(255,176,0,.4);padding:6px 8px;background:rgba(255,176,0,.04)}.storeloc summary{cursor:pointer;color:#ffb000}
 .rulegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
-.rulebox{border:1px solid color-mix(in srgb,var(--pc,#39ff6a) 30%,transparent);padding:6px 8px;display:flex;flex-direction:column;gap:3px}
+.rulebox{border:1px solid color-mix(in srgb,var(--pc,var(--p)) 30%,transparent);padding:6px 8px;display:flex;flex-direction:column;gap:3px}
 .skillchips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}@media (max-width:760px){.skillchips{grid-template-columns:1fr 1fr}}
 .legend{font-size:.7rem;color:var(--dim)}
 .dcbadge{border:1px solid #ffd400;color:#ffd400!important;padding:1px 6px;font-size:.7rem;white-space:nowrap}
 .dblist.tall{max-height:560px}
-.craftbtn{border-color:#39ff6a!important;color:#39ff6a!important;background:rgba(57,255,106,.1)!important}
+.craftbtn{border-color:var(--p)!important;color:var(--p)!important;background:rgba(57,255,106,.1)!important}
 .drugopt{display:block;cursor:pointer}.drugopt b{font-size:.78rem}
 .walletbtns{gap:4px;margin-top:4px}.walletbtns button{font-size:.6rem;padding:2px 6px}
 
-.vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vstats>div{border:1px solid rgba(57,255,106,.3);padding:6px;text-align:center}.vstats span{display:block;font-size:.58rem;color:var(--dim);letter-spacing:.1em}.vstats b{font-family:var(--display);font-size:1.05rem;color:#39ff6a}
+.vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vstats>div{border:1px solid color-mix(in srgb,var(--p) 30%,transparent);padding:6px;text-align:center}.vstats span{display:block;font-size:.58rem;color:var(--dim);letter-spacing:.1em}.vstats b{font-family:var(--display);font-size:1.05rem;color:var(--p)}
 .vrow{align-items:flex-start}
 
 </style>
@@ -5400,7 +5400,7 @@ window.peerReady = new Promise(function (resolve) {
   }
 
   // ================= NCPD DATABASE =================
-  const NCPD_COL = { wanted: '#ff3344', 'person of interest': '#ffb000', 'at large': '#ff7a00', 'in custody': '#4aa8ff', deceased: '#888', cleared: '#39ff6a', unknown: '#aaa' };
+  const NCPD_COL = { wanted: '#ff3344', 'person of interest': '#ffb000', 'at large': '#ff7a00', 'in custody': '#4aa8ff', deceased: '#888', cleared: 'var(--p)', unknown: '#aaa' };
   const NCPD_ICON = { person: '👤', gang: '🏴', corp: '🏢', other: '📁' };
   function openNcpd(focusId) {
     if (!S) return; N.upgrade(S);
@@ -5500,7 +5500,7 @@ window.peerReady = new Promise(function (resolve) {
       ['Backd88r: black market', 'B4CK', 'lock', '#ff3b3b', () => openBlackMarket()],
       ['SHOP.exe: shop & living costs', 'SHOP', 'bag', '#21e6a0', () => openShop()],
       ['D1C3_R0LL.exe: dice', 'DICE', 'dice', '#ff3bd4', () => openDiceApp()],
-      ['quick_ref.txt: rules', 'RULES', 'book', '#39ff6a', () => openQuickRef()],
+      ['quick_ref.txt: rules', 'RULES', 'book', 'var(--p)', () => openQuickRef()],
       ['LORE.dat: lore timeline', 'LORE', 'clock', '#ffd400', () => openTimeline(), true],
       ['notepad.txt: my private notes', 'NOTES', 'note', '#cfd8dc', () => openNotepad()],
       ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', '#ffb000', () => openLibrary()],
@@ -5555,7 +5555,7 @@ window.peerReady = new Promise(function (resolve) {
   }
 
   // ================= BACKD88R: the black market =================
-  const BM_TAG_COL = { stolen: '#ff3b3b', defective: '#ff7a00', counterfeit: '#ff5fb3', traceable: '#ffd400', restricted: '#ff3b3b', rare: '#b46bff', exclusive: '#ffd400', bulk: '#39ff6a' };
+  const BM_TAG_COL = { stolen: '#ff3b3b', defective: '#ff7a00', counterfeit: '#ff5fb3', traceable: '#ffd400', restricted: '#ff3b3b', rare: '#b46bff', exclusive: '#ffd400', bulk: 'var(--p)' };
   function openBlackMarket(tab, vid) {
     if (!S) return; N.upgrade(S); tab = tab || 'vendors';
     const m = modal('BACKD88R', true); m.classList.add('bm');
@@ -5580,7 +5580,7 @@ window.peerReady = new Promise(function (resolve) {
         el('div', { class: 'row', style: 'align-items:flex-start;gap:10px' }, el('div', { class: 'bm-ava', text: v.icon }),
           el('div', { class: 'grow' }, el('b', { class: 'bm-name', text: v.name }), el('div', { class: 'bm-kind', text: '◆ ' + v.kind.toUpperCase() }), el('i', { class: 'bm-quote', text: '"' + v.quote + '"' }))),
         el('div', { class: 'bm-stats' }, el('div', null, el('span', { text: 'TRUST' }), el('b', { class: 'bm-trust', text: '█'.repeat(v.trust) + '░'.repeat(5 - v.trust) })),
-          el('div', null, el('span', { text: 'DISCOUNT' }), el('b', { style: 'color:#39ff6a', text: (v.discount >= 0 ? '−' : '+') + Math.abs(v.discount) + '%' }))),
+          el('div', null, el('span', { text: 'DISCOUNT' }), el('b', { style: 'color:var(--p)', text: (v.discount >= 0 ? '−' : '+') + Math.abs(v.discount) + '%' }))),
         el('div', { class: 'bm-risk' }, el('span', { text: 'RISK FACTORS:' }), ...v.tags.map(t => el('span', { class: 'bm-tag', style: '--t:' + (BM_TAG_COL[t] || '#aaa'), text: t.toUpperCase() })),
           v.scam ? el('span', { class: 'bm-tag', style: '--t:' + (v.scam >= 12 ? '#ff3b3b' : '#ff7a00'), text: (v.scam >= 12 ? 'HIGH' : 'MED') + ' SCAM ' + v.scam + '%' }) : null, !v.tags.length && !v.scam ? el('span', { class: 'dim', text: 'none' }) : null),
         el('button', { class: 'bm-open', text: '▸ ACCESS INVENTORY ◂', onclick: () => openBlackMarket('vendors', v.id) }),
@@ -5604,7 +5604,7 @@ window.peerReady = new Promise(function (resolve) {
       body.append(el('div', { class: 'row', style: 'flex-wrap:wrap' }, txt, offer, el('button', { class: 'primary', text: 'Place order', disabled: !b, onclick: () => { request({ type: 'shop.order', order: { sheetId: b.id, text: txt.value, offer: Number(offer.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 300); } })));
       const list = (S.shop.orders || []).slice().reverse(); if (!list.length) body.append(el('p', { class: 'dim', text: 'No orders yet.' }));
       for (const o of list) { const ch = S.sheets[o.sheetId]; const price = el('input', { type: 'number', value: o.price || o.offer || '', style: 'width:100px', placeholder: 'Price' });
-        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: '#ffd400', ready: '#39ff6a', done: '#888', declined: '#ff3b3b' })[o.status], text: o.status.toUpperCase() }),
+        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: '#ffd400', ready: 'var(--p)', done: '#888', declined: '#ff3b3b' })[o.status], text: o.status.toUpperCase() }),
           el('div', { class: 'grow' }, el('b', { text: o.text }), el('div', { class: 'dim', style: 'font-size:.75rem', text: (ch ? ch.name : '?') + (o.offer ? ' · offered ' + eb(o.offer) : '') + (o.price ? ' · price ' + eb(o.price) : '') })),
           isGM() && o.status === 'open' ? price : null,
           isGM() && o.status === 'open' ? el('button', { class: 'small primary', text: 'Ready', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'ready', price: Number(price.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
@@ -5779,7 +5779,7 @@ window.peerReady = new Promise(function (resolve) {
     const humanity = pane([el('b', { text: '◆ HUMANITY' }), el('div', { class: 'grow' }), el('b', { class: 'hum-now', text: (Math.round(hi.now * 10) / 10).toFixed(1) })], 'green',
       el('div', { class: 'dim', style: 'font-size:.72rem', text: 'Base EMP × 10 = ' + hi.max + ' | Current: ' + (Math.round(hi.now * 10) / 10).toFixed(1) + ' | Lost: ' + (Math.round(hi.lost * 10) / 10).toFixed(1) }),
       el('div', { class: 'hum-bar' }, el('div', { class: 'hum-mark', style: 'left:' + pct + '%' })),
-      el('div', { class: 'hum-lab' }, el('span', { style: 'color:#ff3344', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:#ffd400', text: '10-20 UNSTABLE' }), el('span', { style: 'color:#39ff6a', text: hi.max + ' - STABLE' })),
+      el('div', { class: 'hum-lab' }, el('span', { style: 'color:#ff3344', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:#ffd400', text: '10-20 UNSTABLE' }), el('span', { style: 'color:var(--p)', text: hi.max + ' - STABLE' })),
       hi.unrolled.length && canEd ? el('div', { class: 'row', style: 'margin-top:6px' }, el('span', { class: 'dim grow', text: 'Not rolled yet: ' + hi.unrolled.join(', ') }), el('button', { class: 'small pink', text: '🎲 Roll HL', onclick: () => { s.cyberware.forEach(c => { const h = String(c.hl || ''); if ((!c.state || c.state === 'installed') && /d/i.test(h)) { try { const r = N.roll(h); request({ type: 'chat', text: '🎲 ' + s.name + ' rolled ' + h + ' Humanity Loss for ' + c.name + ': ' + r.total }); c.hl = String(r.total); } catch (e) { } } }); sheetSaved(); } })) : null);
     const inst = s.cyberware.filter(c => !c.state || c.state === 'installed'), person = s.cyberware.filter(c => c.state === 'person'), stored = (s.storage || []).filter(x => x.kind === 'cyber');
     const totHL = inst.reduce((a, c) => a + (Number(c.hl) || 0), 0);
@@ -5877,7 +5877,7 @@ window.peerReady = new Promise(function (resolve) {
     const gDB = pane([el('b', { text: 'GEAR & EQUIPMENT DATABASE' }), el('div', { class: 'grow' }), canEd ? el('button', { class: 'small custbtn', text: '+ CUSTOM', onclick: () => { gCustomOpen = !gCustomOpen; renderSheetModal(false); } }) : null], 'cyan',
       ...dbList('gear', CAT.gear, it => it.cat, it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: [it.cat, it.sp ? 'SP: ' + it.sp : '', it.ev ? 'EV: ' + it.ev : '', it.where].filter(Boolean).join(' | ') }), it.desc ? el('div', { class: 'dbdesc', text: it.desc }) : null, el('div', { class: 'dbmeta', text: String(it.cost) })), addB(canEd, () => addG(it))), gCust));
     const aDB = pane([el('b', { text: 'AMMUNITION DATABASE' }), el('span', { class: 'dim', style: 'font-size:.65rem;margin-left:6px', text: 'Add to equipped inventory' })], 'amber',
-      el('div', { class: 'dblist' }, ...CAT.ammo.map(it => el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.per + ' rounds per box' })), el('b', { style: 'color:#39ff6a', text: String(it.cost) }),
+      el('div', { class: 'dblist' }, ...CAT.ammo.map(it => el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.per + ' rounds per box' })), el('b', { style: 'color:var(--p)', text: String(it.cost) }),
         canEd ? el('button', { class: 'small ammoadd', text: '+ ADD', onclick: () => { const ex = s.ammo.find(a => a.name === it.name); if (ex) { ex.rounds += it.per; ex.per = it.per; } else s.ammo.push({ name: it.name, rounds: it.per, per: it.per, cost: it.cost }); toast(it.per + ' rounds added'); sheetSaved(); } }) : null))),
       el('div', { class: 'warnbox', style: 'margin-top:8px', text: 'SPECIAL AMMO: AP rounds = 3x cost | Brass Cased = 2x cost | Drug/Acid loads = 5x cost' }));
     // storage
@@ -5912,7 +5912,7 @@ window.peerReady = new Promise(function (resolve) {
     const db = pane([el('b', { text: 'VEHICLE DATABASE' }), el('div', { class: 'grow' }), canEd ? el('button', { class: 'small custbtn', text: '+ CREATE CUSTOM', onclick: () => { vCustomOpen = !vCustomOpen; renderSheetModal(false); } }) : null], 'green',
       ...dbList('veh', CAT.vehicles, it => VCAT[it.type] || 'MILITARY', it => el('div', { class: 'dbrow' + (vSel === it.name ? ' sel' : ''), style: 'cursor:pointer', onclick: () => { vSel = it.name; renderSheetModal(false); } },
         el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.type + ' | ' + it.mph + 'mph | SP' + it.sp })),
-        el('div', { class: 'col', style: 'align-items:flex-end;gap:3px' }, el('b', { style: 'color:#39ff6a', text: ebs(it.cost) }), canEd ? el('button', { class: 'small addbtn', text: 'BUY', onclick: e => { e.stopPropagation(); if ((Number(s.eddies) || 0) < it.cost) return toast('Not enough eddies (' + ebs(s.eddies) + ')', true); s.eddies -= it.cost; s.vehicles.push(own(it)); toast('Bought ' + it.name + ' for ' + ebs(it.cost)); sheetSaved(); } }) : null)), vc));
+        el('div', { class: 'col', style: 'align-items:flex-end;gap:3px' }, el('b', { style: 'color:var(--p)', text: ebs(it.cost) }), canEd ? el('button', { class: 'small addbtn', text: 'BUY', onclick: e => { e.stopPropagation(); if ((Number(s.eddies) || 0) < it.cost) return toast('Not enough eddies (' + ebs(s.eddies) + ')', true); s.eddies -= it.cost; s.vehicles.push(own(it)); toast('Bought ' + it.name + ' for ' + ebs(it.cost)); sheetSaved(); } }) : null)), vc));
     const sel = CAT.vehicles.find(v => v.name === vSel);
     const card = sel ? pane([el('b', { class: 'big', text: sel.name })], 'green', el('div', { class: 'vstats' }, ...[['TOP SPEED', sel.mph + ' mph'], ['ACC/DEC', sel.acc], ['MANEUVER', manS(sel.man)], ['SDP', String(sel.sdp)], ['SP (ARMOR)', String(sel.sp)], ['CARGO', sel.cargo + 'kg']].map(([k, v]) => el('div', null, el('span', { text: k }), el('b', { text: v })))),
       el('div', { class: 'dbmeta', style: 'margin-top:6px', text: 'CREW: ' + sel.crew + '   PASSENGERS: ' + sel.pass + '   TYPE: ' + sel.type }), el('div', { class: 'dbdesc', style: 'margin-top:4px', text: sel.desc })) : null;
@@ -5927,7 +5927,7 @@ window.peerReady = new Promise(function (resolve) {
         : el('div', { class: 'pan-empty', text: 'No vehicles owned. Purchase from the database.' }));
     const legend = el('div', { class: 'pan green legend', text: 'SDP = Structural Damage Points (vehicle health) · SP = Stopping Power (armor) · Acc/Dec = Acceleration/Deceleration (mph/turn) · Man = Maneuver bonus to driving checks' });
     const skl = (name, note, stat) => { const k = s.skills.find(x => x.name.toLowerCase() === name.toLowerCase()); const v = k ? Number(k.value) || 0 : 0; const st = N.effStat(s, stat);
-      return el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: name }), el('span', { class: 'dim', text: ' (' + note + ')' })), el('b', { style: 'color:#39ff6a', text: '+' + v }), el('span', { class: 'dim', text: '(' + (v + st) + ')' }),
+      return el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: name }), el('span', { class: 'dim', text: ' (' + note + ')' })), el('b', { style: 'color:var(--p)', text: '+' + v }), el('span', { class: 'dim', text: '(' + (v + st) + ')' }),
         el('button', { class: 'small', text: '🎲', onclick: () => rollReq('1d10!' + sign(v + st), s.name + ': ' + name) })); };
     const ref = pane('◆ VEHICLE SKILLS & COMBAT REFERENCE', 'green', cols2(
       el('div', null, el('div', { class: 'pan-h' }, 'YOUR VEHICLE SKILLS'), skl('Driving', 'Cars, trucks, tanks, hovercraft', 'REF'), skl('Motorcycle', 'Bikes, trikes, cyberbikes', 'REF'), skl('Pilot (Gyro)', 'Helicopters, gyrocopters', 'REF'), skl('Pilot (Fixed Wing)', 'Jets, prop planes', 'REF'), skl('Pilot (Vect. Thrust)', 'AV-4, AV-6, hovercars', 'REF'), skl('Operate Hvy. Machinery', 'Tanks, construction', 'REF'), el('div', { class: 'dim', style: 'font-size:.7rem', text: 'Total = Skill + REF (' + N.effStat(s, 'REF') + ') + Vehicle Maneuver' })),
@@ -5959,7 +5959,7 @@ window.peerReady = new Promise(function (resolve) {
     else { const r = CAT.crafting.find(x => x.name === craftSel);
       if (!r) right = pane(null, 'green', el('div', { class: 'pan-empty', html: '' }, 'Select a recipe to view details', el('br'), 'Or open the Drug Builder to create custom pharmaceuticals'));
       else { const [skn, st] = CRAFT_SKILL[r.cat] || ['Basic Tech', 'TECH']; const k = skv(skn, st); const tot = k.lvl + k.sv; const mat = r.ing.reduce((a, x) => a + x.cost, 0); const [resName, ...resDesc] = r.result.split(' / ');
-        const status = tot + 10 < r.dc ? ['X IMPOSSIBLE', '#ff3344'] : tot + 1 >= r.dc ? ['✓ AUTOMATIC', '#39ff6a'] : ['* CAN ATTEMPT (need ' + (r.dc - tot) + '+)', '#ffd400'];
+        const status = tot + 10 < r.dc ? ['X IMPOSSIBLE', '#ff3344'] : tot + 1 >= r.dc ? ['✓ AUTOMATIC', 'var(--p)'] : ['* CAN ATTEMPT (need ' + (r.dc - tot) + '+)', '#ffd400'];
         right = pane([el('b', { class: 'big', text: r.name }), el('div', { class: 'grow' }), el('b', { class: 'dcbadge', text: 'DC ' + r.dc })], 'green',
           el('div', { class: 'dbmeta', text: r.cat.toUpperCase() + ' | ' + r.time }),
           el('div', { class: 'row', style: 'margin:6px 0' }, el('span', { text: skn + ': +' + k.lvl }), el('b', { style: 'color:' + status[1], text: status[0] })),
@@ -5967,7 +5967,7 @@ window.peerReady = new Promise(function (resolve) {
           el('div', { class: 'pan-h', style: 'margin-top:8px' }, 'INGREDIENTS'), ...r.ing.map(x => el('div', { class: 'invrow' }, el('span', { class: 'grow', text: x.name }), el('span', { class: 'dbmeta', text: '$' + x.cost }))),
           el('div', { class: 'invrow', style: 'border-top:1px solid var(--line)' }, el('b', { class: 'grow', text: 'TOTAL MATERIALS' }), el('b', { text: '$' + mat })),
           el('div', { class: 'pan-h', style: 'margin-top:8px' }, 'RESULT'), el('b', { text: resName }), el('div', { class: 'dbdesc', text: resDesc.join(' / ') }),
-          el('div', { class: 'invrow' }, el('span', { class: 'grow dim', text: 'Street Price (if sold)' }), el('b', { style: 'color:#39ff6a', text: '$' + r.price })),
+          el('div', { class: 'invrow' }, el('span', { class: 'grow dim', text: 'Street Price (if sold)' }), el('b', { style: 'color:var(--p)', text: '$' + r.price })),
           el('div', { class: 'row', style: 'margin-top:8px;flex-wrap:wrap' }, el('button', { class: 'small', text: '🎲 ROLL 1D10 + ' + tot, onclick: () => rollReq('1d10' + sign(tot), s.name + ': craft ' + r.name + ' (DC ' + r.dc + ')') }),
             canEd ? el('button', { class: 'craftbtn', text: '> CRAFT -> ADD TO ON-PERSON', onclick: () => { s.gear.push({ name: resName, notes: resDesc.join(' / ') + ' (crafted)', qty: 1, cost: r.price }); toast(resName + ' added to On-Person'); sheetSaved(); } }) : null)); } }
     const note = el('div', { class: 'pan green legend', style: 'white-space:pre-wrap', text: 'REFERENCE ONLY\nThis is a reference database for GM use. Crafting rolls are made by the GM:\n* Roll: 1D10 + Skill + TECH vs DC\n* Fumble (1): Wasted materials, possible mishap\n* Success: Item is crafted\n* Critical (10): Exceptional quality or bonus' });
@@ -5983,7 +5983,7 @@ window.peerReady = new Promise(function (resolve) {
     return pane([el('b', { class: 'big', style: 'color:#ff3bd4', text: '* CUSTOM DRUG BUILDER' }), el('span', { class: 'dim', style: 'margin-left:8px;font-size:.7rem', text: 'CP2020 Pharmaceuticals Rules' })], 'pink',
       el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('div', { class: 'col grow' }, el('span', { class: 'dim', style: 'font-size:.65rem', text: 'DRUG NAME' }), el('input', { value: drug.name, placeholder: 'Name your drug', onchange: e => { drug.name = e.target.value; } })),
         el('div', { class: 'col' }, el('span', { class: 'dim', style: 'font-size:.65rem', text: 'STRENGTH' }), el('div', { class: 'row', style: 'gap:3px' }, ...[1, 2, 3].map(n => el('button', { class: 'small' + (drug.str === n ? ' primary' : ''), text: String(n), onclick: () => { drug.str = n; redraw(); } }))))),
-      el('div', { class: 'pan-h', style: 'margin-top:8px;color:#39ff6a' }, 'POSITIVE EFFECTS (add difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_POS.map(p => opt(p, false))),
+      el('div', { class: 'pan-h', style: 'margin-top:8px;color:var(--p)' }, 'POSITIVE EFFECTS (add difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_POS.map(p => opt(p, false))),
       el('div', { class: 'pan-h', style: 'margin-top:8px;color:#ff3344' }, 'SIDE EFFECTS (reduce difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_SIDE.map(p => opt(p, true))),
       el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'DIFFICULTY' }), el('b', { text: 'DC ' + dc })), el('div', null, el('span', { text: 'STREET VALUE' }), el('b', { text: '$' + value })),
         el('div', null, el('span', { text: 'SKILL REQUIRED' }), el('b', { text: '+' + need })), el('div', null, el('span', { text: 'YOUR SKILL' }), el('b', { text: '+' + k.lvl }))),
@@ -6005,7 +6005,7 @@ window.peerReady = new Promise(function (resolve) {
     const ammoV = a => a.per ? Math.round(a.rounds / a.per * (a.cost || 0)) : 0; const amC = (s.ammo || []).reduce((a, x) => a + ammoV(x), 0), amS = (s.storage || []).filter(x => x.kind === 'ammo').reduce((a, x) => a + ammoV(x.data), 0);
     const head = pane([el('b', { class: 'big', text: 'LIFESTYLE MANAGEMENT' }), el('div', { class: 'grow' }), el('span', { class: 'tag', text: 'DAY ' + today })], 'green',
       el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'MONTHLY EXPENSES' }), el('b', { text: ebs(Math.round(monthly)) })), el('div', null, el('span', { text: 'ACTIVE' }), el('b', { text: String(s.expenses.length) })), el('div', null, el('span', { text: 'OVERDUE' }), el('b', { style: overdue ? 'color:#ff3344' : '', text: String(overdue) }))));
-    const assets = pane([el('b', { text: 'ASSET VALUES' }), el('div', { class: 'grow' }), el('span', { class: 'dim', text: 'TOTAL ASSETS ' }), el('b', { style: 'color:#39ff6a', text: ebs(onGear + stored + cyI + cyC + cyS + veh + amC + amS) })], 'green',
+    const assets = pane([el('b', { text: 'ASSET VALUES' }), el('div', { class: 'grow' }), el('span', { class: 'dim', text: 'TOTAL ASSETS ' }), el('b', { style: 'color:var(--p)', text: ebs(onGear + stored + cyI + cyC + cyS + veh + amC + amS) })], 'green',
       el('div', { class: 'rulegrid' }, el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'ON-PERSON GEAR' }), el('b', { text: ebs(onGear) })), el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'IN STORAGE' }), el('b', { text: ebs(stored) })),
         el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'CYBERWARE' }), el('b', { text: ebs(cyI + cyC + cyS) }), el('div', { class: 'dbmeta', text: 'Installed: ' + ebs(cyI) + ' | Carried: ' + ebs(cyC) + ' | Stored: ' + ebs(cyS) })),
         el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'VEHICLES' }), el('b', { text: ebs(veh) }), el('div', { class: 'dbmeta', text: (s.vehicles || []).length + ' vehicles owned' })),

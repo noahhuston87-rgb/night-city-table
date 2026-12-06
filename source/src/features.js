@@ -1783,7 +1783,7 @@
   }
 
   // ================= NCPD DATABASE =================
-  const NCPD_COL = { wanted: '#ff3344', 'person of interest': '#ffb000', 'at large': '#ff7a00', 'in custody': '#4aa8ff', deceased: '#888', cleared: '#39ff6a', unknown: '#aaa' };
+  const NCPD_COL = { wanted: '#ff3344', 'person of interest': '#ffb000', 'at large': '#ff7a00', 'in custody': '#4aa8ff', deceased: '#888', cleared: 'var(--p)', unknown: '#aaa' };
   const NCPD_ICON = { person: '👤', gang: '🏴', corp: '🏢', other: '📁' };
   function openNcpd(focusId) {
     if (!S) return; N.upgrade(S);
@@ -1883,7 +1883,7 @@
       ['Backd88r: black market', 'B4CK', 'lock', '#ff3b3b', () => openBlackMarket()],
       ['SHOP.exe: shop & living costs', 'SHOP', 'bag', '#21e6a0', () => openShop()],
       ['D1C3_R0LL.exe: dice', 'DICE', 'dice', '#ff3bd4', () => openDiceApp()],
-      ['quick_ref.txt: rules', 'RULES', 'book', '#39ff6a', () => openQuickRef()],
+      ['quick_ref.txt: rules', 'RULES', 'book', 'var(--p)', () => openQuickRef()],
       ['LORE.dat: lore timeline', 'LORE', 'clock', '#ffd400', () => openTimeline(), true],
       ['notepad.txt: my private notes', 'NOTES', 'note', '#cfd8dc', () => openNotepad()],
       ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', '#ffb000', () => openLibrary()],
@@ -1938,7 +1938,7 @@
   }
 
   // ================= BACKD88R: the black market =================
-  const BM_TAG_COL = { stolen: '#ff3b3b', defective: '#ff7a00', counterfeit: '#ff5fb3', traceable: '#ffd400', restricted: '#ff3b3b', rare: '#b46bff', exclusive: '#ffd400', bulk: '#39ff6a' };
+  const BM_TAG_COL = { stolen: '#ff3b3b', defective: '#ff7a00', counterfeit: '#ff5fb3', traceable: '#ffd400', restricted: '#ff3b3b', rare: '#b46bff', exclusive: '#ffd400', bulk: 'var(--p)' };
   function openBlackMarket(tab, vid) {
     if (!S) return; N.upgrade(S); tab = tab || 'vendors';
     const m = modal('BACKD88R', true); m.classList.add('bm');
@@ -1963,7 +1963,7 @@
         el('div', { class: 'row', style: 'align-items:flex-start;gap:10px' }, el('div', { class: 'bm-ava', text: v.icon }),
           el('div', { class: 'grow' }, el('b', { class: 'bm-name', text: v.name }), el('div', { class: 'bm-kind', text: '◆ ' + v.kind.toUpperCase() }), el('i', { class: 'bm-quote', text: '"' + v.quote + '"' }))),
         el('div', { class: 'bm-stats' }, el('div', null, el('span', { text: 'TRUST' }), el('b', { class: 'bm-trust', text: '█'.repeat(v.trust) + '░'.repeat(5 - v.trust) })),
-          el('div', null, el('span', { text: 'DISCOUNT' }), el('b', { style: 'color:#39ff6a', text: (v.discount >= 0 ? '−' : '+') + Math.abs(v.discount) + '%' }))),
+          el('div', null, el('span', { text: 'DISCOUNT' }), el('b', { style: 'color:var(--p)', text: (v.discount >= 0 ? '−' : '+') + Math.abs(v.discount) + '%' }))),
         el('div', { class: 'bm-risk' }, el('span', { text: 'RISK FACTORS:' }), ...v.tags.map(t => el('span', { class: 'bm-tag', style: '--t:' + (BM_TAG_COL[t] || '#aaa'), text: t.toUpperCase() })),
           v.scam ? el('span', { class: 'bm-tag', style: '--t:' + (v.scam >= 12 ? '#ff3b3b' : '#ff7a00'), text: (v.scam >= 12 ? 'HIGH' : 'MED') + ' SCAM ' + v.scam + '%' }) : null, !v.tags.length && !v.scam ? el('span', { class: 'dim', text: 'none' }) : null),
         el('button', { class: 'bm-open', text: '▸ ACCESS INVENTORY ◂', onclick: () => openBlackMarket('vendors', v.id) }),
@@ -1987,7 +1987,7 @@
       body.append(el('div', { class: 'row', style: 'flex-wrap:wrap' }, txt, offer, el('button', { class: 'primary', text: 'Place order', disabled: !b, onclick: () => { request({ type: 'shop.order', order: { sheetId: b.id, text: txt.value, offer: Number(offer.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 300); } })));
       const list = (S.shop.orders || []).slice().reverse(); if (!list.length) body.append(el('p', { class: 'dim', text: 'No orders yet.' }));
       for (const o of list) { const ch = S.sheets[o.sheetId]; const price = el('input', { type: 'number', value: o.price || o.offer || '', style: 'width:100px', placeholder: 'Price' });
-        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: '#ffd400', ready: '#39ff6a', done: '#888', declined: '#ff3b3b' })[o.status], text: o.status.toUpperCase() }),
+        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: '#ffd400', ready: 'var(--p)', done: '#888', declined: '#ff3b3b' })[o.status], text: o.status.toUpperCase() }),
           el('div', { class: 'grow' }, el('b', { text: o.text }), el('div', { class: 'dim', style: 'font-size:.75rem', text: (ch ? ch.name : '?') + (o.offer ? ' · offered ' + eb(o.offer) : '') + (o.price ? ' · price ' + eb(o.price) : '') })),
           isGM() && o.status === 'open' ? price : null,
           isGM() && o.status === 'open' ? el('button', { class: 'small primary', text: 'Ready', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'ready', price: Number(price.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
@@ -2162,7 +2162,7 @@
     const humanity = pane([el('b', { text: '◆ HUMANITY' }), el('div', { class: 'grow' }), el('b', { class: 'hum-now', text: (Math.round(hi.now * 10) / 10).toFixed(1) })], 'green',
       el('div', { class: 'dim', style: 'font-size:.72rem', text: 'Base EMP × 10 = ' + hi.max + ' | Current: ' + (Math.round(hi.now * 10) / 10).toFixed(1) + ' | Lost: ' + (Math.round(hi.lost * 10) / 10).toFixed(1) }),
       el('div', { class: 'hum-bar' }, el('div', { class: 'hum-mark', style: 'left:' + pct + '%' })),
-      el('div', { class: 'hum-lab' }, el('span', { style: 'color:#ff3344', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:#ffd400', text: '10-20 UNSTABLE' }), el('span', { style: 'color:#39ff6a', text: hi.max + ' - STABLE' })),
+      el('div', { class: 'hum-lab' }, el('span', { style: 'color:#ff3344', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:#ffd400', text: '10-20 UNSTABLE' }), el('span', { style: 'color:var(--p)', text: hi.max + ' - STABLE' })),
       hi.unrolled.length && canEd ? el('div', { class: 'row', style: 'margin-top:6px' }, el('span', { class: 'dim grow', text: 'Not rolled yet: ' + hi.unrolled.join(', ') }), el('button', { class: 'small pink', text: '🎲 Roll HL', onclick: () => { s.cyberware.forEach(c => { const h = String(c.hl || ''); if ((!c.state || c.state === 'installed') && /d/i.test(h)) { try { const r = N.roll(h); request({ type: 'chat', text: '🎲 ' + s.name + ' rolled ' + h + ' Humanity Loss for ' + c.name + ': ' + r.total }); c.hl = String(r.total); } catch (e) { } } }); sheetSaved(); } })) : null);
     const inst = s.cyberware.filter(c => !c.state || c.state === 'installed'), person = s.cyberware.filter(c => c.state === 'person'), stored = (s.storage || []).filter(x => x.kind === 'cyber');
     const totHL = inst.reduce((a, c) => a + (Number(c.hl) || 0), 0);
@@ -2260,7 +2260,7 @@
     const gDB = pane([el('b', { text: 'GEAR & EQUIPMENT DATABASE' }), el('div', { class: 'grow' }), canEd ? el('button', { class: 'small custbtn', text: '+ CUSTOM', onclick: () => { gCustomOpen = !gCustomOpen; renderSheetModal(false); } }) : null], 'cyan',
       ...dbList('gear', CAT.gear, it => it.cat, it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: [it.cat, it.sp ? 'SP: ' + it.sp : '', it.ev ? 'EV: ' + it.ev : '', it.where].filter(Boolean).join(' | ') }), it.desc ? el('div', { class: 'dbdesc', text: it.desc }) : null, el('div', { class: 'dbmeta', text: String(it.cost) })), addB(canEd, () => addG(it))), gCust));
     const aDB = pane([el('b', { text: 'AMMUNITION DATABASE' }), el('span', { class: 'dim', style: 'font-size:.65rem;margin-left:6px', text: 'Add to equipped inventory' })], 'amber',
-      el('div', { class: 'dblist' }, ...CAT.ammo.map(it => el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.per + ' rounds per box' })), el('b', { style: 'color:#39ff6a', text: String(it.cost) }),
+      el('div', { class: 'dblist' }, ...CAT.ammo.map(it => el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.per + ' rounds per box' })), el('b', { style: 'color:var(--p)', text: String(it.cost) }),
         canEd ? el('button', { class: 'small ammoadd', text: '+ ADD', onclick: () => { const ex = s.ammo.find(a => a.name === it.name); if (ex) { ex.rounds += it.per; ex.per = it.per; } else s.ammo.push({ name: it.name, rounds: it.per, per: it.per, cost: it.cost }); toast(it.per + ' rounds added'); sheetSaved(); } }) : null))),
       el('div', { class: 'warnbox', style: 'margin-top:8px', text: 'SPECIAL AMMO: AP rounds = 3x cost | Brass Cased = 2x cost | Drug/Acid loads = 5x cost' }));
     // storage
@@ -2295,7 +2295,7 @@
     const db = pane([el('b', { text: 'VEHICLE DATABASE' }), el('div', { class: 'grow' }), canEd ? el('button', { class: 'small custbtn', text: '+ CREATE CUSTOM', onclick: () => { vCustomOpen = !vCustomOpen; renderSheetModal(false); } }) : null], 'green',
       ...dbList('veh', CAT.vehicles, it => VCAT[it.type] || 'MILITARY', it => el('div', { class: 'dbrow' + (vSel === it.name ? ' sel' : ''), style: 'cursor:pointer', onclick: () => { vSel = it.name; renderSheetModal(false); } },
         el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.type + ' | ' + it.mph + 'mph | SP' + it.sp })),
-        el('div', { class: 'col', style: 'align-items:flex-end;gap:3px' }, el('b', { style: 'color:#39ff6a', text: ebs(it.cost) }), canEd ? el('button', { class: 'small addbtn', text: 'BUY', onclick: e => { e.stopPropagation(); if ((Number(s.eddies) || 0) < it.cost) return toast('Not enough eddies (' + ebs(s.eddies) + ')', true); s.eddies -= it.cost; s.vehicles.push(own(it)); toast('Bought ' + it.name + ' for ' + ebs(it.cost)); sheetSaved(); } }) : null)), vc));
+        el('div', { class: 'col', style: 'align-items:flex-end;gap:3px' }, el('b', { style: 'color:var(--p)', text: ebs(it.cost) }), canEd ? el('button', { class: 'small addbtn', text: 'BUY', onclick: e => { e.stopPropagation(); if ((Number(s.eddies) || 0) < it.cost) return toast('Not enough eddies (' + ebs(s.eddies) + ')', true); s.eddies -= it.cost; s.vehicles.push(own(it)); toast('Bought ' + it.name + ' for ' + ebs(it.cost)); sheetSaved(); } }) : null)), vc));
     const sel = CAT.vehicles.find(v => v.name === vSel);
     const card = sel ? pane([el('b', { class: 'big', text: sel.name })], 'green', el('div', { class: 'vstats' }, ...[['TOP SPEED', sel.mph + ' mph'], ['ACC/DEC', sel.acc], ['MANEUVER', manS(sel.man)], ['SDP', String(sel.sdp)], ['SP (ARMOR)', String(sel.sp)], ['CARGO', sel.cargo + 'kg']].map(([k, v]) => el('div', null, el('span', { text: k }), el('b', { text: v })))),
       el('div', { class: 'dbmeta', style: 'margin-top:6px', text: 'CREW: ' + sel.crew + '   PASSENGERS: ' + sel.pass + '   TYPE: ' + sel.type }), el('div', { class: 'dbdesc', style: 'margin-top:4px', text: sel.desc })) : null;
@@ -2310,7 +2310,7 @@
         : el('div', { class: 'pan-empty', text: 'No vehicles owned. Purchase from the database.' }));
     const legend = el('div', { class: 'pan green legend', text: 'SDP = Structural Damage Points (vehicle health) · SP = Stopping Power (armor) · Acc/Dec = Acceleration/Deceleration (mph/turn) · Man = Maneuver bonus to driving checks' });
     const skl = (name, note, stat) => { const k = s.skills.find(x => x.name.toLowerCase() === name.toLowerCase()); const v = k ? Number(k.value) || 0 : 0; const st = N.effStat(s, stat);
-      return el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: name }), el('span', { class: 'dim', text: ' (' + note + ')' })), el('b', { style: 'color:#39ff6a', text: '+' + v }), el('span', { class: 'dim', text: '(' + (v + st) + ')' }),
+      return el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: name }), el('span', { class: 'dim', text: ' (' + note + ')' })), el('b', { style: 'color:var(--p)', text: '+' + v }), el('span', { class: 'dim', text: '(' + (v + st) + ')' }),
         el('button', { class: 'small', text: '🎲', onclick: () => rollReq('1d10!' + sign(v + st), s.name + ': ' + name) })); };
     const ref = pane('◆ VEHICLE SKILLS & COMBAT REFERENCE', 'green', cols2(
       el('div', null, el('div', { class: 'pan-h' }, 'YOUR VEHICLE SKILLS'), skl('Driving', 'Cars, trucks, tanks, hovercraft', 'REF'), skl('Motorcycle', 'Bikes, trikes, cyberbikes', 'REF'), skl('Pilot (Gyro)', 'Helicopters, gyrocopters', 'REF'), skl('Pilot (Fixed Wing)', 'Jets, prop planes', 'REF'), skl('Pilot (Vect. Thrust)', 'AV-4, AV-6, hovercars', 'REF'), skl('Operate Hvy. Machinery', 'Tanks, construction', 'REF'), el('div', { class: 'dim', style: 'font-size:.7rem', text: 'Total = Skill + REF (' + N.effStat(s, 'REF') + ') + Vehicle Maneuver' })),
@@ -2342,7 +2342,7 @@
     else { const r = CAT.crafting.find(x => x.name === craftSel);
       if (!r) right = pane(null, 'green', el('div', { class: 'pan-empty', html: '' }, 'Select a recipe to view details', el('br'), 'Or open the Drug Builder to create custom pharmaceuticals'));
       else { const [skn, st] = CRAFT_SKILL[r.cat] || ['Basic Tech', 'TECH']; const k = skv(skn, st); const tot = k.lvl + k.sv; const mat = r.ing.reduce((a, x) => a + x.cost, 0); const [resName, ...resDesc] = r.result.split(' / ');
-        const status = tot + 10 < r.dc ? ['X IMPOSSIBLE', '#ff3344'] : tot + 1 >= r.dc ? ['✓ AUTOMATIC', '#39ff6a'] : ['* CAN ATTEMPT (need ' + (r.dc - tot) + '+)', '#ffd400'];
+        const status = tot + 10 < r.dc ? ['X IMPOSSIBLE', '#ff3344'] : tot + 1 >= r.dc ? ['✓ AUTOMATIC', 'var(--p)'] : ['* CAN ATTEMPT (need ' + (r.dc - tot) + '+)', '#ffd400'];
         right = pane([el('b', { class: 'big', text: r.name }), el('div', { class: 'grow' }), el('b', { class: 'dcbadge', text: 'DC ' + r.dc })], 'green',
           el('div', { class: 'dbmeta', text: r.cat.toUpperCase() + ' | ' + r.time }),
           el('div', { class: 'row', style: 'margin:6px 0' }, el('span', { text: skn + ': +' + k.lvl }), el('b', { style: 'color:' + status[1], text: status[0] })),
@@ -2350,7 +2350,7 @@
           el('div', { class: 'pan-h', style: 'margin-top:8px' }, 'INGREDIENTS'), ...r.ing.map(x => el('div', { class: 'invrow' }, el('span', { class: 'grow', text: x.name }), el('span', { class: 'dbmeta', text: '$' + x.cost }))),
           el('div', { class: 'invrow', style: 'border-top:1px solid var(--line)' }, el('b', { class: 'grow', text: 'TOTAL MATERIALS' }), el('b', { text: '$' + mat })),
           el('div', { class: 'pan-h', style: 'margin-top:8px' }, 'RESULT'), el('b', { text: resName }), el('div', { class: 'dbdesc', text: resDesc.join(' / ') }),
-          el('div', { class: 'invrow' }, el('span', { class: 'grow dim', text: 'Street Price (if sold)' }), el('b', { style: 'color:#39ff6a', text: '$' + r.price })),
+          el('div', { class: 'invrow' }, el('span', { class: 'grow dim', text: 'Street Price (if sold)' }), el('b', { style: 'color:var(--p)', text: '$' + r.price })),
           el('div', { class: 'row', style: 'margin-top:8px;flex-wrap:wrap' }, el('button', { class: 'small', text: '🎲 ROLL 1D10 + ' + tot, onclick: () => rollReq('1d10' + sign(tot), s.name + ': craft ' + r.name + ' (DC ' + r.dc + ')') }),
             canEd ? el('button', { class: 'craftbtn', text: '> CRAFT -> ADD TO ON-PERSON', onclick: () => { s.gear.push({ name: resName, notes: resDesc.join(' / ') + ' (crafted)', qty: 1, cost: r.price }); toast(resName + ' added to On-Person'); sheetSaved(); } }) : null)); } }
     const note = el('div', { class: 'pan green legend', style: 'white-space:pre-wrap', text: 'REFERENCE ONLY\nThis is a reference database for GM use. Crafting rolls are made by the GM:\n* Roll: 1D10 + Skill + TECH vs DC\n* Fumble (1): Wasted materials, possible mishap\n* Success: Item is crafted\n* Critical (10): Exceptional quality or bonus' });
@@ -2366,7 +2366,7 @@
     return pane([el('b', { class: 'big', style: 'color:#ff3bd4', text: '* CUSTOM DRUG BUILDER' }), el('span', { class: 'dim', style: 'margin-left:8px;font-size:.7rem', text: 'CP2020 Pharmaceuticals Rules' })], 'pink',
       el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('div', { class: 'col grow' }, el('span', { class: 'dim', style: 'font-size:.65rem', text: 'DRUG NAME' }), el('input', { value: drug.name, placeholder: 'Name your drug', onchange: e => { drug.name = e.target.value; } })),
         el('div', { class: 'col' }, el('span', { class: 'dim', style: 'font-size:.65rem', text: 'STRENGTH' }), el('div', { class: 'row', style: 'gap:3px' }, ...[1, 2, 3].map(n => el('button', { class: 'small' + (drug.str === n ? ' primary' : ''), text: String(n), onclick: () => { drug.str = n; redraw(); } }))))),
-      el('div', { class: 'pan-h', style: 'margin-top:8px;color:#39ff6a' }, 'POSITIVE EFFECTS (add difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_POS.map(p => opt(p, false))),
+      el('div', { class: 'pan-h', style: 'margin-top:8px;color:var(--p)' }, 'POSITIVE EFFECTS (add difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_POS.map(p => opt(p, false))),
       el('div', { class: 'pan-h', style: 'margin-top:8px;color:#ff3344' }, 'SIDE EFFECTS (reduce difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_SIDE.map(p => opt(p, true))),
       el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'DIFFICULTY' }), el('b', { text: 'DC ' + dc })), el('div', null, el('span', { text: 'STREET VALUE' }), el('b', { text: '$' + value })),
         el('div', null, el('span', { text: 'SKILL REQUIRED' }), el('b', { text: '+' + need })), el('div', null, el('span', { text: 'YOUR SKILL' }), el('b', { text: '+' + k.lvl }))),
@@ -2388,7 +2388,7 @@
     const ammoV = a => a.per ? Math.round(a.rounds / a.per * (a.cost || 0)) : 0; const amC = (s.ammo || []).reduce((a, x) => a + ammoV(x), 0), amS = (s.storage || []).filter(x => x.kind === 'ammo').reduce((a, x) => a + ammoV(x.data), 0);
     const head = pane([el('b', { class: 'big', text: 'LIFESTYLE MANAGEMENT' }), el('div', { class: 'grow' }), el('span', { class: 'tag', text: 'DAY ' + today })], 'green',
       el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'MONTHLY EXPENSES' }), el('b', { text: ebs(Math.round(monthly)) })), el('div', null, el('span', { text: 'ACTIVE' }), el('b', { text: String(s.expenses.length) })), el('div', null, el('span', { text: 'OVERDUE' }), el('b', { style: overdue ? 'color:#ff3344' : '', text: String(overdue) }))));
-    const assets = pane([el('b', { text: 'ASSET VALUES' }), el('div', { class: 'grow' }), el('span', { class: 'dim', text: 'TOTAL ASSETS ' }), el('b', { style: 'color:#39ff6a', text: ebs(onGear + stored + cyI + cyC + cyS + veh + amC + amS) })], 'green',
+    const assets = pane([el('b', { text: 'ASSET VALUES' }), el('div', { class: 'grow' }), el('span', { class: 'dim', text: 'TOTAL ASSETS ' }), el('b', { style: 'color:var(--p)', text: ebs(onGear + stored + cyI + cyC + cyS + veh + amC + amS) })], 'green',
       el('div', { class: 'rulegrid' }, el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'ON-PERSON GEAR' }), el('b', { text: ebs(onGear) })), el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'IN STORAGE' }), el('b', { text: ebs(stored) })),
         el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'CYBERWARE' }), el('b', { text: ebs(cyI + cyC + cyS) }), el('div', { class: 'dbmeta', text: 'Installed: ' + ebs(cyI) + ' | Carried: ' + ebs(cyC) + ' | Stored: ' + ebs(cyS) })),
         el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'VEHICLES' }), el('b', { text: ebs(veh) }), el('div', { class: 'dbmeta', text: (s.vehicles || []).length + ' vehicles owned' })),
