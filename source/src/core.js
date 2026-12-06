@@ -233,6 +233,9 @@
       if (it.cat === 'cyberware') sheet.cyberware.push({ name: it.name, cat: it.sub, loc: it.loc || '', hl: it.hl || '', cost: it.cost, on: true, bonus: it.bonus ? clone(it.bonus) : null, notes: it.notes || '' });
       else if (it.cat === 'weapon') sheet.weapons.push(Object.assign({ name: it.name, skill: weaponSkill(it.w.type), notes: it.notes || '', left: parseInt(it.w.shots, 10) || 0, mags: 0 }, clone(it.w)));
       else if (it.cat === 'armor') { sheet.armor = sheet.armor || []; sheet.armor.push({ name: it.name, sp: it.sp, covers: it.covers.split(','), on: n === 0, dmg: {}, notes: it.notes || '' }); if (n === 0) note.push('worn'); }
+      else if (/^ammo:/i.test(it.name) || /^grenade|grenade$/i.test(it.name) || /^drug:/i.test(it.name)) { // stackables go to Ammo & supplies
+        const m = it.name.match(/^ammo:\s*(\d+)\s+(.+)$/i); const nm = m ? m[2].replace(/^\w/, c => c.toUpperCase()) : it.name.replace(/^drug:\s*/i, '').replace(/\s*\(1 dose\)/i, ''); const add = m ? Number(m[1]) : 1;
+        sheet.supplies = sheet.supplies || []; const ex = sheet.supplies.find(x => x.name.toLowerCase() === nm.toLowerCase()); if (ex) ex.qty += add; else sheet.supplies.push({ name: nm, qty: add, notes: it.notes || '' }); }
       else sheet.gear.push({ name: it.name, notes: it.notes || '' });
     }
     return note;
@@ -501,6 +504,7 @@
       bonus: c.bonus && STATS.includes(c.bonus.stat) && Number(c.bonus.v) ? { stat: c.bonus.stat, v: clamp(c.bonus.v, -10, 10) } : null }));
     out.gear = (Array.isArray(s.gear) ? s.gear : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes, 400) }));
     out.armor = cleanArmor(s.armor);
+    out.supplies = (Array.isArray(s.supplies) ? s.supplies : []).slice(0, 60).map(x => ({ name: str(x.name || 'Item', 60), qty: clamp(x.qty, 0, 99999), notes: str(x.notes || '', 200) }));
     out.dmods = {}; for (const k of DMOD_KEYS) { const v = Number(s.dmods && s.dmods[k]) || 0; if (v) out.dmods[k] = clamp(v, -9999, 9999); }
     out.living = (Array.isArray(s.living) ? s.living : []).slice(0, 20).map(x => str(x, 24));
     if (Array.isArray(s.macros)) out.macros = s.macros.slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Macro', 40), formula: str(m.formula, 200), kind: ['hit', 'dmg'].includes(m.kind) ? m.kind : '' }));
@@ -587,13 +591,16 @@
       w.left = left - rounds;
     }
     // to-hit
-    const ref = effStat(attacker, 'REF');
     const skillName = unarmed ? (skillVal(attacker, 'Martial Arts') > skillVal(attacker, 'Brawling') ? 'Martial Arts' : 'Brawling') : (w.skill || weaponSkill(w.type));
     const skill = skillVal(attacker, skillName);
+    // the stat the skill uses (REF normally; whatever the player picked on their sheet)
+    const skObj = (attacker.skills || []).find(x => x.name.toLowerCase() === String(skillName).toLowerCase());
+    const atkStat = skObj && STATS.includes(skObj.stat) ? skObj.stat : 'REF';
+    const ref = effStat(attacker, atkStat);
     const wa = unarmed ? 0 : (Number(w.wa) || 0);
     const hitMod = safeFormula(req.hitMod); if (hitMod === null) return { error: 'Bad to-hit modifier' };
     const dmgMod = safeFormula(req.dmgMod); if (dmgMod === null) return { error: 'Bad damage modifier' };
-    let bonus = ref + skill + wa; const parts = ['REF ' + ref, skillName + ' ' + skill]; if (wa) parts.push('WA ' + (wa > 0 ? '+' : '') + wa);
+    let bonus = ref + skill + wa; const parts = [atkStat + ' ' + ref, skillName + ' ' + skill]; if (wa) parts.push('WA ' + (wa > 0 ? '+' : '') + wa);
     let band = -1, dv = null, range = null;
     if (!melee) {
       range = weaponRange(w, attacker); band = rangeBand(dist, range);

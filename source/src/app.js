@@ -1140,6 +1140,7 @@
       el('div', { class: 'row', style: 'margin-bottom:6px' }, filter, el('label', { class: 'row' }, trained, 'trained only')), skillRows,
       ed ? el('div', { class: 'row', style: 'margin-top:6px;flex-wrap:wrap' }, newSk, el('label', { text: 'Uses' }), newSkStat, el('button', { class: 'small primary', text: '+ Add skill', onclick: () => { const n = newSk.value.trim(); if (!n) return toast('Type a name for the skill', true); if (s.skills.some(k => k.name.toLowerCase() === n.toLowerCase())) return toast('This character already has "' + n + '"', true); s.skills.push({ name: n, stat: newSkStat.value, value: 1 }); s.skills.sort((a, b) => a.name.localeCompare(b.name)); saveSheetSoon(); renderSheetModal(false); toast('Added ' + n); } })) : null,
       ed ? el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:6px', text: 'Editing: rename a skill by typing over its name, pick the stat it uses, set its level, or ✕ to delete it.' }) : null);
+    if (canEd && !ed) skillBox.prepend(el('button', { class: 'pink', style: 'width:100%;margin-bottom:8px', text: '✏ Edit skills: rename, change level, or pick which stat each skill uses', onclick: () => openSheetModal(s.id, true) }));
 
     // weapons
     const wt = el('table', { class: 'wt' }, el('tr', null, ...['Weapon', 'Type', 'WA', 'Damage', 'ROF', 'Mag', 'Left', 'Spare mags', 'Range', 'Skill', ''].map(h => el('th', { text: h }))));
@@ -1174,6 +1175,22 @@
     const cyberBox = cyberwareBox(s, ed, change);
     const gearBox = listBox('GEAR', s.gear, [['name', 'Item'], ['notes', 'Notes']], () => ({ name: '', notes: '' }));
     if (canEd) gearBox.prepend(el('button', { class: 'small pink', style: 'float:right', text: '🛒 Shop', onclick: () => openShop('gear', s.id) }));
+    // ammo & supplies: things you count (bullets, grenades, stims…), with quick +/− even outside edit mode
+    s.supplies = s.supplies || [];
+    const supBox = el('div', { class: 'box full' }, el('h3', { text: 'AMMO & SUPPLIES' }));
+    const supSave = () => { saveSheetSoon(); renderSheetModal(false); };
+    s.supplies.forEach((x, i) => supBox.append(el('div', { class: 'suprow' },
+      ed ? el('input', { class: 'grow', value: x.name, onchange: e => { x.name = e.target.value; saveSheetSoon(); } }) : el('b', { class: 'grow', text: x.name }),
+      canEd ? el('button', { class: 'small', text: '−', title: 'Use one', onclick: () => { x.qty = Math.max(0, x.qty - 1); supSave(); } }) : null,
+      canEd ? el('input', { type: 'number', min: 0, value: x.qty, class: 'supqty', onchange: e => { x.qty = Math.max(0, Number(e.target.value) || 0); supSave(); } }) : el('b', { class: 'supqty', text: String(x.qty) }),
+      canEd ? el('button', { class: 'small', text: '+', title: 'Add one', onclick: () => { x.qty++; supSave(); } }) : null,
+      ed ? el('input', { value: x.notes, placeholder: 'notes (e.g. fits the Avenger)', style: 'width:180px', onchange: e => { x.notes = e.target.value; saveSheetSoon(); } }) : (x.notes ? el('span', { class: 'dim', style: 'font-size:.75rem', text: x.notes }) : null),
+      ed ? el('button', { class: 'small ghost danger', text: '✕', onclick: () => { s.supplies.splice(i, 1); supSave(); } }) : null)));
+    if (!s.supplies.length) supBox.append(el('div', { class: 'dim', style: 'font-size:.8rem', text: 'Nothing here yet. Spare ammo, grenades, stims and anything else you count goes here.' }));
+    if (canEd) { const PRE = ['Pistol rounds', 'SMG rounds', 'Rifle rounds', 'Shotgun shells', 'Grenades', 'Stims', 'Speedheal', 'Medkit uses'];
+      const nm = el('input', { class: 'grow', placeholder: 'Add: e.g. Pistol rounds', list: 'supPresets' }), q = el('input', { type: 'number', value: 1, min: 0, style: 'width:70px' });
+      const add = () => { const n = nm.value.trim(); if (!n) return; const ex = s.supplies.find(x => x.name.toLowerCase() === n.toLowerCase()); if (ex) ex.qty += Number(q.value) || 0; else s.supplies.push({ name: n, qty: Number(q.value) || 0, notes: '' }); supSave(); };
+      supBox.append(el('datalist', { id: 'supPresets' }, ...PRE.map(p => el('option', { value: p }))), el('div', { class: 'row', style: 'margin-top:6px' }, nm, q, el('button', { class: 'primary', text: '+ Add', onclick: add }))); }
     const notes = el('div', { class: 'box full' }, el('h3', { text: 'NOTES · LIFEPATH · CONTACTS' }), el('textarea', { disabled: !ed, style: 'width:100%;min-height:120px', value: s.notes, onchange: change(v => { s.notes = v; }, false) }));
     const foot = el('div', { class: 'row full' }, el('div', { class: 'grow' }),
       ed ? el('button', { class: 'ghost', text: 'Download sheet', onclick: () => downloadJSON(s, s.name.replace(/[^\w-]+/g, '_') + '.nct-character.json') }) : null,
@@ -1182,7 +1199,7 @@
     const tabs = [['stats', 'Statistics'], ['skills', 'Skills'], ['combat', 'Combat'], ['cyber', 'Cyberware'], ['gear', 'Gear'], ['macros', 'Macros'], ['notes', 'Notes']];
     const tabBar = el('div', { class: 'sheettabs full' }, ...tabs.map(([k, l]) => el('button', { class: sheetTab === k ? 'on' : '', text: l, onclick: () => { sheetTab = k; renderSheetModal(false); } })));
     const body = sheetTab === 'skills' ? [skillBox] : sheetTab === 'combat' ? [deriv, el('div', { class: 'box' }, el('h3', { text: 'ROLL TOGGLES' }), modChips(s, ed, () => { saveSheetSoon(); renderSheetModal(false); }), el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:8px', text: 'Switched-on toggles (●) are added to attacks and damage automatically.' })), weapBox]
-      : sheetTab === 'cyber' ? [cyberBox] : sheetTab === 'gear' ? [gearBox] : sheetTab === 'macros' ? [macBox] : sheetTab === 'notes' ? [notes] : [statBox, derivedBox];
+      : sheetTab === 'cyber' ? [cyberBox] : sheetTab === 'gear' ? [supBox, gearBox] : sheetTab === 'macros' ? [macBox] : sheetTab === 'notes' ? [notes] : [statBox, derivedBox];
     body.forEach(b => b.classList.add('full'));
     m.appendChild(el('div', { class: 'sheet' }, head, tabBar, ...body, foot));
     openSheet = s;

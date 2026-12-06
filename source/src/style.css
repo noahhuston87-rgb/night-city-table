@@ -659,3 +659,6 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 
 .tile.adjusted{border-color:var(--t)}.tile.adjusted .tv{color:var(--t)}
 .dadj{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:.7rem;color:var(--dim)}.dadj input{width:60px;padding:2px 4px;font-size:.8rem}
+
+.suprow{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
+.supqty{width:64px;text-align:center;font-family:var(--display);color:var(--p)}

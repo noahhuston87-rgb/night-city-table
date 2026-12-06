@@ -924,7 +924,8 @@
       const skillName = w ? (w.skill || N.weaponSkill(w.type)) : (((draft.skills.find(k => k.name === 'Martial Arts') || {}).value || 0) > ((draft.skills.find(k => k.name === 'Brawling') || {}).value || 0) ? 'Martial Arts' : 'Brawling');
       const sk = (draft.skills.find(k => k.name.toLowerCase() === skillName.toLowerCase()) || { value: 0 }).value;
       const tog = modsStr('hit');
-      lines.push('Your roll: 1d10! + REF ' + N.effStat(draft, 'REF') + ' + ' + skillName + ' ' + sk + (w && Number(w.wa) ? ' + WA ' + w.wa : '') + (called.value ? ' − 4 called shot' : '') + (tog ? ' ' + tog + ' (toggles)' : '') + (extra.value ? ' ' + extra.value : ''));
+      const skO = draft.skills.find(k => k.name.toLowerCase() === skillName.toLowerCase()); const aSt = skO && N.STATS.includes(skO.stat) ? skO.stat : 'REF';
+      lines.push('Your roll: 1d10! + ' + aSt + ' ' + N.effStat(draft, aSt) + ' + ' + skillName + ' ' + sk + (w && Number(w.wa) ? ' + WA ' + w.wa : '') + (called.value ? ' − 4 called shot' : '') + (tog ? ' ' + tog + ' (toggles)' : '') + (extra.value ? ' ' + extra.value : ''));
       const sdb = melee ? N.strBonus(N.statVal(draft, 'BODY')) : 0;
       const dt = modsStr('dmg'); lines.push('Damage on a hit: ' + (w ? w.damage : (wv === 'unarmed:kick' ? '1d6' : '1d6 ÷ 2')) + (sdb ? ' ' + sign(sdb) + ' strength (BODY)' : '') + (w && melee && /mono/i.test(w.name + ' ' + w.type) ? ' · monoblade: armor counts half' : '') + (dt ? ' ' + dt + ' (toggles)' : '') + (Number(cover.value) ? ' · target behind SP ' + cover.value + ' cover' : '') + (ap.checked ? ' · AP (armor halved)' : ''));
       if (tsh) lines.push(tName + ': SP ' + N.LOCS.map(([k, l]) => l + ' ' + N.effSP(tsh, k)).join(', ') + ' · BTM ' + N.derived(tsh).btm);
