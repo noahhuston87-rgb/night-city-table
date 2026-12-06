@@ -1051,11 +1051,18 @@
     }));
     const statBox = el('div', { class: 'box full' }, el('h3', { text: 'MAIN STATISTICS · CLICK A STAT TO ROLL' }), stats);
     const tile = (k, v, sub) => el('div', { class: 'tile' }, el('div', { class: 'tk', text: k }), el('div', { class: 'tv', text: v }), el('div', { class: 'ts', text: sub }));
-    const derivedBox = el('div', { class: 'box full' }, el('h3', { text: 'DERIVED STATISTICS' }), el('div', { class: 'tiles' },
-      tile('RUN', d.run + 'm', 'MA × 3 per turn'), tile('LEAP', d.leap + 'm', 'RUN ÷ 4'), tile('LIFT', d.lift + 'kg', 'BODY × 40'), tile('CARRY', d.carry + 'kg', 'BODY × 10'),
-      tile('BTM', String(d.btm), 'body type modifier'), tile('SAVE', String(d.save), 'stun / death save'),
-      (() => { const hi = N.humanityInfo(s); return tile('HUMANITY', (Math.round(hi.now * 10) / 10) + ' / ' + hi.max, 'EMP × 10 − ' + hi.cyber + ' cyberware' + (hi.other ? (hi.other > 0 ? ' − ' + hi.other : ' + ' + (-hi.other)) + ' other' : '')); })(),
-      tile('EMP NOW', String(N.effStat(s, 'EMP')), '−1 per 10 Humanity lost')));
+    // derived stats: worked out from the stats, plus an adjustment you can set in edit mode
+    s.dmods = s.dmods || {};
+    const dtile = (k, key, v, sub, unit) => { const adj = Number(s.dmods[key]) || 0;
+      return el('div', { class: 'tile' + (adj ? ' adjusted' : '') }, el('div', { class: 'tk', text: k }), el('div', { class: 'tv', text: v + (unit || '') }),
+        el('div', { class: 'ts', text: sub + (adj ? ' ' + (adj > 0 ? '+ ' + adj : '− ' + (-adj)) + ' adjusted' : '') }),
+        ed ? el('label', { class: 'dadj', title: 'Add or take away from ' + k + ' (cyberware, gear, house rules…). 0 = just the formula.' }, '±',
+          el('input', { type: 'number', value: adj || '', placeholder: '0', onchange: e => { const n = Number(e.target.value) || 0; if (n) s.dmods[key] = n; else delete s.dmods[key]; saveSheetSoon(); renderSheetModal(false); } })) : null); };
+    const derivedBox = el('div', { class: 'box full' }, el('h3', { text: 'DERIVED STATISTICS' + (ed ? ' · ± ADJUST ANY' : '') }), el('div', { class: 'tiles' },
+      dtile('RUN', 'run', d.run, 'MA × 3 per turn', 'm'), dtile('LEAP', 'leap', d.leap, 'RUN ÷ 4', 'm'), dtile('LIFT', 'lift', d.lift, 'BODY × 40', 'kg'), dtile('CARRY', 'carry', d.carry, 'BODY × 10', 'kg'),
+      dtile('BTM', 'btm', String(d.btm), 'body type modifier'), dtile('SAVE', 'save', String(d.save), 'stun / death save'),
+      (() => { const hi = N.humanityInfo(s); return dtile('HUMANITY', 'hum', (Math.round(hi.now * 10) / 10) + ' / ' + hi.max, 'EMP × 10 − ' + hi.cyber + ' cyberware' + (hi.other ? (hi.other > 0 ? ' − ' + hi.other : ' + ' + (-hi.other)) + ' other' : '')); })(),
+      dtile('EMP NOW', 'emp', String(N.effStat(s, 'EMP')), '−1 per 10 Humanity lost')));
 
     // derived + wounds
     const ra = N.ROLES[s.role];

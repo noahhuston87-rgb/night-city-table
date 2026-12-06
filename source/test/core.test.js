@@ -58,3 +58,6 @@ assert.equal(imp.weapons[0].skill,'Handgun'); assert.equal(N.effSP(imp,'torso'),
   console.log('ARMOR TESTS PASSED'); }
 const cleaned=N.sanitizeSheet(imp); assert.equal(cleaned.name,'Cillian');
 console.log('ALL CORE TESTS PASSED');
+{ const s=N.blankSheet('a'); s.stats.MA.base=10; s.stats.BODY.base=4; s.dmods={run:5,btm:-1,save:2,lift:10,hum:20,emp:1};
+  const c=N.sanitizeSheet(s), d=N.derived(c); assert.equal(d.run,35); assert.equal(d.leap,8); assert.equal(d.btm,-2); assert.equal(d.save,6); assert.equal(d.lift,170); assert.equal(N.humanityInfo(c).max,c.stats.EMP.base*10+20);
+  assert.equal(N.effStat(c,'EMP'),c.stats.EMP.base+1); console.log('DERIVED ADJUST TESTS PASSED'); }

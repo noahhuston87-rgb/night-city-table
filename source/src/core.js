@@ -311,7 +311,9 @@
       for (const l of covers) if (a.dmg && Number(a.dmg[l]) > 0) dmg[l] = clamp(a.dmg[l], 0, 100);
       return { name: str(a.name || 'Armor', 80), sp: clamp(a.sp, 0, 100), covers, on: a.on !== false, dmg, cyber: !!a.cyber, notes: str(a.notes || '', 300) }; });
   }
-  function humanityMax(sheet) { const v = (sheet.stats && sheet.stats.EMP) || {}; return Math.max(0, ((Number(v.base) || 0) + (Number(v.mod) || 0)) * 10); }
+  const DMOD_KEYS = ['run', 'leap', 'lift', 'carry', 'btm', 'save', 'hum', 'emp'];
+  const dmod = (sheet, k) => Number(sheet && sheet.dmods && sheet.dmods[k]) || 0; // the player's own adjustment to a derived stat
+  function humanityMax(sheet) { const v = (sheet.stats && sheet.stats.EMP) || {}; return Math.max(0, ((Number(v.base) || 0) + (Number(v.mod) || 0)) * 10 + dmod(sheet, 'hum')); }
   function cyberLoss(sheet) { // adds up the HL column; dice like "2d6" still need rolling
     let total = 0; const unrolled = [];
     for (const c of sheet.cyberware || []) { const h = String(c.hl || '').trim(); if (!h) continue; if (/^\d+(\.\d+)?$/.test(h)) total += Number(h); else if (/d/i.test(h)) unrolled.push(c.name || h); else { const n = parseFloat(h); if (!isNaN(n)) total += n; } }
@@ -325,7 +327,7 @@
   }
   function effStat(sheet, s) {
     let v = statVal(sheet, s);
-    if (s === 'EMP') v = Math.max(0, v - humanityInfo(sheet).empLoss); // lost Humanity lowers EMP
+    if (s === 'EMP') v = Math.max(0, v - humanityInfo(sheet).empLoss + dmod(sheet, 'emp')); // lost Humanity lowers EMP
     const w = woundInfo(sheet.damage);
     if (w.level === 1 && s === 'REF') v -= 2;
     if (w.level === 2 && (s === 'REF' || s === 'INT' || s === 'COOL')) v = Math.ceil(v / 2);
@@ -334,11 +336,13 @@
   }
   function derived(sheet) {
     const body = statVal(sheet, 'BODY'), ma = statVal(sheet, 'MA');
-    const btm = body <= 2 ? 0 : body <= 4 ? -1 : body <= 7 ? -2 : body <= 9 ? -3 : body === 10 ? -4 : -5;
+    const btm = (body <= 2 ? 0 : body <= 4 ? -1 : body <= 7 ? -2 : body <= 9 ? -3 : body === 10 ? -4 : -5) + dmod(sheet, 'btm');
     const w = woundInfo(sheet.damage);
-    const stunTarget = body - Math.max(0, w.level);
-    const deathTarget = w.mortal != null ? body - w.mortal : null;
-    return { run: ma * 3, leap: Math.floor(ma * 3 / 4), lift: body * 40, carry: body * 10, btm, save: body, wound: w, stunTarget, deathTarget };
+    const save = body + dmod(sheet, 'save');
+    const stunTarget = save - Math.max(0, w.level);
+    const deathTarget = w.mortal != null ? save - w.mortal : null;
+    const run = Math.max(0, ma * 3 + dmod(sheet, 'run'));
+    return { run, leap: Math.max(0, Math.floor(run / 4) + dmod(sheet, 'leap')), lift: Math.max(0, body * 40 + dmod(sheet, 'lift')), carry: Math.max(0, body * 10 + dmod(sheet, 'carry')), btm, save, wound: w, stunTarget, deathTarget };
   }
   function skillTotal(sheet, sk) { return (Number(sk.value) || 0) + (sk.stat ? effStat(sheet, sk.stat) : 0); }
 
@@ -497,6 +501,7 @@
       bonus: c.bonus && STATS.includes(c.bonus.stat) && Number(c.bonus.v) ? { stat: c.bonus.stat, v: clamp(c.bonus.v, -10, 10) } : null }));
     out.gear = (Array.isArray(s.gear) ? s.gear : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes, 400) }));
     out.armor = cleanArmor(s.armor);
+    out.dmods = {}; for (const k of DMOD_KEYS) { const v = Number(s.dmods && s.dmods[k]) || 0; if (v) out.dmods[k] = clamp(v, -9999, 9999); }
     out.living = (Array.isArray(s.living) ? s.living : []).slice(0, 20).map(x => str(x, 24));
     if (Array.isArray(s.macros)) out.macros = s.macros.slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Macro', 40), formula: str(m.formula, 200), kind: ['hit', 'dmg'].includes(m.kind) ? m.kind : '' }));
     // Humanity is worked out automatically: EMP × 10, minus every cyberware's Humanity Loss, minus any other loss
