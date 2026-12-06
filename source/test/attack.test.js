@@ -49,3 +49,17 @@ st.maps[mid].tokens[tn.id].x=70*3; Object.values(st.sheets).find(x=>x.name==='An
 atk({called:'head',cover:10,ap:true,hitMod:'+20'}); const ch=st.chat[st.chat.length-1].combat; console.log('called head shot:', ch.lines.filter(l=>/Hit 1|Attack/.test(l)).join(' | '));
 assert(ch.lines.some(l=>/called shot/.test(l)) && (ch.fumble || ch.lines.some(l=>/Hit 1 · Head/.test(l))));
 console.log('ATTACK TESTS PASSED');
+// ---- armor wears down, strength bonus, plain English ----
+{ assert.equal(N.strengthBonus(5),0); assert.equal(N.strengthBonus(8),1); assert.equal(N.strengthBonus(10),2); assert.equal(N.strengthBonus(12),4); assert.equal(N.strengthBonus(2),-2);
+  const st2=N.newCampaign('T','gm','DM'); st2.players.a={id:'a',name:'Ann'}; const run2=(r,s)=>{ const res=N.handleRequest(st2,r,s); if(!res.error) res.ops.forEach(o=>N.apply(st2,o)); return res; };
+  run2({type:'map.add',name:'M',w:2000,h:2000,grid:70},GM); const m2=st2.activeMapId;
+  const a=N.blankSheet(); a.name='Brute'; a.stats.REF.base=10; a.stats.BODY.base=12; a.skills.find(k=>k.name==='Melee').value=10; a.weapons=[{name:'Club',type:'Melee',damage:'1d6',skill:'Melee',shots:''}]; run2({type:'sheet.upsert',sheet:a},A);
+  const t=N.blankSheet(); t.name='Vest guy'; t.armor=[{name:'Kevlar Vest',sp:4,covers:['torso','head','rArm','lArm','rLeg','lLeg'],on:true}]; run2({type:'sheet.upsert',sheet:t},GM);
+  const aid2=Object.values(st2.sheets).find(x=>x.name==='Brute').id, tid2=Object.values(st2.sheets).find(x=>x.name==='Vest guy').id;
+  run2({type:'token.add',mapId:m2,token:{x:0,y:0,sheetId:aid2,name:'Brute'}},A); run2({type:'token.add',mapId:m2,token:{x:70,y:0,sheetId:tid2,name:'Vest'}},GM);
+  const [x1,x2]=Object.values(st2.maps[m2].tokens); let wore=false, sdbSeen=false, plainOk=true;
+  for (let i=0;i<60 && !wore;i++){ st2.sheets[tid2].damage=0; const before=st2.sheets[tid2].armor[0].dmg; const res=run2({type:'attack',mapId:m2,attackerToken:x1.id,targetToken:x2.id,weapon:0,called:'torso'},A); assert(!res.error,res.error);
+    const c=st2.chat[st2.chat.length-1].combat; if(!c.plain||!c.plain.length) plainOk=false; if(c.lines.some(l=>/Strength bonus \(BODY 12\): \+4/.test(l))) sdbSeen=true;
+    if(c.wounds>0){ assert.equal(st2.sheets[tid2].armor[0].dmg.torso>=1,true,'SP dropped at the torso'); assert.ok(c.plain.some(l=>/drops to SP 3/.test(l)),'says the new SP'); wore=true; } }
+  assert(wore,'some hit got through in 60 tries'); assert(sdbSeen,'strength bonus applied'); assert(plainOk,'plain summary present');
+  console.log('ARMOR WEAR / MELEE TESTS PASSED'); }

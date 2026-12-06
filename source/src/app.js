@@ -666,7 +666,7 @@
     if (e.button === 1 || e.button === 2) { pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: e.button }; if (e.button === 2) ctxDown = { x: e.clientX, y: e.clientY, w }; return; }
     if (e.altKey || tool === 'ping') { request({ type: 'ping', x: w.x, y: w.y, mapId: m.id }); return; }
     if (tool === 'ruler') { ruler = { x1: w.x, y1: w.y, x2: w.x, y2: w.y, active: true }; draw(); return; }
-    if (tool === 'target') { const tt = hitToken(w.x, w.y); setTarget(tt && (!myTokenOnMap() || tt.id !== myTokenOnMap().id) ? tt : null); return; }
+    if (tool === 'target') { const tt = hitToken(w.x, w.y); const own = selfTokenId(); setTarget(tt && tt.id !== own ? tt : null); return; }
     const t = hitToken(w.x, w.y);
     if (t) {
       selected = t.id;

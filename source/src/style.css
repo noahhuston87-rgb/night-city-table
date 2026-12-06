@@ -643,3 +643,16 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 .armsp{color:var(--p)}
 .armcov{display:flex;gap:2px}.armcov button{padding:1px 4px;font-size:.6rem;min-width:24px;opacity:.45}.armcov button.on{opacity:1;border-color:var(--p);color:var(--p)}
 .armcov button:disabled{cursor:default}
+
+/* aim at a body part */
+.aimwrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);padding:8px}
+.aimbody{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:34px 54px 50px 26px;gap:3px;grid-template-areas:". head ." "rArm torso lArm" "rLeg . lLeg" "any any any"}
+.aimbody button{padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:.62rem;text-transform:none;letter-spacing:0;line-height:1.1}
+.aimbody button small{font-size:.55rem;color:var(--dim)}
+.aimbody button.on{background:color-mix(in srgb,var(--p) 25%,transparent);border-color:var(--p);color:var(--p);box-shadow:0 0 8px var(--glow)}
+.aim-head{grid-area:head;border-radius:50%!important}.aim-torso{grid-area:torso}.aim-rArm{grid-area:rArm}.aim-lArm{grid-area:lArm}
+.aim-rLeg{grid-area:rLeg;margin-left:30px;margin-right:-30px}.aim-lLeg{grid-area:lLeg;margin-left:-30px;margin-right:30px}.aim-any{grid-area:any}
+.msg.combat .plain{font-size:.92rem;line-height:1.45;margin:4px 0}
+.msg.combat .plain div:first-child{font-weight:700}
+.msg.combat details summary{cursor:pointer;color:var(--dim);font-size:.72rem}
+.cb-atk{background:var(--red,#ff3344)!important;color:#000!important;font-weight:900;border:0;padding:10px 12px;font-size:.8rem;box-shadow:0 0 12px #ff334488;white-space:nowrap;margin-bottom:4px}

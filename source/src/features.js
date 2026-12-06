@@ -857,7 +857,8 @@
     const m = activeMap(); const sh = ammoSheet(); if (!m || !sh) return null;
     return Object.values(m.tokens).find(t => t.sheetId === sh.id) || null;
   }
-  function setTarget(t) { targetId = t ? t.id : null; draw(); renderAmmoBar(); if (t) toast('🎯 Target: ' + (t.name || (S.sheets[t.sheetId] && S.sheets[t.sheetId].name) || 'token')); }
+  function setTarget(t) { targetId = t ? t.id : null; draw(); renderAmmoBar(); if (t) toast('🎯 Target: ' + (t.name || (S.sheets[t.sheetId] && S.sheets[t.sheetId].name) || 'token'));
+    if (t && pendingAttack) { const pa = pendingAttack; pendingAttack = null; setTool('move'); setTimeout(() => openAttack(pa.weaponChoice, pa.sheetId), 50); } }
   function drawTargeting(m, v) {
     const t = targetId && m.tokens[targetId]; if (!t || (t.hidden && !isGM())) return;
     const g = m.grid.size, p = t.size * g, cx = t.x + p / 2, cy = t.y + p / 2, r = p / 2 + 6 / v.z;
@@ -874,12 +875,17 @@
     }
     ctx.restore();
   }
-  function openAttack(weaponChoice) {
+  let pendingAttack = null; // waiting for the player to click who to attack
+  function openAttack(weaponChoice, sheetId) {
     const m = activeMap(); if (!m) return toast('Put up a map first', true);
-    const sh = ammoSheet(); if (!sh) return toast('Make or import a character first', true);
-    const me2 = myTokenOnMap(); if (!me2) return toast('Place ' + sh.name + ' on the map first (Sheets → Place)', true);
+    // who attacks: the character whose turn it is (if you can use it), else your active character
+    const init = S.init; const curE = init && init.list && init.list[init.turn]; const turnSheet = curE && curE.sheetId && S.sheets[curE.sheetId];
+    const sh = (sheetId && S.sheets[sheetId]) || (turnSheet && canEditSheet(turnSheet) && Object.values(m.tokens).some(t => t.sheetId === turnSheet.id) ? turnSheet : null) || ammoSheet();
+    if (!sh) return toast('Make or import a character first', true);
+    const me2 = Object.values(m.tokens).find(t => t.sheetId === sh.id); if (!me2) return toast('Place ' + sh.name + ' on the map first (Sheets → Place)', true);
     const tgt = targetId && m.tokens[targetId];
-    if (!tgt || tgt.id === me2.id) return toast('Pick a target first: use the 🎯 tool, or right-click a token → Target', true);
+    if (!tgt || tgt.id === me2.id) { pendingAttack = { weaponChoice, sheetId: sh.id }; setTool('target'); return toast('🎯 Click the token ' + sh.name + ' should attack', false); }
+    pendingAttack = null;
     const tsh = tgt.sheetId && S.sheets[tgt.sheetId]; const tName = (tsh && tsh.name) || tgt.name || 'target';
     const dist = N.tokenDistance(m, me2, tgt);
     const mm = modal('🎯 ' + sh.name + ' attacks ' + tName, true);
@@ -888,7 +894,15 @@
     if (weaponChoice === undefined && !sh.weapons.length) wsel.value = 'unarmed:punch';
     const mode = el('select', null, el('option', { value: 'single', text: 'Single shot' }), el('option', { value: 'burst', text: '3-round burst (+3 close/medium)' }), el('option', { value: 'auto', text: 'Full auto' }));
     const rounds = el('input', { type: 'number', value: 10, min: 1, max: 200, style: 'width:70px', title: 'Rounds fired' });
-    const called = el('select', null, el('option', { value: '', text: 'Random (roll 1d10)' }), ...N.LOCS.map(([k, l]) => el('option', { value: k, text: 'Called shot: ' + l + ' (−4)' })));
+    const called = el('select', { class: 'hidden' }, el('option', { value: '', text: 'Random (roll 1d10)' }), ...N.LOCS.map(([k, l]) => el('option', { value: k, text: 'Called shot: ' + l + ' (−4)' })));
+    // aim: click a body part on the target (−4 to hit), or leave it to the dice
+    const body = el('div', { class: 'aimbody' });
+    const drawBody = () => { body.textContent = ''; const spAt = k => tsh ? N.effSP(tsh, k) : null;
+      const part = (k, l) => el('button', { class: 'aim-' + k + (called.value === k ? ' on' : ''), title: (called.value === k ? 'Aiming here. Click again to stop aiming.' : 'Aim at the ' + l.toLowerCase() + ' (−4 to hit)') + (tsh ? ' · armor SP ' + spAt(k) : ''), onclick: () => { called.value = called.value === k ? '' : k; drawBody(); update(); } },
+        el('span', { text: l }), tsh ? el('small', { text: 'SP ' + spAt(k) }) : null);
+      body.append(part('head', 'Head'), part('rArm', 'R.Arm'), part('torso', 'Torso'), part('lArm', 'L.Arm'), part('rLeg', 'R.Leg'), part('lLeg', 'L.Leg'),
+        el('button', { class: 'aim-any' + (!called.value ? ' on' : ''), text: 'Anywhere (dice pick)', onclick: () => { called.value = ''; drawBody(); update(); } })); };
+    drawBody();
     const cover = el('select', null, el('option', { value: '0', text: 'No cover' }), ...N.COVER.map(([n, v]) => el('option', { value: String(v), text: n + ' (SP ' + v + ')' })));
     const ap = el('input', { type: 'checkbox' });
     const extra = el('input', { value: '', placeholder: 'e.g. +2 or -3', style: 'width:110px', title: 'Anything else the DM says' });
@@ -911,7 +925,8 @@
       const sk = (draft.skills.find(k => k.name.toLowerCase() === skillName.toLowerCase()) || { value: 0 }).value;
       const tog = modsStr('hit');
       lines.push('Your roll: 1d10! + REF ' + N.effStat(draft, 'REF') + ' + ' + skillName + ' ' + sk + (w && Number(w.wa) ? ' + WA ' + w.wa : '') + (called.value ? ' − 4 called shot' : '') + (tog ? ' ' + tog + ' (toggles)' : '') + (extra.value ? ' ' + extra.value : ''));
-      const dt = modsStr('dmg'); lines.push('Damage on a hit: ' + (w ? w.damage : (wv === 'unarmed:kick' ? '1d6' : '1d6 ÷ 2')) + (dt ? ' ' + dt + ' (toggles)' : '') + (Number(cover.value) ? ' · target behind SP ' + cover.value + ' cover' : '') + (ap.checked ? ' · AP (armor halved)' : ''));
+      const sdb = melee ? N.strBonus(N.statVal(draft, 'BODY')) : 0;
+      const dt = modsStr('dmg'); lines.push('Damage on a hit: ' + (w ? w.damage : (wv === 'unarmed:kick' ? '1d6' : '1d6 ÷ 2')) + (sdb ? ' ' + sign(sdb) + ' strength (BODY)' : '') + (w && melee && /mono/i.test(w.name + ' ' + w.type) ? ' · monoblade: armor counts half' : '') + (dt ? ' ' + dt + ' (toggles)' : '') + (Number(cover.value) ? ' · target behind SP ' + cover.value + ' cover' : '') + (ap.checked ? ' · AP (armor halved)' : ''));
       if (tsh) lines.push(tName + ': SP ' + N.LOCS.map(([k, l]) => l + ' ' + N.effSP(tsh, k)).join(', ') + ' · BTM ' + N.derived(tsh).btm);
       else if (tgt.sheetId) lines.push(tName + " is the DM's character: their armor and wounds are worked out by the DM's app.");
       else lines.push(tName + ' has no character sheet, so damage is only reported (not applied).');
@@ -928,7 +943,8 @@
     };
     mm.append(el('div', { class: 'col' },
       el('div', { class: 'row' }, el('label', { text: 'Weapon' }), wsel),
-      el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Fire' }), mode, rounds, el('label', { text: 'Aim' }), called),
+      el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Fire' }), mode, rounds),
+      el('div', { class: 'aimwrap' }, el('div', null, el('b', { text: 'Aim at' }), el('div', { class: 'dim', style: 'font-size:.72rem;max-width:200px', text: 'Pick a body part to aim at (−4 to hit), or let the dice pick. A head hit does double damage.' })), body, called),
       el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Target cover' }), cover, el('label', { class: 'row' }, ap, 'Armor-piercing ammo'), el('label', { text: 'Extra' }), extra)),
       chips, preview,
       el('div', { class: 'row', style: 'margin-top:12px' }, el('div', { class: 'grow' }), el('button', { class: 'ghost', text: 'Cancel', onclick: closeModal }), el('button', { class: 'pink', style: 'padding:10px 22px', text: '🎯 ATTACK', onclick: go })));
@@ -942,7 +958,9 @@
         c.hit && c.wounds ? el('span', { class: 'badge b-fail', text: c.wounds + ' WOUND' + (c.wounds === 1 ? '' : 'S') }) : null,
         c.hit && !c.wounds ? el('span', { class: 'badge b-vis', text: 'ARMOR STOPPED IT' }) : null,
         c.crit ? el('span', { class: 'badge b-crit', text: 'CRITICAL!' }) : null, c.fumble ? el('span', { class: 'badge b-fum', text: 'FUMBLE' }) : null),
-      el('div', { class: 'brk', style: 'white-space:pre-wrap', text: c.lines.join('\n') }));
+      c.plain ? el('div', { class: 'plain' }, ...c.plain.map(t => el('div', { text: t }))) : null,
+      c.plain ? el('details', { class: 'brk' }, el('summary', { text: 'Show the dice and math' }), el('div', { style: 'white-space:pre-wrap', text: c.lines.join('\n') }))
+        : el('div', { class: 'brk', style: 'white-space:pre-wrap', text: c.lines.join('\n') }));
     return d;
   }
 
@@ -2042,7 +2060,8 @@
         L.img ? el('div', { class: 'cb-img', style: 'background-image:url(' + L.img + ')' }) : el('div', { class: 'cb-img cb-init', text: e.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() }),
         el('span', { class: 'cb-val', text: String(e.value) }), el('span', { class: 'cb-name', text: e.name }), k === 0 ? el('span', { class: 'cb-up', text: 'UP NOW' }) : null)); });
     bar.append(cards);
-    bar.append(el('div', { class: 'cb-side' }, myTurn ? el('button', { class: 'cb-end', title: 'End this turn and pass to the next in line', text: isGM() && !(curSheet && curSheet.ownerId) ? 'NEXT ▶' : 'END TURN ▶', onclick: () => request({ type: 'init.pass' }) })
+    const canAtk = curSheet && canEditSheet(curSheet) && m && Object.values(m.tokens).some(t => t.sheetId === curSheet.id);
+    bar.append(el('div', { class: 'cb-side' }, canAtk ? el('button', { class: 'cb-atk', title: 'Attack with ' + curSheet.name + ': pick a target and everything is rolled for you', text: '⚔ ATTACK', onclick: () => openAttack(undefined, curSheet.id) }) : null, myTurn ? el('button', { class: 'cb-end', title: 'End this turn and pass to the next in line', text: isGM() && !(curSheet && curSheet.ownerId) ? 'NEXT ▶' : 'END TURN ▶', onclick: () => request({ type: 'init.pass' }) })
       : el('div', { class: 'cb-wait', text: (cur ? cur.name : '') + "'s turn" })));
     if (cur && curSheet && curSheet.ownerId === me.id && bar.dataset.turnFor !== cur.id + '|' + init.round) { bar.dataset.turnFor = cur.id + '|' + init.round; toast("⚔ It's your turn, " + cur.name + '!'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); }
   }
@@ -2097,3 +2116,6 @@
     m.append(el('div', { class: 'section-h', text: 'Keep it' }), btn('📦 Save to my library', () => saveTokenToLibrary({ name: 'Token', img: url, size: 1, faces: [] })),
       isGM() && mp ? btn('Place it on the map as a new token', () => placeToken({ name: 'Token', color: '#ff2a6d', img: url })) : null);
   }
+  function setTool(t) { const b = $('#tools [data-tool="' + t + '"]'); if (b) b.click(); }
+  // the token that can't be its own target: the attacker waiting to attack, else your active character's token
+  function selfTokenId() { const m = activeMap(); if (pendingAttack && m) { const t = Object.values(m.tokens).find(x => x.sheetId === pendingAttack.sheetId); if (t) return t.id; } const t = myTokenOnMap(); return t ? t.id : null; }

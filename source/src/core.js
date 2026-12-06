@@ -77,7 +77,7 @@
     { name: 'Blinded / smoke', value: '-3', applies: 'hit' }, { name: 'Large target', value: '+4', applies: 'hit' }, { name: 'Target silhouetted', value: '+2', applies: 'hit' },
     { name: 'Smartgoggles', value: '+2', applies: 'hit' }, { name: 'Targeting scope', value: '+2', applies: 'hit' }, { name: 'Turret mounted', value: '+2', applies: 'hit' },
     { name: 'Target dodging', value: '-2', applies: 'hit' }, { name: 'Turning to face', value: '-2', applies: 'hit' },
-    { name: 'Melee strength bonus', value: '+0', applies: 'dmg', auto: 'str' }, { name: 'Extra damage die', value: '+1d6', applies: 'dmg' }
+    { name: 'Extra damage die', value: '+1d6', applies: 'dmg' }
   ];
   function strBonus(body) { return body <= 2 ? -2 : body <= 4 ? -1 : body <= 7 ? 0 : body <= 9 ? 1 : body === 10 ? 2 : body <= 12 ? 4 : body <= 14 ? 6 : 8; }
   function cleanModValue(v) {
@@ -504,7 +504,7 @@
     { const hmax = humanityMax(out), cy = cyberLoss(out).total;
       const other = s.humanityOther !== undefined && s.humanityOther !== null && s.humanityOther !== '' ? clamp(s.humanityOther, -300, 600) : clamp(hmax - cy - (s.humanity === undefined ? hmax - cy : clamp(s.humanity, -100, 200)), -300, 600);
       out.humanityOther = other; out.humanity = hmax - cy - other; }
-    if (Array.isArray(s.mods)) out.mods = s.mods.slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Modifier', 40), value: cleanModValue(m.value) || '+0', applies: ['hit', 'dmg', 'both'].includes(m.applies) ? m.applies : 'hit', on: !!m.on, auto: m.auto === 'str' ? 'str' : undefined }));
+    if (Array.isArray(s.mods)) out.mods = s.mods.filter(m => m && m.auto !== 'str').slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Modifier', 40), value: cleanModValue(m.value) || '+0', applies: ['hit', 'dmg', 'both'].includes(m.applies) ? m.applies : 'hit', on: !!m.on, auto: m.auto === 'str' ? 'str' : undefined }));
     return out;
   }
 
@@ -547,6 +547,8 @@
   function locName(k) { const l = LOCS.find(x => x[0] === k); return l ? l[1] : k; }
   function rollLocation() { const r = rnd(10); return r === 1 ? 'head' : r <= 4 ? 'torso' : r === 5 ? 'rArm' : r === 6 ? 'lArm' : r <= 8 ? 'rLeg' : 'lLeg'; }
   function skillVal(sheet, name) { const k = (sheet.skills || []).find(x => x.name.toLowerCase() === String(name || '').toLowerCase()); return k ? Number(k.value) || 0 : 0; }
+  // Cyberpunk 2020 strength damage bonus (melee and unarmed), from BODY
+  function strengthBonus(body) { return body <= 2 ? -2 : body <= 4 ? -1 : body <= 7 ? 0 : body <= 9 ? 1 : body === 10 ? 2 : body <= 12 ? 4 : body <= 14 ? 6 : 8; }
   function safeFormula(f) { f = String(f || '').replace(/\s+/g, ''); if (!f) return ''; if (!/^[+-]/.test(f)) f = '+' + f; try { roll('0' + f); return f; } catch (e) { return null; } }
 
   // the whole attack, rolled by the DM's app: to-hit vs range (or the target's dodge in melee), then damage
@@ -612,6 +614,7 @@
       hit = !atk.fumble && atk.total >= dv; margin = atk.total - dv;
     }
     if (atk.fumble) lines.push('FUMBLE: a natural 1. The DM decides what goes wrong.');
+    const need = melee && target ? null : dv;
     // how many bullets land
     let hits = 0;
     if (hit) {
@@ -621,12 +624,18 @@
     }
     // damage, one hit at a time
     let totalWounds = 0; const hitDetail = [];
-    const cover = clamp(req.cover || 0, 0, 100); const ap = !!req.ap;
+    const cover = clamp(req.cover || 0, 0, 100);
+    const mono = melee && !unarmed && /mono/i.test((w.name || '') + ' ' + (w.type || ''));
+    const ap = !!req.ap || mono; // monoblades cut through armor: SP counts half
     const maBonus = unarmed && skillName === 'Martial Arts' ? skill : 0;
+    const sdb = melee ? strengthBonus(statVal(attacker, 'BODY')) : 0;
+    if (melee && sdb) lines.push('Strength bonus (BODY ' + statVal(attacker, 'BODY') + '): ' + (sdb > 0 ? '+' : '') + sdb + ' damage');
+    if (mono) lines.push('Monoblade: armor counts half');
+    const plain = [];
     for (let h = 0; h < hits; h++) {
       const loc = called || rollLocation();
-      let dmgRoll; try { dmgRoll = roll((unarmed ? unarmed.dmg : String(w.damage || '1d6').replace(/D/g, 'd')) + (dmgMod || '') + (maBonus ? '+' + maBonus : '')); } catch (e) { return { error: 'The damage "' + (w && w.damage) + '" isn\'t a dice roll like 2d6+3' }; }
-      let dmg = dmgRoll.total; if (unarmed && unarmed.half) dmg = Math.max(1, Math.ceil(dmg / 2));
+      let dmgRoll; try { dmgRoll = roll((unarmed ? unarmed.dmg : String(w.damage || '1d6').replace(/D/g, 'd')) + (dmgMod || '') + (maBonus ? '+' + maBonus : '') + (sdb ? (sdb > 0 ? '+' : '') + sdb : '')); } catch (e) { return { error: 'The damage "' + (w && w.damage) + '" isn\'t a dice roll like 2d6+3' }; }
+      let dmg = Math.max(0, dmgRoll.total); if (unarmed && unarmed.half) dmg = Math.max(1, Math.ceil(dmg / 2));
       const d = { loc, rolled: dmg, text: rollToText(dmgRoll) + (unarmed && unarmed.half ? ' ÷ 2 = ' + dmg : '') };
       if (target) {
         let sp = effSP(target, loc) + cover; if (ap) sp = Math.floor(sp / 2);
@@ -635,13 +644,16 @@
         const undoubled = through > 0 ? Math.max(1, through + btm) : 0; // what the hit does before the head doubling
         if (through > 0 && loc === 'head') through *= 2;
         const wounds = through > 0 ? Math.max(1, through + btm) : 0;
-        if (wounds > 0 && ablate(target, loc)) d.wear = true;
+        const spBefore = effSP(target, loc);
+        if (through > 0 && ablate(target, loc)) d.wear = true; // armor that gets punched through loses 1 SP there
         target.damage = Math.min(41, target.damage + wounds); totalWounds += wounds;
-        Object.assign(d, { sp, through, btm, wounds });
-        // 2020: a head hit doing 8+ (before doubling) kills; a limb taking more than 8 in one hit is lost (death save at Mortal 0)
-        if (undoubled >= 8 && loc === 'head') { d.note = 'Head hit of 8+ (before doubling): killed outright'; target.damage = 41; }
-        else if (wounds > 8 && loc !== 'torso' && loc !== 'head') d.note = 'Limb took more than 8: severed or crushed. Death save at Mortal 0';
-      }
+        Object.assign(d, { sp, through, btm, wounds, spAfter: effSP(target, loc) });
+        // 2020: more than 8 damage to the head in one hit kills; to a limb, it is severed (death save at Mortal 0)
+        if (wounds > 8 && loc === 'head') { d.note = 'More than 8 to the head: killed outright'; target.damage = 41; }
+        else if (wounds > 8 && loc !== 'torso') d.note = 'Limb took more than 8: severed or crushed. Death save at Mortal 0';
+        plain.push(wounds > 0 ? locName(loc) + ': ' + dmg + ' damage beat the armor (SP ' + sp + '). ' + tName + ' takes ' + wounds + ' wound' + (wounds === 1 ? '' : 's') + (d.wear ? '. Armor there drops to SP ' + d.spAfter : '') + '.' + (d.note ? ' ' + d.note + '!' : '')
+          : locName(loc) + ': ' + dmg + ' damage, but the armor (SP ' + sp + ') stopped it all.');
+      } else plain.push(locName(loc) + ': ' + dmg + ' damage (no character sheet, so nothing is marked off).');
       hitDetail.push(d);
       lines.push('Hit ' + (h + 1) + ' · ' + locName(loc) + ': ' + d.text + (target ? '  − SP ' + d.sp + (ap ? ' (AP)' : '') + (d.through > 0 && loc === 'head' ? ' → ×2 head' : '') + ' − BTM ' + (-d.btm) + ' = ' + d.wounds + ' wound' + (d.wounds === 1 ? '' : 's') + (d.wear ? ' (armor −1 SP)' : '') : '') + (d.note ? '  ⚠ ' + d.note : ''));
     }
@@ -656,7 +668,11 @@
     if (w && mag > 0) ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(attacker) });
     if (target && totalWounds > 0) ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(target) });
     const title = attacker.name + ' → ' + tName + ' · ' + wName + (mode === 'burst' ? ' (3-round burst)' : mode === 'auto' ? ' (full auto, ' + rounds + ' rounds)' : '');
-    return { ops, combat: { title, hit, hits, wounds: totalWounds, lines, attack: atk.total, dv, fumble: atk.fumble, crit: atk.crit } };
+    // the short, plain-English version at the top of the result
+    const head = atk.fumble ? 'Rolled a 1: fumble! The attack goes wrong.' : !hit ? 'Missed: rolled ' + atk.total + (melee && target ? ', ' + tName + ' dodged with ' + (atk.total - margin) : ', needed ' + dv) + '.'
+      : 'Hit! Rolled ' + atk.total + (melee && target ? ' vs dodge ' + (atk.total - margin) : ' (needed ' + dv + ')') + (called ? ', aimed at the ' + locName(called).toLowerCase() : '') + '.';
+    const tail = target && totalWounds > 0 ? (target.damage >= 41 ? tName + ' is dead.' : tName + ' is now ' + woundInfo(target.damage).label.toLowerCase() + ' (' + target.damage + '/40).') : '';
+    return { ops, combat: { title, hit, hits, wounds: totalWounds, lines, plain: [head].concat(plain, tail ? [tail] : []), attack: atk.total, dv, fumble: atk.fumble, crit: atk.crit } };
   }
 
   // ---------- journal visibility ----------
@@ -1160,5 +1176,5 @@
   }
 
   root.NCT = { uid, code, clone, roll, rollToText, STATS, SKILLS_BY_STAT, SKILL_STAT, ROLES, LOCS, weaponSkill, blankSheet, statVal, effStat, derived, woundInfo, skillTotal,
-    DEFAULT_MODS, CONDITIONS, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
+    DEFAULT_MODS, CONDITIONS, strengthBonus, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
 })(typeof window !== 'undefined' ? window : globalThis);
