@@ -6,7 +6,7 @@ const p=await c.newPage(); const errs=[]; p.on('pageerror',e=>errs.push(e.messag
 await p.goto('http://localhost:8123/'); await p.fill('#myName','DM'); await p.click('#createBtn'); await p.waitForSelector('#table:not(.hidden)');
 await p.click('#tabs button[data-tab=maps]'); await p.click('text=+ Blank grid'); await sleep(200);
 await p.click('#tabs button[data-tab=sheets]'); await p.click('text=+ New character'); await sleep(500);
-await p.click('.sheettabs button:has-text("Combat")'); await p.click('.sheet >> text=+ Add weapon'); await sleep(500);
+await p.click('.sheettabs button:has-text("Combat")'); await p.click('.sheet h3:has-text("WEAPONS") .cog').catch(()=>{}); await sleep(150); await p.click('.sheet >> text=+ Add weapon'); await sleep(500);
 await p.click('table.wt button:has-text("Attack")'); await sleep(400);
 console.log('left after attack:', await p.inputValue('table.wt tr:nth-child(2) td:nth-child(7) input'));
 await p.keyboard.press('Escape'); await p.click('#tabs button[data-tab=chat]'); await sleep(300);

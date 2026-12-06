@@ -1,0 +1,18 @@
+Light Pistol/Lt. SMG (5mm) ¦ 100 ¦ 15
+Medium Autopistol/SMG (9mm) ¦ 50 ¦ 15
+Heavy Pistol/Hvy. SMG (11mm) ¦ 50 ¦ 18
+Very Heavy Pistol (12mm) ¦ 50 ¦ 20
+Assault Rifle (5.56) ¦ 100 ¦ 40
+Shotgun (12ga) ¦ 12 ¦ 15
+20mm Cannon Round ¦ 1 ¦ 25
+Arrows (12) ¦ 12 ¦ 24
+Crossbow Bolts (12) ¦ 12 ¦ 30
+Airgun Pellets (100) ¦ 100 ¦ 6
+Needlegun Rounds (50) ¦ 50 ¦ 25
+Flamethrower Reload ¦ 1 ¦ 50
+Micro Missile Reload (4) ¦ 4 ¦ 100
+.357 Magnum (box 50) ¦ 50 ¦ 20
+.45 ACP (box 50) ¦ 50 ¦ 18
+7.62mm Rifle (box 50) ¦ 50 ¦ 35
+10mm (box 50) ¦ 50 ¦ 18
+6mm (box 50) ¦ 50 ¦ 15

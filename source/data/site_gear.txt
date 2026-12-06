@@ -1,0 +1,297 @@
+Heavy Leather Jacket ¦ Armor | SP: 4 | Torso, Arms ¦ 50
+Heavy Leather Pants ¦ Armor | SP: 4 | Legs ¦ 50
+Kevlar T-Shirt ¦ Armor | SP: 10 | Torso ¦ 90
+Kevlar Vest ¦ Armor | SP: 10 | Torso ¦ 90
+Light Armor Jacket ¦ Armor | SP: 14 | Torso, Arms ¦ 150
+Nylon Helmet ¦ Armor | SP: 14 | Head ¦ 100
+Medium Armor Jacket ¦ Armor | SP: 18 | EV: -1 | Torso, Arms ¦ 250
+Steel Helmet ¦ Armor | SP: 20 | Head ¦ 120
+Flak Vest ¦ Armor | SP: 20 | EV: -1 | Torso ¦ 200
+Flak Pants ¦ Armor | SP: 20 | EV: -1 | Legs ¦ 200
+Heavy Armor Jacket ¦ Armor | SP: 20 | EV: -2 | Torso, Arms ¦ 350
+Door Gunner Vest ¦ Armor | SP: 25 | EV: -3 | Torso ¦ 500
+Metal Gear ¦ Armor | SP: 25 | EV: -2 | Whole Body ¦ 600
+Metalgear Helmet ¦ Armor | SP: 25 | Head ¦ 150
+Dragonskin Vest ¦ Armor | SP: 30 | EV: -1 | Torso ¦ 1200
+Disposable Clothes ¦ Clothing | Body ¦ 10
+Generic Chic ¦ Clothing | Body ¦ 20
+Leisurewear ¦ Clothing | Body ¦ 50
+Businesswear ¦ Clothing | Body ¦ 100
+High Fashion ¦ Clothing | Body ¦ 500
+Urban Flash ¦ Clothing | Body ¦ 200
+Armored Trenchcoat ¦ Clothing | SP: 16 | Torso, Arms ¦ 300
+Techscanner ¦ Tools ¦ 600
+Bug Detector ¦ Tools ¦ 150
+Homing Tracer ¦ Tools ¦ 200
+Scrambler/Descrambler ¦ Tools ¦ 500
+Voice Stress Analyzer ¦ Tools ¦ 600
+Mastoid Commo ¦ Communications ¦ 100
+Binoculars ¦ Optics ¦ 20
+Binoglasses ¦ Optics | Eyes ¦ 200
+IR Goggles ¦ Optics | Eyes ¦ 250
+Light Booster Goggles ¦ Optics | Eyes ¦ 200
+Protective Goggles ¦ Optics | Eyes ¦ 20
+Thermograph Sensor ¦ Optics | Eyes ¦ 250
+Teleoptics Scope ¦ Optics ¦ 150
+Anti-Dazzle Glasses ¦ Optics | Eyes ¦ 50
+IR Flash ¦ Optics ¦ 10
+Flashlight ¦ Survival ¦ 5
+Flashtube ¦ Survival ¦ 2
+Glowstik ¦ Survival ¦ 1
+Rope (per foot) ¦ Survival ¦ 2
+Grapple Gun ¦ Survival ¦ 150
+Gas Mask ¦ Survival | Face ¦ 50
+Breathing Mask ¦ Survival | Face ¦ 30
+Handcuffs ¦ Survival ¦ 20
+Duct Tape ¦ Survival ¦ 5
+Flash Paint (per pt) ¦ Survival ¦ 10
+Flash Tape (per foot) ¦ Survival ¦ 10
+Tent (2 person) ¦ Survival ¦ 50
+Tool Kit (Basic) ¦ Tools ¦ 100
+Tool Kit (Advanced) ¦ Tools ¦ 500
+Electronics Kit ¦ Tools ¦ 100
+B&E Tools ¦ Tools ¦ 120
+Lockpick Set ¦ Tools ¦ 60
+Carjack ¦ Tools ¦ 150
+Cutting Torch ¦ Tools ¦ 40
+Chem Lab Kit ¦ Tools ¦ Portable chemistry lab for Pharmaceuticals skill. Required for drug synthesis ¦ 300
+Synthcoke ¦ Drug ¦ Stimulant. Duration 1D6+1 min. Side effects: paranoia, psychological addiction ¦ 1000
+Speedheal ¦ Drug ¦ Healing drug. +1 healing/day. Side effects: -REF 1D6/3 for 1 week ¦ 1650
+Stim ¦ Drug ¦ Stimulant. Duration 1D6+1 min. Increases endurance. Side effects: mental delusions ¦ 500
+Boost ¦ Drug ¦ INT Booster. +1 INT for 1D6+1 hours. Side effects: addiction causes screaming fits/hallucinations ¦ 600
+Syncomp ¦ Drug ¦ Antidote. Duration 1D6+1 turns. Treats nerve/biotoxins. Side effects: -1 REF per dose ¦ 650
+Endorphins (Dorph) ¦ Drug ¦ Pain Negation. Duration 1D6+1 turns. Reduces stun/shock. Side effects: nerve damage (1 in 10 lose 1 pt) ¦ 250
+Black Lace ¦ Drug ¦ Pain Negation +3. +2 CL, immune to stun/shock. Side effects: addiction causes EMP loss (cyberpsychosis risk) ¦ 650
+Smash (6-pack) ¦ Drug ¦ Euphoric. Duration 1D6+1 min. Like alcohol. Side effects: psychological addiction, suicidal when worn off ¦ 100
+Trauma Derms (5) ¦ Drug ¦ Slap patch delivery system for drugs ¦ 25
+Smartgoggles ¦ Special | Eyes ¦ Use cyberoptic options without humanity loss ¦ 200
+Pants ¦ Fashion | Legs ¦ 20
+Top ¦ Fashion | Torso ¦ 15
+Jacket ¦ Fashion | Torso ¦ 35
+Footwear ¦ Fashion | Feet ¦ 25
+Jewelry ¦ Fashion ¦ 50
+Mirrorshades ¦ Fashion | Eyes ¦ 10
+Contact Lenses ¦ Fashion | Eyes ¦ 100
+Glasses ¦ Fashion | Eyes ¦ 10
+Pocket Commo ¦ Communications ¦ 50
+Cellular Phone ¦ Communications ¦ 400
+Mini Cell Phone ¦ Communications ¦ 800
+Radio Communicator ¦ Communications ¦ 100
+Radio Scanner ¦ Communications ¦ 500
+Chemical Analyzer ¦ Surveillance ¦ 1000
+Cybermodem ¦ Surveillance ¦ 1000
+Dartgun (w/ drugs) ¦ Surveillance ¦ 20
+Tracking Device ¦ Surveillance ¦ 100
+Movement Sensor ¦ Surveillance ¦ 200
+Movie Ticket ¦ Entertainment ¦ 10
+VCR/Chip Rental ¦ Entertainment ¦ 4
+Braindance ¦ Entertainment ¦ 20
+Concert/Sports Ticket ¦ Entertainment ¦ 10
+Fast Food Meal ¦ Entertainment ¦ 5
+Restaurant Meal ¦ Entertainment ¦ 20
+Electric Guitar ¦ Entertainment ¦ 300
+Electronic Keyboard ¦ Entertainment ¦ 500
+Drum Synthesizer ¦ Entertainment ¦ 500
+Amplifier ¦ Entertainment ¦ 500
+Video/Audio Tape Player ¦ Entertainment ¦ 40
+VideoTape ¦ Entertainment ¦ 4
+Pocket TV ¦ Entertainment ¦ 80
+Digital Chip Player ¦ Entertainment ¦ 150
+Digital Music Chip ¦ Entertainment ¦ 20
+Laptop Computer ¦ Data ¦ 900
+Pocket Computer ¦ Data ¦ 100
+Cybermodem ¦ Data ¦ 2000
+Cellular Cybermodem ¦ Data ¦ 5000
+Interface Cables ¦ Data ¦ 25
+Low Impedance Cables ¦ Data ¦ 60
+Trode Set ¦ Data ¦ 20
+Keyboard ¦ Data ¦ 100
+Terminal ¦ Data ¦ 400
+Data Chip ¦ Data ¦ 10
+Logcompass ¦ Data ¦ 10
+Digital Recorder ¦ Data ¦ 300
+Digital Camera ¦ Data ¦ 150
+VideoCam ¦ Data ¦ 800
+Holo Generator ¦ Data ¦ 500
+Video Board (per sq ft) ¦ Data ¦ 100
+Keylock ¦ Security ¦ 20
+Cardlock ¦ Security ¦ 100
+Vocolock ¦ Security ¦ 200
+Line Tap ¦ Security ¦ 200
+CodeDecryptor ¦ Security ¦ 500
+VocDecryptor ¦ Security ¦ 1000
+Security Scanner ¦ Security ¦ 1500
+Poison Sniffer ¦ Security ¦ 1500
+Jamming Transmitter ¦ Security ¦ 5000
+Scanner Plate ¦ Security ¦ 5000
+Movement Sensor ¦ Security ¦ 40
+Passcard ¦ Security ¦ 10
+Tracking Device ¦ Security ¦ 1000
+Tracer Button ¦ Security ¦ 10
+Remote Sensors ¦ Security ¦ 700
+PlasKuffs ¦ Security ¦ 100
+Stripwire Binders ¦ Security ¦ 5
+Airhypo ¦ Medical ¦ 100
+Dermal Stapler ¦ Medical ¦ 1000
+Spray Skin (per can) ¦ Medical ¦ 50
+Cryotank ¦ Medical ¦ 100000
+Medkit ¦ Medical ¦ 10
+Surgical Kit ¦ Medical ¦ 400
+First Aid Kit ¦ Medical ¦ 10
+Medscanner ¦ Medical ¦ 300
+Drug Analyser ¦ Medical ¦ 75
+Clone Limb Replacement ¦ Medical ¦ 1500
+Nylon Carrybag ¦ Furnishing ¦ 5
+Sleeping Bag ¦ Furnishing ¦ 25
+Inflatable Bed ¦ Furnishing ¦ 25
+Futon ¦ Furnishing ¦ 90
+Real Wood Furniture ¦ Furnishing ¦ 200
+Synthetic Furniture ¦ Furnishing ¦ 100
+Apartment Cube ¦ Furnishing ¦ 5000
+Lamp ¦ Furnishing ¦ 20
+Cleaning Bot ¦ Furnishing ¦ 1000
+Vocal Switcher System ¦ Furnishing ¦ 100
+Food Prep (Refrigerator) ¦ Furnishing ¦ 100
+Hygiene (Bathroom) ¦ Furnishing ¦ 10
+Personal Storage ¦ Furnishing ¦ 10
+Wardrobe/Closet ¦ Furnishing ¦ 10
+Groceries (1 week) ¦ Groceries ¦ 100
+Groceries (1 month) ¦ Groceries ¦ 400
+Prepak (1 day) ¦ Groceries ¦ 10
+Kibble (1 week) ¦ Groceries ¦ 10
+Cargo Container ¦ Housing ¦ 1000
+Cube Hotel (night) ¦ Housing ¦ 20
+Corporate Conapt (month) ¦ Housing ¦ 5000
+House (Upscale, month) ¦ Housing ¦ 10000
+Tritech Echolocation Goggles ¦ Sensory | Eyes ¦ Functions as cybernetic echolocation, 0.5kg, does not require interface plugs ¦ 1500
+Stephenson Sound Optimization System ¦ Sensory ¦ Radar sensor (50m range), 3D display using echolocation, 2kg ¦ 1000
+Wutani Motion Tracker ¦ Sensory ¦ Ultrasound unit, 4kg, detects movement in 50m range ¦ 800
+Wall Speakers (pair) ¦ Sensory ¦ Handheld ultrasound motion sensors, 30m range through walls ¦ 250
+Militech Protective Headgear Insert ¦ Armor Insert | SP: 4 | Head ¦ Adds SP 4 to any hat/helmet, 0.5kg ¦ 50
+Kevlar Backpack (Light) ¦ Armor | SP: 10 | Back ¦ Provides SP 10 back protection when worn ¦ 50
+Kevlar Backpack (Heavy) ¦ Armor | SP: 18 | Back ¦ Provides SP 18 back protection when worn ¦ 100
+TechJager Air Fouler (Tear Gas) ¦ Filtration ¦ Plug-in filter for cyberoptic, filters tear gas, 6 month lifespan ¦ 550
+TechJager Air Fouler (Nerve Gas) ¦ Filtration ¦ Plug-in filter for cyberoptic, filters nerve agents, 6 month lifespan ¦ 700
+TechJager Air Fouler (Biotoxin) ¦ Filtration ¦ Plug-in filter for cyberoptic, filters biotoxins, 6 month lifespan ¦ 650
+TechJager Air Fouler (All-Purpose) ¦ Filtration ¦ Plug-in filter for cyberoptic, filters all gas types, 3 month lifespan ¦ 900
+InterFlex Cybergenics ¦ Medical ¦ External exoskeleton, +2 REF/BODY for paralyzed users, allows movement ¦ 2800
+InterFlex Prime ¦ Medical ¦ Advanced exoskeleton, +3 REF/BODY, combat capable, includes interface plugs ¦ 4400
+Bioenhancement Tablets (10 doses) ¦ Medical ¦ Enhances bioware effects, +1 to bioware bonuses for 6 hours per dose ¦ 500
+Neurochemical Memory Tabs (10) ¦ Medical ¦ Enhances memory retention, +1 INT for memorization tasks for 4 hours ¦ 200
+Pursuit Security Pressure Trigger ¦ Security ¦ Pressure-sensitive trigger for traps/alarms, 0.5kg ¦ 150
+TechJager Anti-Pursuit Liquids ¦ Vehicle Mod ¦ Oil slick/smoke screen dispenser for vehicles ¦ 300
+Militech Nano-Paper (pack 10) ¦ Data ¦ Self-destructing paper, burns to ash when triggered ¦ 50
+Biotechnica EnduroDrink (6-pack) ¦ Medical ¦ +1 Endurance for 4 hours, no crash ¦ 30
+ArmorSaver Drink (6-pack) ¦ Medical ¦ Repairs 1 SP of soft armor over 24 hours when applied ¦ 50
+Thermite-in-a-Tube ¦ Demolition ¦ Incendiary paste, burns through 2cm steel in 30 seconds ¦ 100
+Shadowdeck ¦ Netgear ¦ Concealed Net entry point, fools tracing programs, connects to cellular deck ¦ 4500
+Gloves and Goggles Interface ¦ Netgear ¦ Non-neural Net interface, -3 Interface skill, immune to Anti-Personnel programs ¦ 100
+Hot Key Keypad ¦ Netgear ¦ Macro keypad for mainframes, reduces skill penalty by 1 ¦ 100
+Whitegate Data Cache 100MU ¦ Netgear | SP: 30 ¦ Armored briefcase memory, 100MU, can load ICE ¦ 8000
+Whitegate Data Cache 200MU ¦ Netgear | SP: 30 ¦ Armored briefcase memory, 200MU, can load ICE ¦ 10500
+Whitegate Data Cache 300MU ¦ Netgear | SP: 30 ¦ Armored briefcase memory, 300MU, can load ICE ¦ 13000
+Transcriptor ¦ Netgear ¦ Voice-to-text converter for Net sessions ¦ 500
+Microtech RESIDENCE ¦ Netgear | SP: 20 ¦ AI housing unit for Guardian-class AI (max INT 6), 3 CPU, 40MU ¦ 150000
+Program: Mirror ¦ Software ¦ Anti-IC, STR 5, MU 4. Returns Hellbolts to sender ¦ 1200
+Program: Weed ¦ Software ¦ Anti-IC utility, clears data trails ¦ 800
+Program: Ninja ¦ Software ¦ Stealth program, +2 to avoid detection ¦ 1500
+Program: Red-Out ¦ Software ¦ Anti-Personnel, causes temporary blindness ¦ 2000
+Program: Audio Virus ¦ Software ¦ Anti-Personnel, 120dB sound attack, target loses 1D10 REF, -2 INT ¦ 8000
+Program: Translator 2000 ¦ Software ¦ Real-time language translation in Net ¦ 600
+Program: DeckShield One ¦ Software ¦ Defensive, +3 to deck Code Wall STR ¦ 400
+Program: Igor ¦ Software ¦ AI utility, INT 5 netrunner replacement, follows specific orders ¦ 4800
+Program: Guest Book ¦ Software ¦ Utility, logs all icons passing within 2 grid squares ¦ 200
+Program: A Pictures Worth ¦ Software ¦ Encryption, hides data inside virtual images ¦ 1200
+Program: Superballs ¦ Software ¦ Distraction, -3 initiative to targets who fail INT+Interface 15+ roll ¦ 600
+Program: Swarm ¦ Software ¦ Anti-IC/Anti-System, duplicates itself each round in target CPU ¦ 3000
+Program: Grid Wave ¦ Software ¦ Anti-System, attacks I-G Algorithms, 10 square radius destruction ¦ 20000
+Program: Scribe ¦ Software ¦ Anti-IC/Utility, freezes and copies target programs ¦ 5000
+Synth-Plasma Base ¦ Ingredient ¦ Base component for healing drugs ¦ 50
+Growth Factors ¦ Ingredient ¦ Accelerates tissue regeneration ¦ 100
+Stabilizer ¦ Ingredient ¦ Prevents chemical degradation ¦ 25
+Amphetamine Base ¦ Ingredient ¦ Stimulant precursor ¦ 20
+Caffeine Extract ¦ Ingredient ¦ Mild stimulant additive ¦ 5
+Binder ¦ Ingredient ¦ Holds pill/patch together ¦ 10
+Adrenaline Synth ¦ Ingredient ¦ Synthetic adrenaline compound ¦ 75
+Neural Booster ¦ Ingredient ¦ Enhances neural activity ¦ 100
+Endorphin Base ¦ Ingredient ¦ Pain suppression compound ¦ 40
+Delivery Agent ¦ Ingredient ¦ Transdermal delivery system ¦ 20
+Combat Drug Base ¦ Ingredient ¦ Military-grade stimulant base ¦ 150
+Neural Accelerant ¦ Ingredient ¦ Speeds neural transmission ¦ 200
+Psycho-Active Compound ¦ Ingredient ¦ Affects mental state - controlled ¦ 100
+Testosterone Synth ¦ Ingredient ¦ Synthetic hormone ¦ 80
+Aggression Catalyst ¦ Ingredient ¦ Triggers aggressive response ¦ 120
+Stimulant Base ¦ Ingredient ¦ General stimulant precursor ¦ 60
+Euphoric Agent ¦ Ingredient ¦ Creates feelings of wellbeing ¦ 80
+Coagulant ¦ Ingredient ¦ Blood clotting agent ¦ 30
+Antiseptic Gel ¦ Ingredient ¦ Prevents infection ¦ 20
+Adhesive Matrix ¦ Ingredient ¦ Medical-grade adhesive ¦ 15
+Antibiotic Culture ¦ Ingredient ¦ Antibiotic bacteria source ¦ 25
+Growth Medium ¦ Ingredient ¦ Nutrient solution for cultures ¦ 15
+Barbiturate Base ¦ Ingredient ¦ Sedative compound ¦ 30
+Chelating Agent ¦ Ingredient ¦ Binds to toxins for removal ¦ 100
+Detox Compound ¦ Ingredient ¦ Neutralizes poisons ¦ 150
+Opioid Synth ¦ Ingredient ¦ Synthetic pain killer - controlled ¦ 100
+Time-Release Binder ¦ Ingredient ¦ Slow-release delivery system ¦ 50
+Military Stimulant Base ¦ Ingredient ¦ Top-grade combat stim base ¦ 300
+Neural Enhancer ¦ Ingredient ¦ Boosts cognitive function ¦ 200
+Metal Pipe ¦ Ingredient ¦ Basic metal tubing ¦ 5
+Gunpowder (100g) ¦ Ingredient ¦ Black powder explosive ¦ 20
+Detonator (simple) ¦ Ingredient ¦ Basic detonation device ¦ 50
+Grenade Casing ¦ Ingredient ¦ Empty grenade shell ¦ 30
+C-4 Charge (50g) ¦ Ingredient ¦ Plastic explosive ¦ 75
+Fragmentation Sleeve ¦ Ingredient ¦ Shrapnel layer for grenades ¦ 40
+Detonator ¦ Ingredient ¦ Standard detonation device ¦ 50
+RDX Compound (500g) ¦ Ingredient ¦ Military explosive compound ¦ 200
+Plasticizer (100ml) ¦ Ingredient ¦ Makes explosives malleable ¦ 50
+Stabilizer Compound (50g) ¦ Ingredient ¦ Prevents premature detonation ¦ 30
+C-6 Plastic (500g) ¦ Ingredient ¦ Advanced plastic explosive ¦ 250
+Copper Cone ¦ Ingredient ¦ For shaped charge penetration ¦ 100
+Shaped Housing ¦ Ingredient ¦ Directs explosive force ¦ 75
+Explosive Strip ¦ Ingredient ¦ Linear cutting charge ¦ 100
+Adhesive Backing ¦ Ingredient ¦ For attaching charges ¦ 30
+Timer Circuit ¦ Ingredient ¦ Programmable timing device ¦ 40
+Detonator Cap ¦ Ingredient ¦ Initiates main charge ¦ 30
+Battery ¦ Ingredient ¦ Power source ¦ 10
+Radio Receiver ¦ Ingredient ¦ Remote trigger receiver ¦ 60
+Transmitter ¦ Ingredient ¦ Remote trigger transmitter ¦ 50
+Magnesium Powder (50g) ¦ Ingredient ¦ Flashbang material ¦ 25
+Sound Charge ¦ Ingredient ¦ Concussive audio device ¦ 40
+Smoke Compound (100g) ¦ Ingredient ¦ Dense smoke material ¦ 20
+Igniter ¦ Ingredient ¦ Starts combustion ¦ 15
+Thermite Powder (200g) ¦ Ingredient ¦ Incendiary material ¦ 80
+Container ¦ Ingredient ¦ Generic holding vessel ¦ 10
+Capacitor Bank ¦ Ingredient ¦ Stores electrical charge ¦ 200
+Copper Coil ¦ Ingredient ¦ Generates EM field ¦ 75
+Explosive Charge ¦ Ingredient ¦ General explosive unit ¦ 100
+EMP Housing ¦ Ingredient ¦ Contains EMP pulse ¦ 150
+Pressure Plate ¦ Ingredient ¦ Trigger mechanism ¦ 50
+Mine Casing ¦ Ingredient ¦ Landmine shell ¦ 40
+Shrapnel ¦ Ingredient ¦ Metal fragments for mines ¦ 20
+Grip Materials ¦ Ingredient ¦ Custom grip materials ¦ 30
+Adhesive ¦ Ingredient ¦ Industrial bonding agent ¦ 5
+Barrel Steel ¦ Ingredient ¦ High-grade barrel material ¦ 100
+Baffle Material ¦ Ingredient ¦ Sound suppression material ¦ 50
+Outer Tube ¦ Ingredient ¦ Suppressor housing ¦ 30
+Thread Adapter ¦ Ingredient ¦ Barrel attachment ¦ 20
+Precision Springs ¦ Ingredient ¦ Trigger mechanism springs ¦ 40
+Trigger Assembly ¦ Ingredient ¦ Complete trigger unit ¦ 30
+Targeting CPU ¦ Ingredient ¦ Smartgun processor ¦ 200
+Interface Cable ¦ Ingredient ¦ Neural link cable ¦ 50
+Sensor Suite ¦ Ingredient ¦ Targeting sensors ¦ 100
+Circuit Board ¦ Ingredient ¦ Basic PCB ¦ 25
+RF Scanner ¦ Ingredient ¦ Radio frequency detector ¦ 100
+Display ¦ Ingredient ¦ Small LCD/LED display ¦ 30
+Microphone ¦ Ingredient ¦ Audio input device ¦ 15
+Transmitter Module ¦ Ingredient ¦ Wireless transmitter ¦ 40
+GPS Module ¦ Ingredient ¦ Location tracking chip ¦ 60
+Signal Generator ¦ Ingredient ¦ Creates jamming signals ¦ 150
+Amplifier ¦ Ingredient ¦ Signal amplifier ¦ 75
+Bypass Circuit ¦ Ingredient ¦ Lock bypass electronics ¦ 100
+Probe Set ¦ Ingredient ¦ Electronic probes ¦ 50
+Video Processor ¦ Ingredient ¦ Video looping/editing chip ¦ 125
+Motion Sensor ¦ Ingredient ¦ PIR motion detector ¦ 40
+Tripwire ¦ Ingredient ¦ Physical trigger wire ¦ 10
+Alarm Buzzer ¦ Ingredient ¦ Audio alarm device ¦ 15
+Voice Chip ¦ Ingredient ¦ Voice modulation processor ¦ 100
+Encryption Chip ¦ Ingredient ¦ Communication encryption ¦ 150

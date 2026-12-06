@@ -1,0 +1,40 @@
+Housing ¦ Cube Hotel ¦ Coffin-sized sleeping pod ¦ 300 ¦ 30
+Housing ¦ Apartment (Combat Zone) ¦ Basic apartment in dangerous area ¦ 500 ¦ 30
+Housing ¦ Apartment (Standard) ¦ Standard Night City apartment ¦ 1000 ¦ 30
+Housing ¦ Condo (Nice) ¦ Upscale living quarters ¦ 3000 ¦ 30
+Housing ¦ Corporate Conapt ¦ Luxury corporate housing ¦ 5000 ¦ 30
+Housing ¦ House (Upscale) ¦ High-end residential ¦ 10000 ¦ 30
+Housing ¦ Utilities ¦ Power, water, basic services ¦ 100 ¦ 30
+Housing ¦ Coffin Hotel (nightly) ¦ Capsule pod per night ¦ 20 ¦ 1
+Housing ¦ Hotel Room (nightly) ¦ Standard hotel room per night ¦ 100 ¦ 1
+Food ¦ Kibble Diet ¦ Synthetic protein slurry - barely edible ¦ 50 ¦ 30
+Food ¦ Prepak Meals ¦ Pre-packaged processed food ¦ 150 ¦ 30
+Food ¦ Good Meals ¦ Real food, decent quality ¦ 200 ¦ 30
+Food ¦ Fine Dining ¦ Restaurant quality meals daily ¦ 600 ¦ 30
+Cyberware ¦ Basic Cyber Maintenance ¦ Basic tuning and upkeep for cyberware ¦ 100 ¦ 30
+Cyberware ¦ Standard Cyber Maintenance ¦ Regular maintenance for moderate cyber ¦ 300 ¦ 30
+Cyberware ¦ Heavy Cyber Maintenance ¦ Full-body cyborg upkeep ¦ 600 ¦ 30
+Cyberware ¦ Borgware Maintenance ¦ Extensive cybernetics maintenance ¦ 1500 ¦ 30
+Vehicle ¦ Motorcycle Upkeep ¦ Fuel, maintenance, parking ¦ 100 ¦ 30
+Vehicle ¦ Car Upkeep ¦ Fuel, maintenance, parking ¦ 250 ¦ 30
+Vehicle ¦ Luxury Vehicle Upkeep ¦ Premium fuel, detailing, secure parking ¦ 500 ¦ 30
+Vehicle ¦ AV Maintenance ¦ Aerodyne fuel and maintenance ¦ 2000 ¦ 30
+Comms ¦ Standard Phone Service ¦ Landline phone service ¦ 30 ¦ 30
+Comms ¦ Cell Phone Service ¦ Mobile cellular service ¦ 100 ¦ 30
+Comms ¦ Basic Agent Plan ¦ Basic cellular service ¦ 50 ¦ 30
+Comms ¦ Premium Net Access ¦ High-speed NET access ¦ 200 ¦ 30
+Comms ¦ Secure Comms Package ¦ Encrypted, untraceable communications ¦ 500 ¦ 30
+Comms ¦ Cable TV ¦ Basic cable television ¦ 40 ¦ 30
+Comms ¦ CredChip Account ¦ Electronic banking service ¦ 20 ¦ 30
+Medical ¦ Health Insurance Plan ¦ Basic medical coverage ¦ 1000 ¦ 30
+Medical ¦ Street Doc Retainer ¦ On-call ripperdoc service ¦ 200 ¦ 30
+Medical ¦ Basic Trauma Team ¦ Standard extraction service ¦ 500 ¦ 30
+Medical ¦ Premium Trauma Team ¦ Priority AV extraction ¦ 2500 ¦ 30
+Medical ¦ Executive Trauma Team ¦ Instant response, best care ¦ 5000 ¦ 30
+Security ¦ Alarm System ¦ Basic home security ¦ 50 ¦ 30
+Security ¦ Armed Response ¦ Private security on call ¦ 200 ¦ 30
+Security ¦ Bodyguard Service ¦ Personal protection ¦ 1000 ¦ 30
+Lifestyle ¦ Gym Membership ¦ Stay in shape ¦ 50 ¦ 30
+Lifestyle ¦ Club Membership ¦ Afterlife, Lizzie's, etc. ¦ 200 ¦ 30
+Lifestyle ¦ Fixer Retainer ¦ Priority access to jobs ¦ 500 ¦ 30
+Lifestyle ¦ Legal Retainer ¦ Lawyer on call ¦ 300 ¦ 30

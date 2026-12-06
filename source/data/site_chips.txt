@@ -1,0 +1,61 @@
+Personal Grooming ¦ MRAM ¦ ATTR ¦ 100
+Wardrobe & Style ¦ MRAM ¦ ATTR ¦ 100
+Swimming ¦ APTR ¦ BODY ¦ 100
+Accounting ¦ MRAM ¦ INT ¦ 150
+Anthropology ¦ MRAM ¦ INT ¦ 150
+Biology ¦ MRAM ¦ INT ¦ 150
+Botany ¦ MRAM ¦ INT ¦ 150
+Chemistry ¦ MRAM ¦ INT ¦ 150
+Education & Gen.Know ¦ MRAM ¦ INT ¦ 200
+Expert (pick subject) ¦ MRAM ¦ INT ¦ 200
+Geology ¦ MRAM ¦ INT ¦ 150
+History ¦ MRAM ¦ INT ¦ 150
+Know Language (choose language) ¦ MRAM ¦ INT ¦ 200
+Mathematics ¦ MRAM ¦ INT ¦ 200
+Physics ¦ MRAM ¦ INT ¦ 200
+Programming ¦ MRAM ¦ INT ¦ 300
+Stock Market ¦ MRAM ¦ INT ¦ 200
+Wilderness Survival ¦ MRAM ¦ INT ¦ 200
+Zoology ¦ MRAM ¦ INT ¦ 150
+Daytimer Chip (scheduling/calendar) ¦ MRAM ¦ INT ¦ 150
+Archery ¦ APTR ¦ REF ¦ 300
+Dance ¦ APTR ¦ REF ¦ 150
+Driving ¦ APTR ¦ REF ¦ 150
+Fencing ¦ APTR ¦ REF ¦ 300
+Handgun ¦ APTR ¦ REF ¦ 300
+Heavy Weapons ¦ APTR ¦ REF ¦ 400
+Martial Art (choose type) ¦ APTR ¦ REF ¦ 350
+Melee ¦ APTR ¦ REF ¦ 150
+Motorcycle ¦ APTR ¦ REF ¦ 150
+Operate Hvy. Machinery ¦ APTR ¦ REF ¦ 200
+Pilot (Gyro) ¦ APTR ¦ REF ¦ 300
+Pilot (Fixed Wing) ¦ APTR ¦ REF ¦ 300
+Pilot (Dirigible) ¦ APTR ¦ REF ¦ 300
+Pilot (Vect.Thrust) ¦ APTR ¦ REF ¦ 350
+Rifle ¦ APTR ¦ REF ¦ 300
+Submachinegun ¦ APTR ¦ REF ¦ 300
+Aero Tech ¦ APTR ¦ TECH ¦ 250
+AV Tech ¦ APTR ¦ TECH ¦ 300
+Basic Tech ¦ APTR ¦ TECH ¦ 200
+Cryotank Operation ¦ APTR ¦ TECH ¦ 150
+Cyberdeck Design ¦ APTR ¦ TECH ¦ 200
+CyberTech ¦ APTR ¦ TECH ¦ 300
+Demolitions ¦ APTR ¦ TECH ¦ 200
+Disguise ¦ APTR ¦ TECH ¦ 150
+Electronics ¦ APTR ¦ TECH ¦ 150
+Elect. Security ¦ APTR ¦ TECH ¦ 200
+First Aid ¦ APTR ¦ TECH ¦ 200
+Forgery ¦ APTR ¦ TECH ¦ 200
+Gyro Tech ¦ APTR ¦ TECH ¦ 300
+Pharmaceuticals ¦ APTR ¦ TECH ¦ 200
+Pick Lock ¦ APTR ¦ TECH ¦ 150
+Pick Pocket ¦ APTR ¦ TECH ¦ 150
+Play Instrument ¦ APTR ¦ TECH ¦ 150
+Weaponsmith ¦ APTR ¦ TECH ¦ 200
+Cyber-Detection Computer ¦ SPECIAL ¦ - ¦ 3000
+Shape Recognition Chipware ¦ SPECIAL ¦ - ¦ 500
+Facedown Chip ¦ SPECIAL ¦ COOL ¦ 150
+Dream Suppressant Chip ¦ SPECIAL ¦ - ¦ 300
+Home Chip ¦ SPECIAL ¦ - ¦ 940
+ChipLok ¦ SPECIAL ¦ - ¦ 150
+Speedreading Chip ¦ SPECIAL ¦ INT ¦ 250

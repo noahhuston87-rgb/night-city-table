@@ -1,0 +1,202 @@
+Fashionware ¦ Biomonitor ¦ BIO ¦ +2 to Resist Torture & Drugs ¦ 100 ¦ 1 ¦ N ¦ BODY
+Fashionware ¦ Skinwatch ¦ SWTC ¦ Subdermal timepiece ¦ 100 ¦ 1 ¦ N ¦ BODY
+Fashionware ¦ Light Tattoo ¦ LT ¦ Decorative tattoo (1-20eb range) ¦ 20 ¦ 1 ¦ N ¦ BODY
+Fashionware ¦ Shift-tacts ¦ SHF ¦ Color changing contact lenses (1-200eb) ¦ 200 ¦ 1 ¦ N ¦ EYES
+Fashionware ¦ ChemSkins ¦ CSK ¦ Color/pattern changing skin tints ¦ 200 ¦ 2 ¦ N ¦ BODY
+Fashionware ¦ Synthskins ¦ SYN ¦ Color/pattern changing artificial skin ¦ 400 ¦ 4 ¦ N ¦ BODY
+Fashionware ¦ Techhair ¦ TEH ¦ Color/light emitting artificial hair (1-200eb) ¦ 1200 ¦ 2 ¦ M ¦ HEAD
+Fashionware ¦ Nu-Tek TV-Skin ¦ TVS ¦ Body becomes video display surface ¦ 600 ¦ 5 ¦ M ¦ BODY
+Fashionware ¦ Logo-Line Tattoos ¦ LLT ¦ Light tattoos with licensed corporate logos (10-200eb range) ¦ 200 ¦ 1 ¦ N ¦ BODY
+Neuralware ¦ Neural Processor ¦ PROC ¦ Basic processor - MUST HAVE FOR ALL NEURAL SYSTEMS ¦ 1000 ¦ 4 ¦ M ¦ HEAD
+Neuralware ¦ Kerenzikov Boosterware ¦ RFB ¦ Adds +1 to Initiative rolls for every level bought ¦ 500 ¦ 4 ¦ N ¦ HEAD
+Neuralware ¦ Speedware (Sandevistan) ¦ SW ¦ Adds +3 to Initiative rolls for 5 turns ¦ 1600 ¦ 2 ¦ N ¦ HEAD
+Neuralware ¦ Tactile Boost ¦ TB ¦ Increased sensitivity. +2 on any touch Awareness check ¦ 100 ¦ 2 ¦ N ¦ HEAD
+Neuralware ¦ Olfactory Boost ¦ OLF ¦ Increase Awareness via smell by +2. Allows scent tracking ¦ 100 ¦ 2 ¦ N ¦ HEAD
+Neuralware ¦ Pain Editor ¦ TE ¦ Tunes out hot, cold, pain ¦ 200 ¦ 4 ¦ N ¦ HEAD
+Neuralware ¦ Cybermoden Link ¦ PE ¦ Allows direct connection to a cybermodem ¦ 100 ¦ 1 ¦ N ¦ HEAD
+Neuralware ¦ Vehicle Link ¦ VLNK ¦ For direct vehicle operation only ¦ 100 ¦ 3 ¦ N ¦ HEAD
+Neuralware ¦ Smartgun Link ¦ WLNK ¦ For direct smartweapon operation only ¦ 100 ¦ 2 ¦ N ¦ HEAD
+Neuralware ¦ Machine/Tech Link ¦ MLNK ¦ Allows control of autofactories, large & small machines ¦ 100 ¦ 2 ¦ N ¦ HEAD
+Neuralware ¦ DataTerm Link ¦ DLNK ¦ Allows downloading from DataTerms to internal memory ¦ 100 ¦ 2 ¦ N ¦ HEAD
+Neuralware ¦ Interface Plugs ¦ PLG ¦ Allows direct connection to smart weapons, vehicles ¦ 200 ¦ 2 ¦ M ¦ HEAD
+Neuralware ¦ Reflex Chips ¦ APTR ¦ Chips reflex based skills, Tech Skills requiring manipulation (varies) ¦ 0 ¦ 0 ¦ - ¦ HEAD
+Neuralware ¦ Memory Chips ¦ MRAM ¦ Chips INT and other cognitive skills, databases (varies) ¦ 0 ¦ 0 ¦ - ¦ HEAD
+Neuralware ¦ Chipware Socket ¦ CHIP ¦ Allows up to 10 chips to be loaded ¦ 200 ¦ 2 ¦ N ¦ HEAD
+Neuralware ¦ Echolocation Coprocessor ¦ ECHO ¦ 3D spatial imaging, -1/-2 Awareness penalty when active ¦ 800 ¦ 2 ¦ M ¦ HEAD
+Implants ¦ Nasal Filters ¦ NF ¦ Stops toxic gases, fumes. 70% effective ¦ 60 ¦ 2 ¦ M ¦ HEAD
+Implants ¦ Gills ¦ GL ¦ Water breathing system, good for 4 hours ¦ 400 ¦ 6 ¦ MA ¦ TORSO
+Implants ¦ Independent Air Supply ¦ IA ¦ Good for 25 minutes ¦ 300 ¦ 4 ¦ MA ¦ TORSO
+Implants ¦ Mr Studd Sexual Implant ¦ MS ¦ All night, every night ¦ 300 ¦ 4 ¦ MA ¦ BODY
+Implants ¦ Contraceptive Implant ¦ CI ¦ Good for 5 years. 98% effective ¦ 100 ¦ 1 ¦ N ¦ BODY
+Implants ¦ SubDermal Pocket ¦ PKT ¦ 2"x4" space with Realskinn zipper ¦ 200 ¦ 4 ¦ M ¦ BODY
+Implants ¦ Adrenal Booster ¦ ADB ¦ Boosts REF by +1 for 1D6+2 turns, 3x per day ¦ 400 ¦ 4 ¦ CR ¦ TORSO
+Implants ¦ Subdermal Armor ¦ SDA ¦ Armors torso to SP 18 ¦ 1200 ¦ 4 ¦ CR ¦ TORSO
+Implants ¦ Motion Detector ¦ MD ¦ Detects motion in a 20sq/m area. 70% effectiveness ¦ 200 ¦ 4 ¦ M ¦ BODY
+Implants ¦ Digital Recorder ¦ DGR ¦ 2 hrs storage from any digital source ¦ 200 ¦ 2 ¦ M ¦ HEAD
+Implants ¦ Audio/Video Tape Recorder ¦ AVR ¦ 2 hrs storage from video, audio links ¦ 300 ¦ 2 ¦ M ¦ HEAD
+Implants ¦ Radar Sensor ¦ RA ¦ 100m range radar. Must have cyberoptic. 70% effective ¦ 200 ¦ 2 ¦ M ¦ HEAD
+Implants ¦ Sonar Implant ¦ SN ¦ 50m range sonar. For water only. 70% effective ¦ 300 ¦ 2 ¦ M ¦ HEAD
+Implants ¦ Radiation Detector ¦ RAD ¦ 10m range. 80% detection effectiveness ¦ 200 ¦ 2 ¦ M ¦ BODY
+Implants ¦ Chemical Analyser ¦ CH ¦ 5m range. 70% effectiveness ¦ 200 ¦ 2 ¦ M ¦ BODY
+Implants ¦ Voice Synthesizer ¦ VS ¦ Can mimic any recorded sound (60%), up to 10 sounds ¦ 600 ¦ 4 ¦ M ¦ HEAD
+Implants ¦ AudioVox ¦ LS ¦ Vocal synthesizer for special effects. +2 to Performance ¦ 700 ¦ 4 ¦ M ¦ HEAD
+Implants ¦ Taste Boost ¦ TBST ¦ +2 Awareness for taste-based detection, useful for detecting poisons ¦ 300 ¦ 1 ¦ N ¦ HEAD
+Bioware ¦ Grafted Muscle ¦ GR ¦ Up to +2 increase to Body Type (per point) ¦ 1000 ¦ 4 ¦ MA ¦ BODY
+Bioware ¦ Muscle and Bone Lace ¦ MBL ¦ Raises Body Type by +2 ¦ 1500 ¦ 2 ¦ N ¦ BODY
+Bioware ¦ Skin Weave ¦ SKW ¦ Armors body to SP 12 ¦ 2000 ¦ 4 ¦ N ¦ BODY
+Bioware ¦ Enhanced Antibodies ¦ EA ¦ Improve Healing by +1 points per day ¦ 3000 ¦ 2 ¦ N ¦ BODY
+Bioware ¦ Toxin Binders ¦ TBN ¦ Improve Poison, Drug Saves by +4 ¦ 3000 ¦ 2 ¦ N ¦ BODY
+Bioware ¦ Nanosurgeons ¦ NSR ¦ Doubles healing rate ¦ 6000 ¦ 2 ¦ N ¦ BODY
+Bioware ¦ TuffBone Alpha ¦ TBA ¦ +1 BODY for STR feats, lifting, BTM vs melee. +5% weight ¦ 1300 ¦ 3 ¦ M ¦ BODY
+Bioware ¦ TuffBone Beta ¦ TBB ¦ +2 BODY (STR feats), -1 ATTR, +10% weight ¦ 2800 ¦ 4 ¦ M ¦ BODY
+Bioware ¦ Advanced Muscle/Bone Lace +1 ¦ AMBL1 ¦ +1 BODY ¦ 1000 ¦ 3 ¦ M ¦ BODY
+Bioware ¦ Advanced Muscle/Bone Lace +2 ¦ AMBL2 ¦ +2 BODY ¦ 1500 ¦ 4 ¦ M ¦ BODY
+Bioware ¦ Advanced Muscle/Bone Lace +3 ¦ AMBL3 ¦ +3 BODY ¦ 3000 ¦ 5 ¦ M ¦ BODY
+Bioware ¦ Metaheme Hemological ¦ META ¦ +1 MA equivalent, +1 Endurance, +4 min breath holding ¦ 1300 ¦ 3 ¦ M ¦ BODY
+Bioware ¦ Neo Appendix ¦ NAPP ¦ Digest cellulose, +2 Wilderness Survival (food) ¦ 500 ¦ 3 ¦ MA ¦ BODY
+Bioware ¦ Neo Lungs ¦ NLNG ¦ Hold breath 2x (10-25 min), breathe at half rate, run 2x without fatigue ¦ 1000 ¦ 4 ¦ CR ¦ TORSO
+Bioware ¦ Neural Bridge ¦ NBRG ¦ Ambidexterity. -3 penalty for both hands still applies ¦ 600 ¦ 5 ¦ MA ¦ HEAD
+Bioware ¦ Circulatory Sphincters ¦ CSPH ¦ +2 Stun/Shock saves, auto-prevents blood loss at Serious+ wounds ¦ 3200 ¦ 4 ¦ MA ¦ BODY
+Bioware ¦ Poison Glands (Teeth) ¦ PGLT ¦ Snake-like poison fangs. Hallucinogen/nausea/biotoxin ¦ 1000 ¦ 10 ¦ MA ¦ HEAD
+Bioware ¦ Poison Glands (Hands) ¦ PGLH ¦ Coat rippers/wolvers with poison ¦ 1100 ¦ 8 ¦ MA ¦ HANDS
+Bioware ¦ Tailored Pheromones (Love) ¦ TPHL ¦ +1 Seduction for specified sex ¦ 1000 ¦ 3 ¦ CR ¦ BODY
+Bioware ¦ Tailored Pheromones (Gullibility) ¦ TPHG ¦ +1 Fast Talk/Persuasion ¦ 2000 ¦ 3 ¦ CR ¦ BODY
+Bioware ¦ Tailored Pheromones (Confusion) ¦ TPHC ¦ -1 INT and Initiative to targets within 1m ¦ 2500 ¦ 3 ¦ CR ¦ BODY
+Bioware ¦ Kaloric Secondary Gut ¦ KSG ¦ Store 2-day food supply, releases when blood sugar drops ¦ 130 ¦ 3 ¦ MA ¦ BODY
+Bioware ¦ Freezeban Bioconstruct ¦ FRZ ¦ Immunity to frostbite, +1 Wilderness/Endurance below 10°C, +3 cryosleep ¦ 650 ¦ 3 ¦ MA ¦ BODY
+Bioware ¦ QuickClot Hemofibrinic Nodes ¦ QCL ¦ Wounds treated as one level less severe. 1/10 stroke/heart attack risk ¦ 1000 ¦ 4 ¦ MA ¦ BODY
+Bioware ¦ Flashlite Implant ¦ FLSH ¦ Bioluminescent skin patch, ~1m glow range ¦ 290 ¦ 2 ¦ M ¦ BODY
+Bioware ¦ Toxin Screen ¦ TXSC ¦ Detects oral poisons (1-9 on D10), triggers vomiting ¦ 3400 ¦ 3 ¦ MA ¦ BODY
+Bioware ¦ Ileocecal Siphon ¦ ICS ¦ Recycles 60% water from waste, survive 24hrs arid conditions ¦ 500 ¦ 3 ¦ MA ¦ BODY
+Bioware ¦ OTEC Nitrogen Binders ¦ ONB ¦ Prevents decompression sickness ¦ 1400 ¦ 2 ¦ M ¦ BODY
+Bioware ¦ Sunblocker ¦ SUNB ¦ Complete UV protection, no sunburn ¦ 250 ¦ 1 ¦ M ¦ BODY
+Bioware ¦ Vein Clips ¦ VCLP ¦ +2 to Death Saves ¦ 700 ¦ 4 ¦ MA ¦ BODY
+Bioware ¦ Variable-Chambered Heart ¦ VCH ¦ Double breath holding (10-20 min), +1 Endurance ¦ 450 ¦ 3 ¦ N ¦ TORSO
+Cyberweapons ¦ Scratchers ¦ SCR ¦ Body Weapon (hands). 1D6/2 damage ¦ 100 ¦ 4 ¦ N ¦ HANDS
+Cyberweapons ¦ Implanted Fangs (Vampires) ¦ VAM ¦ Body Weapon (mouth). 1D6/3 damage ¦ 200 ¦ 6 ¦ N ¦ HEAD
+Cyberweapons ¦ Rippers ¦ RIP ¦ Body Weapon (hands). 1D6+3 damage (AP=knife) ¦ 400 ¦ 6 ¦ M ¦ HANDS
+Cyberweapons ¦ Wolvers ¦ WLV ¦ Body Weapon (hands). 3D6 damage (AP=knife) ¦ 600 ¦ 7 ¦ M ¦ HANDS
+Cyberweapons ¦ Big Knucks ¦ BGN ¦ Body Weapon (hands). 1D6+2 damage ¦ 500 ¦ 6 ¦ M ¦ HANDS
+Cyberweapons ¦ Slice N' Dice ¦ SND ¦ Body Weapon (hands). 2D6 damage ¦ 700 ¦ 6 ¦ M ¦ HANDS
+Cyberweapons ¦ Cybersnake ¦ CSN ¦ Cyberweapon, self controlling. 1D6 damage ¦ 1200 ¦ 8 ¦ MA ¦ BODY
+Cyberweapons ¦ Dynalar NewTeeth ¦ DNTT ¦ Sharp ceramic teeth fused to skull, 1-2 damage ¦ 200 ¦ 3 ¦ M ¦ HEAD
+Cyberweapons ¦ Dynalar PowerJaw ¦ DPJW ¦ +2 bite damage ¦ 100 ¦ 2 ¦ MA ¦ HEAD
+Cyberweapons ¦ NovelTech BigRipp ¦ BGRP ¦ 14" triangular blade, 2D6 AP damage ¦ 1200 ¦ 4 ¦ MA ¦ HANDS
+Cyberweapons ¦ High Five ¦ HI5 ¦ Wrist weapon chamber, 12ga shotshell or .177 round, point-blank on H-t-H ¦ 800 ¦ 3 ¦ M ¦ ARMS
+Cyberweapons ¦ Blitzkrieg Arc-Thrower ¦ BLTZ ¦ 3D6 damage (1/2 real, 1/2 stun), 10m range, defeats non-MetalGear armor ¦ 1050 ¦ 7 ¦ M ¦ ARMS
+Cyberweapons ¦ Stinger ¦ STNG ¦ Hypodermic needle in finger, 3-dose reservoir ¦ 400 ¦ 1 ¦ N ¦ HANDS
+Cyberoptics ¦ Basic Cyberoptic ¦ OPT ¦ Basic eye module (add up to 4 options per eye) ¦ 500 ¦ 4 ¦ MA ¦ EYES
+Cyberoptics ¦ Color Shift ¦ CF ¦ Allows color changes, special fashion effects ¦ 300 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Image Enhancement ¦ IE ¦ +2 Awareness when using visual search ¦ 300 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Targeting Scope ¦ TA ¦ +1 on all smartgun attacks ¦ 400 ¦ 2 ¦ N ¦ EYES
+Cyberoptics ¦ Times Square Marquee ¦ TS ¦ LED Screen in vision field for messages ¦ 300 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Teleoptics ¦ TE ¦ Telescope ability to 20x ¦ 150 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Micro-optics ¦ ME ¦ Microscope ¦ 150 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Anti Dazzle ¦ AD ¦ Immune to flash, laser blinding ¦ 200 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Low Lite ¦ LL ¦ See in dim light, almost total darkness ¦ 200 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Thermograph Sensor ¦ TH ¦ See heat patterns, temperature readings ¦ 200 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Infrared ¦ IR ¦ See in total darkness, using heat emissions ¦ 200 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Ultraviolet ¦ UV ¦ See in darkness, using UV flash ¦ 200 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ MicroVideo Optic ¦ MV ¦ Video record up to 20min (takes 2 option spaces) ¦ 300 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Digital Camera ¦ DC ¦ Digital Camera, shoots up to 20 images (as 2 options) ¦ 300 ¦ 1 ¦ N ¦ EYES
+Cyberoptics ¦ Dartgun ¦ DE ¦ Poison weapon (takes 3 option spaces). Holds 1 dart ¦ 200 ¦ 2 ¦ N ¦ EYES
+Cyberoptics ¦ Soviet Cyberoptic ¦ SOPT ¦ 1 option slot only, poor quality, 5% malfunction ¦ 100 ¦ 10 ¦ MA ¦ EYES
+Cyberoptics ¦ Kiroshi MonoVision ¦ MONO ¦ Single wide-angle cyberoptic, 6 option slots, 180° vision, +1 Awareness, +1 Initiative in ambush ¦ 650 ¦ 10 ¦ MA ¦ EYES
+Cyberoptics ¦ Double-Slit Pupils ¦ DSP ¦ See through air-water boundary clearly ¦ 200 ¦ 1 ¦ N ¦ EYES
+Cyberaudio ¦ Basic Cyberaudio ¦ AUD ¦ Basic hearing module. No option limit ¦ 500 ¦ 4 ¦ M ¦ HEAD
+Cyberaudio ¦ Amplified Hearing ¦ AH ¦ +1 Awareness when using auditory cues ¦ 200 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Radio Link ¦ RL ¦ Radio communication up to 1 mile ¦ 100 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Phone Splice ¦ PS ¦ Full Cellular communication (large city only) ¦ 150 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Scrambler ¦ SC ¦ Cannot overhear communications w/o descrambler ¦ 100 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Bug Detector ¦ BD ¦ Detect taps, bugs up to 3m. 60% effective ¦ 200 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Voice Stress Analyser ¦ VSA ¦ Lie detector. +2 to Human Perception, Interrogation skills ¦ 200 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Sound Editing ¦ SE ¦ +2 to Awareness to overhear one specific conversation ¦ 150 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Enhanced Hearing Range ¦ EH ¦ Ability to hear supersonic, subsonic ranges ¦ 150 ¦ 2 ¦ N ¦ HEAD
+Cyberaudio ¦ Wearman ¦ WM ¦ Stereo music system ¦ 100 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Radar Detector ¦ RD ¦ Beeps if radar beam is encountered, fixes source (40%) ¦ 150 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Homing Tracer ¦ HT ¦ Can follow tracer up to 1km distant ¦ 200 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Tight Beam Radio Link ¦ TBR ¦ Allows untappable radio comm. within line of sight ¦ 200 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Wide Band Radio Scanner ¦ WB ¦ Will pick up all transmissions on all bands. A scanner ¦ 100 ¦ 2 ¦ N ¦ HEAD
+Cyberaudio ¦ Micro-recorder Link ¦ MR ¦ Transmits to recorder in body or via plugs ¦ 100 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Digital Recording Link ¦ DR ¦ Transmits sounds to a digital recorder ¦ 100 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Level Damper ¦ LD ¦ Automatic noise compensation ¦ 300 ¦ 1 ¦ N ¦ HEAD
+Cyberaudio ¦ Soviet Cyberaudio ¦ SAUD ¦ 2 option slots, 5% malfunction chance ¦ 100 ¦ 10 ¦ MA ¦ HEAD
+Cyberaudio ¦ Dakai Scramble ¦ DSCR ¦ Voice distortion module ¦ 50 ¦ 0 ¦ N ¦ HEAD
+Cyberaudio ¦ Dakai NewThroat ¦ DNTH ¦ CyberVocal voice synth, SDP 10, RealSkinn compatible ¦ 810 ¦ 2 ¦ M ¦ HEAD
+Cyberaudio ¦ NanoAuditoriary Rebuild ¦ NAR ¦ Enhanced Hearing Range + Level Damper (as cyberaudio). Deaf 3D10 hours after install ¦ 1500 ¦ 3 ¦ N ¦ HEAD
+Cyberarm ¦ Cyberarm (Right) ¦ ARM-R ¦ Standard arm replacement (4 options allowed) ¦ 3000 ¦ 4 ¦ CR ¦ RIGHT ARM
+Cyberarm ¦ Cyberarm (Left) ¦ ARM-L ¦ Standard arm replacement (4 options allowed) ¦ 3000 ¦ 4 ¦ CR ¦ LEFT ARM
+Cyberarm ¦ Quick Change Mount ¦ QC ¦ Allows 1 turn changing of cyberwear ¦ 200 ¦ 2 ¦ N ¦ ARMS
+Cyberarm ¦ Hydraulic Rams ¦ HRAM ¦ Increase limb SDP to 30, 3x normal damages ¦ 200 ¦ 3 ¦ N ¦ ARMS
+Cyberarm ¦ Thickened Myomar ¦ THK ¦ Increase limb SDP to 25, 2x normal damage. +50% on leaps ¦ 250 ¦ 2 ¦ N ¦ ARMS
+Cyberarm ¦ Reinforced Joints ¦ RJ ¦ Increase limb SDP by +5 ¦ 200 ¦ 1 ¦ N ¦ ARMS
+Cyberarm ¦ Artificial Shoulder Mount ¦ ASHO ¦ Mount extra arms (2) below first set. 1 only ¦ 1500 ¦ 4 ¦ CR ¦ TORSO
+Cyberarm ¦ Microwave/EMP Shielding ¦ MSR ¦ Limb is unaffected by Microwave side effects ¦ 300 ¦ 4 ¦ N ¦ ARMS
+Cyberarm ¦ Plastic Covering ¦ PSTK ¦ In colors, transparent, etc. (1-200eb) ¦ 200 ¦ 1 ¦ N ¦ ARMS
+Cyberarm ¦ RealSkinn ¦ REAL ¦ Limb looks real (DIFFICULT task) Lowers HC by 1D6/2 ¦ 200 ¦ 0 ¦ N ¦ ARMS
+Cyberarm ¦ Superchrome ¦ SUPR ¦ Highgloss metallic covering ¦ 200 ¦ 3 ¦ N ¦ ARMS
+Cyberarm ¦ Armor ¦ ARM ¦ Armors Cyberlimb to SP20 ¦ 200 ¦ 4 ¦ N ¦ ARMS
+Cyberarm ¦ Soviet Cyberarm ¦ SARM ¦ 3D6 punch, 2D10 crush, SDP 40, 5% malfunction chance ¦ 669 ¦ 10 ¦ CR ¦ ARMS
+Cyberarm ¦ Extra Twist Joint ¦ ETJ ¦ +10% limb cost, +2 REF/MA athletic tasks, +2 Grapple/Escape ¦ 0 ¦ 2 ¦ N ¦ ARMS
+Cyberarm ¦ Sycust Double-Jointing ¦ DBJ ¦ +1 Grapple/Hold/Choke, +1 Escape per limb set ¦ 1000 ¦ 3 ¦ N ¦ ARMS
+Cyberarm ¦ Sycust Locking Joints ¦ LKJ ¦ Very Difficult (25+) STR to move locked joint ¦ 100 ¦ 1 ¦ N ¦ ARMS
+Cyberarm ¦ Sycust 360° Rotating Joint ¦ ROT ¦ Elbow/wrist can rotate fully ¦ 120 ¦ 1 ¦ N ¦ ARMS
+Cyberarm ¦ Lockdown ¦ LKDN ¦ Limb locks in place, cannot be moved without surgery code or Very Difficult (25+) STR check ¦ 200 ¦ 1 ¦ N ¦ ARMS
+Cyberleg ¦ Cyberleg (Right) ¦ LEG-R ¦ Standard leg replacement (3 options allowed) ¦ 2000 ¦ 4 ¦ CR ¦ RIGHT LEG
+Cyberleg ¦ Cyberleg (Left) ¦ LEG-L ¦ Standard leg replacement (3 options allowed) ¦ 2000 ¦ 4 ¦ CR ¦ LEFT LEG
+Cyberleg ¦ Quick Change Mount (Leg) ¦ QCL ¦ Allows 1 turn changing of cyberwear ¦ 200 ¦ 2 ¦ N ¦ LEGS
+Cyberleg ¦ Hydraulic Rams (Leg) ¦ HRAML ¦ Increase limb SDP to 30, 3x normal damages ¦ 200 ¦ 3 ¦ N ¦ LEGS
+Cyberleg ¦ Thickened Myomar (Leg) ¦ THKL ¦ Increase limb SDP to 25, 2x normal damage. +50% on leaps ¦ 250 ¦ 2 ¦ N ¦ LEGS
+Cyberleg ¦ Reinforced Joints (Leg) ¦ RJL ¦ Increase limb SDP by +5 ¦ 200 ¦ 1 ¦ N ¦ LEGS
+Cyberleg ¦ Microwave/EMP Shielding (Leg) ¦ MSRL ¦ Limb is unaffected by Microwave side effects ¦ 300 ¦ 4 ¦ N ¦ LEGS
+Cyberleg ¦ Plastic Covering (Leg) ¦ PSTKL ¦ In colors, transparent, etc. (1-200eb) ¦ 200 ¦ 1 ¦ N ¦ LEGS
+Cyberleg ¦ RealSkinn (Leg) ¦ REALL ¦ Limb looks real (DIFFICULT task) Lowers HC by 1D6/2 ¦ 200 ¦ 0 ¦ N ¦ LEGS
+Cyberleg ¦ Superchrome (Leg) ¦ SUPRL ¦ Highgloss metallic covering ¦ 200 ¦ 3 ¦ N ¦ LEGS
+Cyberleg ¦ Armor (Leg) ¦ ARML ¦ Armors Cyberlimb to SP20 ¦ 200 ¦ 4 ¦ N ¦ LEGS
+Cyberleg ¦ Soviet Cyberleg ¦ SLEG ¦ Hydraulic rams, SDP 40, 5% malfunction chance ¦ 815 ¦ 10 ¦ CR ¦ LEGS
+Cyberleg ¦ Corvette Cyberlegs (Basic) ¦ CORV ¦ +1 maneuver, Thickened Myomar (+4 kick damage) ¦ 4500 ¦ 10 ¦ CR ¦ LEGS
+Cyberleg ¦ Corvette Cyberlegs (Advanced) ¦ CORVA ¦ +2 MA, +2 maneuver ¦ 5000 ¦ 7 ¦ CR ¦ LEGS
+Cyberleg ¦ Extending Leg Units ¦ ELU ¦ +1 MA, height adjustment capability ¦ 400 ¦ 4 ¦ N ¦ LEGS
+Hands & Feet ¦ Standard Hand ¦ STD ¦ Resembles normal hand ¦ 150 ¦ 0 ¦ N ¦ HANDS
+Hands & Feet ¦ Ripper Hand ¦ RPH ¦ Standard hand with rippers built in ¦ 600 ¦ 4 ¦ N ¦ HANDS
+Hands & Feet ¦ HammerHand ¦ HAM ¦ Hydraulic Ram fist does 1D10 damage ¦ 600 ¦ 4 ¦ N ¦ HANDS
+Hands & Feet ¦ BuzzHand ¦ BUZ ¦ Wire circular saw. 2D6+2 damage, soft armor reduced ¦ 600 ¦ 4 ¦ N ¦ HANDS
+Hands & Feet ¦ Tool Hand ¦ TOL ¦ Fingers contain screwdriver, wrench, small drill, etc. ¦ 200 ¦ 2 ¦ N ¦ HANDS
+Hands & Feet ¦ Grapple Hand ¦ GRP ¦ Extends rocket-propelled grapple, 100' line ¦ 350 ¦ 3 ¦ N ¦ HANDS
+Hands & Feet ¦ Extension Hand ¦ EXT ¦ Hand extends on collapsable sleeve up to 1m ¦ 350 ¦ 2 ¦ N ¦ HANDS
+Hands & Feet ¦ Spike Hand ¦ SPK ¦ Palm spike extends thru fingers. 1D6+3 AP damage ¦ 500 ¦ 4 ¦ N ¦ HANDS
+Hands & Feet ¦ Modular Hand ¦ MOD ¦ Choose any 4 modular tools ¦ 600 ¦ 2 ¦ N ¦ HANDS
+Hands & Feet ¦ Standard Foot ¦ STDF ¦ Resembles normal foot ¦ 200 ¦ 0 ¦ N ¦ FEET
+Hands & Feet ¦ Talon Foot ¦ TAL ¦ Extends toe blades. 1D6 damage. (AP=knife) ¦ 600 ¦ 4 ¦ N ¦ FEET
+Hands & Feet ¦ Tool Foot ¦ TOLF ¦ Toes contain screwdriver, wrench, small drill, etc. ¦ 300 ¦ 2 ¦ N ¦ FEET
+Hands & Feet ¦ Web Foot ¦ WEB ¦ Double swimming speed, +3 to swim skill ¦ 500 ¦ 2 ¦ N ¦ FEET
+Hands & Feet ¦ Grip Foot ¦ GRPF ¦ Designed for better gripping strength. +2 to Climb ¦ 500 ¦ 2 ¦ N ¦ FEET
+Hands & Feet ¦ Spike Heel Foot ¦ SPKF ¦ Heel spike for climbing or lethal kicks. 2D6 AP damage ¦ 500 ¦ 4 ¦ N ¦ FEET
+Hands & Feet ¦ Catspaw Stealth Foot ¦ CSF ¦ Sound-absorbing foot, +2 Stealth ¦ 150 ¦ 1 ¦ N ¦ FEET
+Hands & Feet ¦ Medical Modular Hand ¦ MEDH ¦ Scalpel, air hypo, staples, clamp/forceps, biomonitor ¦ 975 ¦ 4 ¦ MA ¦ HANDS
+Hands & Feet ¦ Dynalar Digits Flesh Mount ¦ DDFM ¦ Allows cyberfingers on meat hands ¦ 100 ¦ 1 ¦ M ¦ HANDS
+Hands & Feet ¦ Dynalar Digits One-Shot ¦ DDOS ¦ Cyberfinger holds single 5mm round (1D6 damage) ¦ 250 ¦ 2 ¦ N ¦ HANDS
+Hands & Feet ¦ Dynalar Digits Ballpoint ¦ DDBP ¦ Leakproof pen in fingertip ¦ 25 ¦ 1 ¦ N ¦ HANDS
+Built-ins ¦ AV Tape Recorder ¦ AVR2 ¦ 2 hour micro cassette storage, needs ext. pickup ¦ 250 ¦ 1 ¦ N ¦ ARMS
+Built-ins ¦ Cybermodem ¦ CMD ¦ Built in "cyberdeck". 5000eb for Cellular version ¦ 3000 ¦ 1 ¦ N ¦ ARMS
+Built-ins ¦ Digital Recorder ¦ DGRC ¦ Digital Chip recorder. Must download or erase chip ¦ 300 ¦ 1 ¦ N ¦ ARMS
+Built-ins ¦ Storage Space ¦ STR ¦ 2"x6" storage space. Can be locked ¦ 50 ¦ 1 ¦ N ¦ ARMS
+Built-ins ¦ MiniCam ¦ CAM ¦ Pop up Digital Camera (20 shots) ¦ 200 ¦ 2 ¦ N ¦ ARMS
+Built-ins ¦ MiniVid ¦ MVID ¦ Pop up Mini video (30 minutes) ¦ 400 ¦ 2 ¦ N ¦ ARMS
+Built-ins ¦ Hidden Holster ¦ HOL ¦ Weapon size based on Body Type ¦ 100 ¦ 1 ¦ N ¦ ARMS
+Built-ins ¦ LCD Screen Readout ¦ LCD ¦ Can be linked to any output device ¦ 200 ¦ 1 ¦ N ¦ ARMS
+Built-ins ¦ Techscanner ¦ TKSN ¦ Similar to scanner on pg. 59 ¦ 400 ¦ 3 ¦ N ¦ ARMS
+Limb Weapons ¦ Grenade Launcher ¦ GLN ¦ Weapon. Carries 1 grenade of any type ¦ 500 ¦ 4 ¦ N ¦ ARMS
+Limb Weapons ¦ Micro-Missile Launcher ¦ MML ¦ Weapon. Fires 4 mini-missiles, 4D6 damage each ¦ 900 ¦ 4 ¦ N ¦ ARMS
+Limb Weapons ¦ Popup Gun ¦ PUG ¦ Weapon. Size based on Body Type (2-800eb) ¦ 800 ¦ 4 ¦ N ¦ ARMS
+Limb Weapons ¦ Flame Thrower ¦ FTH ¦ Weapon. Damage 2D6 1st turn, 1D6/2 2 turns after ¦ 600 ¦ 4 ¦ N ¦ ARMS
+Limb Weapons ¦ Weapon Mount & Link ¦ WML ¦ Mounting plate plus neural link for 1 weapon ¦ 100 ¦ 3 ¦ N ¦ ARMS
+Limb Weapons ¦ 2 shot Capacitor Laser ¦ LSR ¦ Shoulder mounted. As a laser, only smaller. 3D6 damage ¦ 800 ¦ 4 ¦ N ¦ ARMS
+Linear Frames ¦ Frame Sigma ¦ SIGMA ¦ Implanted exoskeleton. Strength = 12 (HL: 2D6) ¦ 6000 ¦ 4 ¦ MA ¦ BODY ¦ -2
+Linear Frames ¦ Frame Beta ¦ BETA ¦ Implanted exoskeleton. Strength = 14 (HL: 2D6) ¦ 8000 ¦ 4 ¦ MA ¦ BODY ¦ -3
+Linear Frames ¦ Frame Omega ¦ OMEGA ¦ Implanted exoskeleton. Strength = 16 (HL: 3D6) ¦ 10000 ¦ 6 ¦ MA ¦ BODY ¦ -4
+Body Plating ¦ Cowl ¦ SKUL ¦ Skullcap, covers head in SP 25 (HL: 2D6) ¦ 200 ¦ 4 ¦ MA ¦ HEAD
+Body Plating ¦ Faceplate ¦ FACE ¦ Protective facemask. SP 25 (HL: 2D6) ¦ 400 ¦ 8 ¦ CR ¦ HEAD
+Body Plating ¦ Torso Plate ¦ TORS ¦ Torso protection. SP 25. REF -3 (HL: 3D6) ¦ 2000 ¦ 6 ¦ MA ¦ TORSO
+Body Plating ¦ Front Optic Mount ¦ FOM ¦ Allows up to 5 optics to be mounted on face ¦ 1000 ¦ 8 ¦ MA ¦ HEAD
+Body Plating ¦ Sense ext. ("Rabbit Ears") ¦ RABB ¦ Head mounted extensors for audio, optics, etc. ¦ 300 ¦ 6 ¦ M ¦ HEAD

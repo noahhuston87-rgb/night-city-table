@@ -1,7 +1,7 @@
 const fs = require('fs'); const path = require('path');
 const r = f => fs.readFileSync(path.join('src', f), 'utf8');
 let html = r('index.html');
-const parts = { '/*STYLE*/': r('style.css'), '/*BOOKMARKLET*/': r('bookmarklet.js'), '/*CORE*/': r('core.js'), '/*PEERJS*/': r('peerloader.js'), '/*APP*/': r('app.js').replace('/*FEATURES*/', () => r('features.js')) };
+const parts = { '/*STYLE*/': r('style.css'), '/*BOOKMARKLET*/': r('bookmarklet.js'), '/*CORE*/': r('core.js'), '/*PEERJS*/': r('peerloader.js'), '/*APP*/': r('app.js').replace('/*FEATURES*/', () => require('./catalog-build.js')() + r('features.js')) };
 for (const k in parts) {
   if (/<\/script/i.test(parts[k])) throw new Error('script close tag in ' + k);
   if (!html.includes(k)) throw new Error('missing ' + k);

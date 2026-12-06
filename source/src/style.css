@@ -662,3 +662,28 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 
 .suprow{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:1px solid var(--line)}
 .supqty{width:64px;text-align:center;font-family:var(--display);color:var(--p)}
+
+/* ⚙ per-section edit */
+.cog{margin-left:auto;float:right;background:transparent;border:1px solid var(--line);color:var(--dim);padding:0 7px;font-size:.95rem;line-height:1.5;border-radius:3px;cursor:pointer}
+h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-align:middle}
+.cog:hover{color:var(--p);border-color:var(--p)}
+.cog.on{background:var(--p);color:#000;border-color:var(--p);font-weight:900}
+.cog-head{position:absolute;top:4px;right:4px}
+
+/* catalogs inside the sheet */
+.dbbox .dbchips{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}
+.dbchips button{font-size:.6rem;padding:2px 6px;opacity:.7}.dbchips button.on{opacity:1;border-color:var(--p);color:var(--p);background:color-mix(in srgb,var(--p) 12%,transparent)}
+.dblist{max-height:420px;overflow:auto;display:flex;flex-direction:column;gap:4px;padding-right:2px}
+.dbrow{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-left:3px solid color-mix(in srgb,var(--p) 60%,transparent);padding:6px 8px;background:color-mix(in srgb,var(--field) 70%,transparent)}
+.dbrow.sel{border-color:var(--p);background:color-mix(in srgb,var(--p) 10%,transparent)}
+.dbrow.overdue{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.dbdesc{font-size:.75rem;color:var(--text);opacity:.85}
+.dbmeta{font-size:.7rem;color:var(--dim);font-family:var(--mono)}
+.dbbtns{display:flex;flex-direction:column;gap:3px}.dbbtns button{font-size:.65rem;padding:3px 10px}
+.chiplvl{min-width:26px;text-align:center;color:var(--p)}
+.drugfx{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:4px}
+.drugopt{display:grid;grid-template-columns:auto 1fr auto;gap:2px 6px;align-items:center;border:1px solid var(--line);padding:5px 7px;cursor:pointer}
+.drugopt .dbdesc{grid-column:2/4}.drugopt.on{border-color:var(--green,#39ff6a);background:color-mix(in srgb,#39ff6a 10%,transparent)}.drugopt.side.on{border-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
+.drugsum{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px}
+.drugsum>div{border:1px solid var(--line);padding:6px;text-align:center}.drugsum span{display:block;font-size:.58rem;letter-spacing:.1em;color:var(--dim)}.drugsum b{font-family:var(--display);font-size:1.15rem;color:var(--p)}
+@media (max-width:760px){.drugsum{grid-template-columns:repeat(2,1fr)}}

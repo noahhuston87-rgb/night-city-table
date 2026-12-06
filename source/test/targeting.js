@@ -9,13 +9,13 @@ await gm.click('#tabs button[data-tab=maps]'); await gm.click('text=+ Blank grid
 // DM makes an NPC with armor and puts it on the map
 await gm.click('#tabs button[data-tab=sheets]'); await gm.click('text=+ New NPC'); await sleep(500);
 await gm.fill('.dname','Booster'); await gm.press('.dname','Tab'); await sleep(300);
-await gm.click('.sheettabs button:has-text("Combat")'); await gm.fill('.spgrid input >> nth=1','10'); await gm.press('.spgrid input >> nth=1','Tab'); await sleep(500); await gm.keyboard.press('Escape'); await sleep(300);
+await gm.click('.sheettabs button:has-text("Combat")'); await gm.click('.sheet h3:has-text("BODY & COMBAT") .cog'); await sleep(200); await gm.fill('.spgrid input >> nth=1','10'); await gm.press('.spgrid input >> nth=1','Tab'); await sleep(500); await gm.keyboard.press('Escape'); await sleep(300);
 const code=await gm.evaluate(()=>location.hash.split('=')[1]);
 const pl=await ctx.newPage(); pl.on('pageerror',e=>errs.push('PL '+e.message));
 await pl.addInitScript(()=>{ if(!sessionStorage.getItem('x')){ sessionStorage.setItem('x','1'); localStorage.setItem('nct-id','"uP1"'); localStorage.setItem('nct-name','"Ann"'); } });
 await pl.goto('http://localhost:8123/#join='+code); await pl.waitForFunction(()=>document.querySelector('#netText').textContent==='Connected');
 await pl.click('#tabs button[data-tab=sheets]'); await pl.click('text=+ New character'); await sleep(900);
-await pl.click('.sheettabs button:has-text("Combat")'); await pl.click('.sheet >> text=+ Add weapon'); await sleep(500); await pl.keyboard.press('Escape');
+await pl.click('.sheettabs button:has-text("Combat")'); await pl.click('.sheet h3:has-text("WEAPONS") .cog').catch(()=>{}); await sleep(150); await pl.click('.sheet >> text=+ Add weapon'); await sleep(500); await pl.keyboard.press('Escape');
 await pl.click('#sheetsPane >> text=Place'); await sleep(400);
 await gm.bringToFront(); await gm.click('#sheetsPane .item:has-text("Booster") >> text=Place'); await sleep(400);
 await pl.bringToFront(); await sleep(300);

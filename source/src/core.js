@@ -504,6 +504,9 @@
       bonus: c.bonus && STATS.includes(c.bonus.stat) && Number(c.bonus.v) ? { stat: c.bonus.stat, v: clamp(c.bonus.v, -10, 10) } : null }));
     out.gear = (Array.isArray(s.gear) ? s.gear : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes, 400) }));
     out.armor = cleanArmor(s.armor);
+    out.vehicles = (Array.isArray(s.vehicles) ? s.vehicles : []).slice(0, 30).map(v => ({ name: str(v.name || 'Vehicle', 60), type: str(v.type || '', 30), mph: clamp(v.mph, 0, 2000), sp: clamp(v.sp, 0, 500), sdp: clamp(v.sdp === undefined ? 0 : v.sdp, 0, 2000), sdpMax: clamp(v.sdpMax || v.sdp || 0, 0, 2000), cost: clamp(v.cost, 0, 1e9), notes: str(v.notes || '', 300) }));
+    out.expenses = (Array.isArray(s.expenses) ? s.expenses : []).slice(0, 40).map(x => ({ name: str(x.name || 'Expense', 60), cat: str(x.cat || 'Custom', 20), cost: clamp(x.cost, 0, 1e8), cycle: clamp(x.cycle || 30, 1, 365), paidDay: clamp(x.paidDay || 1, -99999, 99999) }));
+    out.storage = (Array.isArray(s.storage) ? s.storage : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes || '', 300), where: str(g.where || 'Apartment', 40) }));
     out.supplies = (Array.isArray(s.supplies) ? s.supplies : []).slice(0, 60).map(x => ({ name: str(x.name || 'Item', 60), qty: clamp(x.qty, 0, 99999), notes: str(x.notes || '', 200) }));
     out.dmods = {}; for (const k of DMOD_KEYS) { const v = Number(s.dmods && s.dmods[k]) || 0; if (v) out.dmods[k] = clamp(v, -9999, 9999); }
     out.living = (Array.isArray(s.living) ? s.living : []).slice(0, 20).map(x => str(x, 24));

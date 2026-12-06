@@ -1,0 +1,95 @@
+BudgetArms C-13 ¦ L. Pistol | DMG: 1d6 | WA: -1 ¦ 5mm | 8 shots | ROF: 2 | Range: 50m | 75
+Dai Lung Cybermag 15 ¦ L. Pistol | DMG: 1d6+1 | WA: -1 ¦ 6mm | 10 shots | ROF: 2 | Range: 50m | 50
+Federated Arms X-22 ¦ L. Pistol | DMG: 1d6+1 | WA: +0 ¦ 6mm | 10 shots | ROF: 2 | Range: 50m | 150
+Militech Arms Avenger ¦ M. Pistol | DMG: 2d6+1 | WA: +0 ¦ 9mm | 10 shots | ROF: 2 | Range: 50m | 250
+Dai Lung Streetmaster ¦ M. Pistol | DMG: 2d6+3 | WA: +0 ¦ 10mm | 12 shots | ROF: 2 | Range: 50m | 250
+Federated Arms X-9mm ¦ M. Pistol | DMG: 2d6+1 | WA: +0 ¦ 9mm | 12 shots | ROF: 2 | Range: 50m | 300
+BudgetArms Auto 3 ¦ H. Pistol | DMG: 3d6 | WA: -1 ¦ 11mm | 8 shots | ROF: 2 | Range: 50m | 350
+Sternmeyer Type 35 ¦ H. Pistol | DMG: 3d6 | WA: +0 ¦ 11mm | 8 shots | ROF: 2 | Range: 50m | 400
+Armalite 44 ¦ VH. Pistol | DMG: 4d6+1 | WA: +0 ¦ 12mm | 8 shots | ROF: 1 | Range: 50m | 450
+Colt AMT Model 2000 ¦ VH. Pistol | DMG: 4d6+1 | WA: +0 ¦ 12mm | 8 shots | ROF: 1 | Range: 50m | 500
+Uzi Miniauto 9 ¦ L. SMG | DMG: 2d6+1 | WA: +1 ¦ 9mm | 30 shots | ROF: 35 | Range: 150m | 475
+H&K MP-2013 ¦ L. SMG | DMG: 2d6+3 | WA: +1 ¦ 10mm | 35 shots | ROF: 32 | Range: 150m | 450
+Fed. Arms Tech Assault II ¦ L. SMG | DMG: 1d6+1 | WA: +1 ¦ 6mm | 50 shots | ROF: 25 | Range: 150m | 400
+Arasaka Minami 10 ¦ M. SMG | DMG: 2d6+3 | WA: +0 ¦ 10mm | 40 shots | ROF: 20 | Range: 200m | 500
+H&K MPK-9 ¦ M. SMG | DMG: 2d6+1 | WA: +1 ¦ 9mm | 35 shots | ROF: 25 | Range: 200m | 520
+Sternmeyer SMG 21 ¦ H. SMG | DMG: 3d6 | WA: -1 ¦ 11mm | 30 shots | ROF: 15 | Range: 200m | 500
+H&K MPK-11 ¦ H. SMG | DMG: 4d6+1 | WA: +0 ¦ 12mm | 30 shots | ROF: 20 | Range: 200m | 700
+Ingram MAC 14 ¦ H. SMG | DMG: 4d6+1 | WA: -2 ¦ 12mm | 20 shots | ROF: 10 | Range: 200m | 650
+Militech Ronin Light Assault ¦ Assault | DMG: 5d6 | WA: +1 ¦ 5.56 | 35 shots | ROF: 30 | Range: 400m | 450
+AKR-20 Medium Assault ¦ Assault | DMG: 5d6 | WA: +0 ¦ 5.56 | 30 shots | ROF: 30 | Range: 400m | 500
+FN-RAL Heavy Assault Rifle ¦ Assault | DMG: 6d6+2 | WA: -1 ¦ 7.62 | 30 shots | ROF: 30 | Range: 400m | 600
+Kalashnikov A-80 Hvy. Rifle ¦ Assault | DMG: 6d6+2 | WA: -1 ¦ 7.62 | 35 shots | ROF: 25 | Range: 400m | 550
+Arasaka Rapid Assault 12 ¦ Shotgun | DMG: 4d6 | WA: -1 ¦ 00 | 20 shots | ROF: 10 | Range: 50m | 900
+Sternmeyer Stakeout 10 ¦ Shotgun | DMG: 4d6 | WA: -2 ¦ 00 | 10 shots | ROF: 2 | Range: 50m | 450
+Barrett-Arasaka Light 20mm ¦ Heavy | DMG: 4d10 | WA: +0 ¦ 20/9mm | 10 shots | ROF: 1 | Range: 450m | 2000 ¦ AP ammo available
+Scorpion 16 Missile Launcher ¦ Heavy | DMG: 7d10 | WA: -1 ¦ missile | 1 shots | ROF: 1 | Range: 1000m | 3000
+Militech Arms RPG-A ¦ Heavy | DMG: 6d10 | WA: -2 ¦ rocket | 1 shots | ROF: 1 | Range: 750m | 1500
+Grenade ¦ Heavy | DMG: Varies | WA: +0 ¦ grenade | 1 shots | ROF: 1 | Range: Throwm | 30 ¦ Frag, stun, gas, smoke, etc.
+C-6 Plastic Explosive ¦ Heavy | DMG: 8d10/kg | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: NAm | 100 ¦ Per kg
+Mine (all types) ¦ Heavy | DMG: 4d10 | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: NAm | 350
+K-A F-253 Flamethrower ¦ Heavy | DMG: 2d10+ | WA: -2 ¦ fuel | 10 shots | ROF: 1 | Range: 50m | 1500 ¦ Fire damage
+Techtronica 15 Microwaver ¦ Exotic | DMG: 1d6† | WA: +0 ¦ battery | 10 shots | ROF: 2 | Range: 20m | 400 ¦ Microwave damage
+Militech Elect. LaserCannon ¦ Exotic | DMG: 1-5d6 | WA: +0 ¦ battery | 10 shots | ROF: 2 | Range: 200m | 8000 ¦ Variable power laser
+Avante P-1135 Needlegun ¦ Exotic | DMG: Drugs | WA: +0 ¦ needle | 15 shots | ROF: 2 | Range: 40m | 200 ¦ Drug delivery
+Enertex AKM Power Squirt ¦ Exotic | DMG: Drugs | WA: -2 ¦ liquid | 50 shots | ROF: 1 | Range: 10m | 15 ¦ Acid: 1d6/round
+Nelspot "Wombat" ¦ Exotic | DMG: Drugs | WA: -1 ¦ pellet | 20 shots | ROF: 2 | Range: 40m | 200 ¦ Paintball/drug
+Militech Electronics Taser ¦ Exotic | DMG: Stun | WA: -1 ¦ battery | 10 shots | ROF: 1 | Range: 10m | 60 ¦ Save vs stun
+EagleTech "Tomcat" C-Bow ¦ Exotic | DMG: 4d6 | WA: +0 ¦ arrow | 12 shots | ROF: 1 | Range: 150m | 150
+EagleTech "Stryker" X-bow ¦ Exotic | DMG: 3d6+3 | WA: -1 ¦ bolt | 12 shots | ROF: 1 | Range: 50m | 220
+S&W Combat Magnum (.357) ¦ V. Pistol | DMG: 2d6+3 | WA: +1 ¦ .357 | 6 shots | ROF: 2 | Range: 50m | 150
+Llama Commanche (.44) ¦ V. Pistol | DMG: 4d6 | WA: +0 ¦ .44 | 6 shots | ROF: 1 | Range: 50m | 200
+Colt .45 Peacemaker ¦ V. Pistol | DMG: 2d6+2 | WA: +0 ¦ .45 | 6 shots | ROF: 1 | Range: 50m | 300 ¦ Single action, can fan hammer
+Colt .38 Detective Special ¦ V. Pistol | DMG: 1d6+2 | WA: +1 ¦ .38 | 6 shots | ROF: 1 | Range: 50m | 100
+C.O.P. .357 Derringer ¦ V. Pistol | DMG: 2d6+3 | WA: +0 ¦ .357 | 4 shots | ROF: 2 | Range: 25m | 125 ¦ Holdout weapon
+UZI ¦ V. SMG | DMG: 2d6+1 | WA: +2 ¦ 9mm | 30 shots | ROF: 20 | Range: 150m | 300
+Vz61 Skorpion ¦ V. SMG | DMG: 1d6 | WA: +2 ¦ .25 | 20 shots | ROF: 25 | Range: 100m | 200 ¦ Easily silenced, shoulder holster
+Ingram MAC 10 ¦ V. SMG | DMG: 2d6+2 | WA: -1 ¦ .45 | 30 shots | ROF: 5 | Range: 100m | 250 ¦ Easily silenced
+H&K MP5A3 ¦ V. SMG | DMG: 2d6+1 | WA: +1 ¦ 9mm | 30 shots | ROF: 20 | Range: 200m | 350
+Thompson M1 ¦ V. SMG | DMG: 2d6+2 | WA: +2 ¦ .45 | 30 shots | ROF: 20 | Range: 150m | 200 ¦ M1928 version: UR, 50-round drum
+Bushmaster ¦ V. SMG | DMG: 4d6 | WA: +0 ¦ 5.56 | 30 shots | ROF: 20 | Range: 200m | 400 ¦ Uses M-16 magazines
+FN-FAL ¦ V. Rifle | DMG: 6d6+2 | WA: +0 ¦ 7.62 | 20 shots | ROF: 21 | Range: 450m | 400
+AK-47/AKM ¦ V. Rifle | DMG: 5d6 | WA: +0 ¦ 7.62S | 30 shots | ROF: 20 | Range: 400m | 300
+M-16A2 ¦ V. Rifle | DMG: 4d6 | WA: +2 ¦ 5.56 | 30 shots | ROF: 25 | Range: 400m | 250
+Steyr AUG ¦ V. Rifle | DMG: 4d6 | WA: +2 ¦ 5.56 | 30 shots | ROF: 20 | Range: 450m | 500 ¦ Built-in scope
+Winchester M70 ¦ V. Rifle | DMG: 5d6+1 | WA: +3 ¦ 30-06 | 5 shots | ROF: 1 | Range: 600m | 250 ¦ Hunting rifle with scope
+CAWS Close Assault ¦ V. Shotgun | DMG: 4d6 | WA: +0 ¦ 10ga | 10 shots | ROF: 10 | Range: 50m | 600 ¦ Built-in scope, crowd suppression
+Club ¦ Melee | DMG: 1d6 | WA: +0 ¦ Range: 1m | 0
+Knife ¦ Melee | DMG: 1d6 | WA: +0 ¦ Range: 1m | 20
+Sword ¦ Melee | DMG: 2d6+2 | WA: +0 ¦ Range: 1m | 200
+Axe ¦ Melee | DMG: 2d6+3 | WA: -1 ¦ Range: 1m | 20
+Nunchaku/Tonfa ¦ Melee | DMG: 3d6 | WA: +0 ¦ Range: 1m | 15
+Naginata ¦ Melee | DMG: 3d6 | WA: +0 ¦ Range: 2m | 100
+Shuriken ¦ Melee | DMG: 1d6/3 | WA: +0 ¦ Range: Throwm | 3 ¦ 3 per throw
+Switchblade ¦ Melee | DMG: 1d6/2 | WA: +0 ¦ Range: 1m | 15
+Brass Knuckles ¦ Melee | DMG: 1d6+2 | WA: +0 ¦ Range: 0m | 10
+Sledgehammer ¦ Melee | DMG: 4d6 | WA: -1 ¦ Range: 1m | 20
+Chainsaw ¦ Melee | DMG: 4d6 | WA: -3 ¦ Range: 1m | 80
+Kendachi Monoknife ¦ Melee | DMG: 2d6 | WA: +1 ¦ Range: 1m | 200
+Kendachi Monokatana ¦ Melee | DMG: 4d6 | WA: +1 ¦ Range: 1m | 600
+SPM-1 Battleglove ¦ Melee | DMG: 3d6/2d6 | WA: -2 ¦ Range: 0m | 900 ¦ Crush/Punch damage
+Frag Grenade ¦ Grenade | DMG: 7d6 | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 30 ¦ 5m radius
+Incendiary Grenade ¦ Grenade | DMG: 4d6/3rnds | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 50 ¦ 3m radius, burns 3 turns
+Stun Grenade ¦ Grenade | DMG: Stun -5 | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 30 ¦ 5m radius, Stun save -5
+Flashbang ¦ Grenade | DMG: Blind/Deaf | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 35 ¦ 5m radius, 4 turns blind/deaf
+Smoke Grenade ¦ Grenade | DMG: - | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 15 ¦ 10m radius smoke cloud
+Gas Grenade (Nausea) ¦ Grenade | DMG: -4 REF | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 50 ¦ 3m radius, Save vs -4 REF
+Gas Grenade (Teargas) ¦ Grenade | DMG: -2 REF | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 25 ¦ 3m radius, Save vs -2 REF
+Gas Grenade (Sleep) ¦ Grenade | DMG: Sleep | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 100 ¦ 3m radius, Save vs unconscious
+EMP Grenade ¦ Grenade | DMG: Cyber | WA: +0 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 150 ¦ 5m radius, disables cyberware 1D6 turns
+Molotov Cocktail ¦ Grenade | DMG: 2d10 | WA: -1 ¦ - | 1 shots | ROF: 1 | Range: Throwm | 5 ¦ 2m radius per liter, fire
+C-6 Plastique (1kg) ¦ Explosive | DMG: 8d10 | WA: +0 ¦ - | 1 shots | ROF: 0 | Range: 0m | 100 ¦ 4m radius, requires detonator
+Claymore Mine ¦ Explosive | DMG: 4d10 | WA: +0 ¦ - | 1 shots | ROF: 0 | Range: 0m | 150 ¦ 6mx75m front cone, 6mx6m rear
+Silencer ¦ Mod | DMG: - | WA: +0 ¦ - | 0 shots | ROF: 0 | Range: 0m | 100 ¦ -4 to Awareness to hear shot. Fits: pistol, smg
+Holster (concealed) ¦ Mod | DMG: - | WA: +0 ¦ - | 0 shots | ROF: 0 | Range: 0m | 20 ¦ Carry weapon concealed. Fits: pistol, smg
+Shoulder Sling ¦ Mod | DMG: - | WA: +0 ¦ - | 0 shots | ROF: 0 | Range: 0m | 5 ¦ Carry hands-free. Fits: rifle, shotgun, smg
+Laser Sight ¦ Mod | DMG: - | WA: ++1 ¦ - | 0 shots | ROF: 0 | Range: 0m | 200 ¦ +1 to hit. Fits: all firearms
+Targeting Scope ¦ Mod | DMG: - | WA: ++2 ¦ - | 0 shots | ROF: 0 | Range: 0m | 150 ¦ +2 to hit (aimed shots only). Fits: rifle, shotgun
+Smartgun Link ¦ Mod | DMG: - | WA: ++2 ¦ - | 0 shots | ROF: 0 | Range: 0m | 400 ¦ +2 to hit (requires interface plugs). Fits: all firearms
+Extended Magazine ¦ Mod | DMG: - | WA: +0 ¦ +50% | 0 shots | ROF: 0 | Range: 0m | 50 ¦ +50% ammo capacity. Fits: pistol, smg, rifle
+Drum Magazine ¦ Mod | DMG: - | WA: +0 ¦ +100% | 0 shots | ROF: 0 | Range: 0m | 100 ¦ +100% ammo capacity. Fits: smg, rifle, shotgun
+Folding Stock ¦ Mod | DMG: - | WA: +0 ¦ - | 0 shots | ROF: 0 | Range: 0m | 75 ¦ Concealability +1. Fits: smg, rifle, shotgun
+Flash Suppressor ¦ Mod | DMG: - | WA: +0 ¦ - | 0 shots | ROF: 0 | Range: 0m | 50 ¦ -2 to spot at night. Fits: all firearms
+Bipod ¦ Mod | DMG: - | WA: ++1 ¦ - | 0 shots | ROF: 0 | Range: 0m | 30 ¦ +1 WA prone/braced. Fits: rifle, shotgun
+Gyro Mount ¦ Mod | DMG: - | WA: +0 ¦ - | 0 shots | ROF: 0 | Range: 0m | 500 ¦ Negates recoil. Fits: heavy weapons
+Grenade Launcher (underbarrel) ¦ Mod | DMG: 7d6 | WA: +0 ¦ 25mm | 1 shots | ROF: 1 | Range: 200m | 350 ¦ Single-shot 25mm. Fits: rifle

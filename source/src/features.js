@@ -2120,3 +2120,166 @@
   function setTool(t) { const b = $('#tools [data-tool="' + t + '"]'); if (b) b.click(); }
   // the token that can't be its own target: the attacker waiting to attack, else your active character's token
   function selfTokenId() { const m = activeMap(); if (pendingAttack && m) { const t = Object.values(m.tokens).find(x => x.sheetId === pendingAttack.sheetId); if (t) return t.id; } const t = myTokenOnMap(); return t ? t.id : null; }
+
+  // ================= SHEET CATALOGS (copied from cyberpunk2020character.com with the creator's permission) =================
+  const CAT_MAP = { Fashionware: 'Fashionware', Neuralware: 'Neuralware', Implants: 'Implants', Bioware: 'Bioware', Cyberweapons: 'Weapons', Cyberoptics: 'Cyberoptics', Cyberaudio: 'Cyberaudio', Cyberarm: 'Cyberlimbs', Cyberleg: 'Cyberlimbs', 'Hands & Feet': 'Cyberlimbs', 'Built-ins': 'Cyberlimbs', 'Limb Weapons': 'Weapons', 'Linear Frames': 'Other', 'Body Plating': 'Body armor & plating' };
+  const LOC_MAP = { BODY: 'Internal', HEAD: 'Head', EYES: 'Eyes', TORSO: 'Torso', 'RIGHT ARM': 'Right arm', 'LEFT ARM': 'Left arm', ARMS: 'Both arms', LEGS: 'Both legs', 'RIGHT LEG': 'Right leg', 'LEFT LEG': 'Left leg', HANDS: 'Right hand', FEET: 'Both legs' };
+  const CYBER_ARMOR = { SDA: [['torso'], 18], SKW: [['head', 'torso', 'rArm', 'lArm', 'rLeg', 'lLeg'], 12], SKUL: [['head'], 25], FACE: [['head'], 25], TORS: [['torso'], 25] };
+  const ebs = n => '€' + (Number(n) || 0).toLocaleString();
+  const sheetSaved = () => { saveSheetSoon(); renderSheetModal(false); };
+  // pay for it (or not): returns false if the character can't afford it
+  function payFor(s, cost, label) { cost = Number(cost) || 0; if (!cost) return true; if ((Number(s.eddies) || 0) < cost) { toast((s.name || 'They') + ' only has ' + ebs(s.eddies) + ' (needs ' + ebs(cost) + ')', true); return false; } s.eddies = (Number(s.eddies) || 0) - cost; toast('−' + ebs(cost) + (label ? ' · ' + label : '')); return true; }
+  function addSupply(s, name, qty) { s.supplies = s.supplies || []; const ex = s.supplies.find(x => x.name.toLowerCase() === name.toLowerCase()); if (ex) ex.qty += qty; else s.supplies.push({ name, qty, notes: '' }); }
+  // a searchable list with category chips; rows drawn by the caller
+  function dbBox(title, items, opts) {
+    const key = 'nct-db-' + title; let cat = LS.get(key, 'ALL'), shown = 60;
+    const q = el('input', { class: 'grow', placeholder: 'Search ' + title.toLowerCase() + '…' });
+    const chips = el('div', { class: 'dbchips' }), list = el('div', { class: 'dblist' });
+    const cats = ['ALL'].concat([...new Set(items.map(opts.cat))]);
+    const draw = () => {
+      chips.textContent = ''; cats.forEach(c => chips.append(el('button', { class: 'small' + (c === cat ? ' on' : ''), text: c.toUpperCase(), onclick: () => { cat = c; LS.set(key, c); shown = 60; draw(); } })));
+      const f = q.value.trim().toLowerCase(); const rows = items.filter(it => (cat === 'ALL' || opts.cat(it) === cat) && (!f || JSON.stringify(it).toLowerCase().includes(f)));
+      list.textContent = ''; rows.slice(0, shown).forEach(it => list.append(opts.row(it)));
+      if (!rows.length) list.append(el('div', { class: 'dim', text: 'Nothing matches.' }));
+      if (rows.length > shown) list.append(el('button', { class: 'small', style: 'width:100%', text: 'Show more (' + (rows.length - shown) + ' left)', onclick: () => { shown += 100; draw(); } }));
+    };
+    q.oninput = () => { shown = 60; draw(); }; draw();
+    return el('div', { class: 'box full dbbox' }, el('h3', { text: title }), opts.top || null, el('div', { class: 'row' }, q), chips, list);
+  }
+  const addBtns = (canEd, add, cost) => canEd ? el('div', { class: 'dbbtns' }, el('button', { class: 'small', text: '+ ADD', title: 'Add it for free (found, looted, given)', onclick: () => add(false) }),
+    cost ? el('button', { class: 'small primary', text: 'BUY', title: 'Pay ' + ebs(cost) + ' from eddies', onclick: () => add(true) }) : null) : null;
+
+  // ---- cyberware database + skill chips ----
+  function cyberDB(s, canEd) {
+    const add = it => buy => { if (buy && !payFor(s, it.cost, it.name)) return;
+      const bonus = /^(MBL)$/.test(it.code) ? { stat: 'BODY', v: 2 } : /^AMBL(\d)$/.test(it.code) ? { stat: 'BODY', v: Number(it.code.slice(4)) } : null;
+      s.cyberware.push({ name: it.name, cat: CAT_MAP[it.cat] || 'Other', loc: LOC_MAP[it.loc] || 'Internal', hl: String(it.hl || ''), cost: it.cost, on: true, bonus, notes: [it.desc, 'Surgery ' + it.surg].filter(Boolean).join(' · ') });
+      const ar = CYBER_ARMOR[it.code]; if (ar) { s.armor = s.armor || []; s.armor.push({ name: it.name, sp: ar[1], covers: ar[0].slice(), on: true, dmg: {}, cyber: true, notes: 'Cyberware' }); }
+      toast(it.name + ' added' + (ar ? ' (armor too)' : '')); sheetSaved(); };
+    const cyBox = dbBox('CYBERWARE DATABASE', CAT.cyber, { cat: it => it.cat, row: it => el('div', { class: 'dbrow' },
+      el('div', { class: 'grow' }, el('b', { text: it.name }), el('span', { class: 'dim', text: ' (' + it.code + ')' }), el('div', { class: 'dbdesc', text: it.desc }),
+        el('div', { class: 'dbmeta', text: 'Cost: ' + ebs(it.cost) + ' | HL: ' + it.hl + ' | Surgery: ' + it.surg + ' | ' + it.loc + (it.ev ? ' | EV: ' + it.ev : '') })), addBtns(canEd, add(it), it.cost)) });
+    const chipBox = dbBox('SKILL CHIPS', CAT.chips, { cat: it => it.type === 'SPECIAL' ? 'SPECIAL' : (it.stat || '-') + ' SKILLS', row: it => { let lvl = 1; const lv = el('b', { class: 'chiplvl', text: '+1' });
+      return el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.type + ' | ' + (it.stat || '-') + ' | ' + ebs(it.cost) + ' per level' })),
+        canEd ? el('div', { class: 'row', style: 'gap:3px' }, el('button', { class: 'small', text: '−', onclick: () => { lvl = Math.max(1, lvl - 1); lv.textContent = '+' + lvl; } }), lv, el('button', { class: 'small', text: '+', onclick: () => { lvl = Math.min(10, lvl + 1); lv.textContent = '+' + lvl; } })) : null,
+        addBtns(canEd, buy => { const cost = it.cost * lvl; if (buy && !payFor(s, cost, it.name + ' chip')) return; s.cyberware.push({ name: 'Chip: ' + it.name + ' +' + lvl, cat: 'Neuralware', loc: 'Head', hl: '0', cost, on: true, bonus: null, notes: it.type + (it.stat ? ' · ' + it.stat : '') + ' · needs a Neural Processor and Chipware Socket' }); toast('Chip added'); sheetSaved(); }, it.cost)); },
+      top: el('div', { class: 'dim', style: 'font-size:.75rem', text: 'Chips need a Neural Processor and a Chipware Socket (or Interface Plugs). Pick the level, then add.' }) });
+    return [cyBox, chipBox];
+  }
+
+  // ---- weapons, gear and ammo databases ----
+  function gearDB(s, canEd) {
+    const wSkill = t => /grenade/i.test(t) ? 'Athletics' : /explosive/i.test(t) ? 'Heavy Weapons' : N.weaponSkill(t);
+    const addW = it => buy => { if (buy && !payFor(s, it.cost, it.name)) return;
+      if (it.type === 'Mod') s.gear.push({ name: it.name, notes: it.desc });
+      else s.weapons.push({ name: it.name, type: it.type, wa: it.wa, damage: it.dmg, rof: it.rof, shots: it.shots, range: it.range, rel: 'ST', skill: wSkill(it.type), notes: [it.ammo, it.desc].filter(Boolean).join(' · '), left: parseInt(it.shots, 10) || 0, mags: 0 });
+      toast(it.name + ' added'); sheetSaved(); };
+    const wBox = dbBox('WEAPONS DATABASE', CAT.weapons, { cat: it => /Pistol/.test(it.type) ? 'Pistols' : /SMG/.test(it.type) ? 'SMGs' : /Shotgun/.test(it.type) ? 'Shotguns' : /Rifle|Assault/.test(it.type) ? 'Rifles' : /^V\./.test(it.type) ? 'Vintage' : it.type === 'Mod' ? 'Mods' : it.type === 'Grenade' || it.type === 'Explosive' ? 'Grenades' : it.type,
+      row: it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.type + (it.dmg && it.dmg !== '-' ? ' | DMG: ' + it.dmg : '') + ' | WA: ' + (it.wa >= 0 ? '+' : '') + it.wa }),
+        el('div', { class: 'dbmeta', text: [it.ammo, it.shots ? it.shots + ' shots' : '', it.shots ? 'ROF: ' + it.rof : '', it.range ? 'Range: ' + it.range + (it.range === 'Throw' ? '' : 'm') : '', ebs(it.cost)].filter(Boolean).join(' | ') }), it.desc ? el('div', { class: 'dbdesc', text: it.desc }) : null), addBtns(canEd, addW(it), it.cost)) });
+    const addG = it => buy => { if (buy && !payFor(s, it.cost, it.name)) return;
+      if (it.sp && it.covers.length) { s.armor = s.armor || []; s.armor.push({ name: it.name, sp: it.sp, covers: it.covers.slice(), on: true, dmg: {}, notes: it.ev ? 'EV ' + it.ev : '' }); toast(it.name + ' added and worn (SP ' + it.sp + ')'); }
+      else if (/^(Drug|Ingredient)$/.test(it.cat)) { addSupply(s, it.name, 1); toast(it.name + ' added to Ammo & supplies'); }
+      else { s.gear.push({ name: it.name, notes: [it.where, it.desc].filter(Boolean).join(' · ') }); toast(it.name + ' added'); }
+      sheetSaved(); };
+    const gBox = dbBox('GEAR & EQUIPMENT DATABASE', CAT.gear, { cat: it => it.cat,
+      row: it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: [it.cat, it.sp ? 'SP: ' + it.sp : '', it.ev ? 'EV: ' + it.ev : '', it.where].filter(Boolean).join(' | ') + ' | ' + ebs(it.cost) }), it.desc ? el('div', { class: 'dbdesc', text: it.desc }) : null), addBtns(canEd, addG(it), it.cost)) });
+    const aBox = dbBox('AMMUNITION DATABASE', CAT.ammo, { cat: () => 'Ammo', row: it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.per + ' rounds per box | ' + ebs(it.cost) })),
+      addBtns(canEd, buy => { if (buy && !payFor(s, it.cost, it.name)) return; addSupply(s, it.name, it.per); toast(it.per + ' rounds added to Ammo & supplies'); sheetSaved(); }, it.cost)),
+      top: el('div', { class: 'dim', style: 'font-size:.75rem', text: 'Special ammo: AP rounds = 3× cost · Brass cased = 2× · Drug/acid loads = 5×' }) });
+    return [wBox, gBox, aBox];
+  }
+
+  // ---- vehicles ----
+  const SDP_GUESS = { Motorcycle: 20, Car: 50, Truck: 80, Aerodyne: 100, Helicopter: 60, Boat: 50, APC: 150, Military: 120, Tank: 300 };
+  function vehiclesTab(s, canEd) {
+    s.vehicles = s.vehicles || [];
+    const garage = el('div', { class: 'box full' }, el('h3', { text: 'VEHICLE GARAGE · OWNED ' + s.vehicles.length + ' · VALUE ' + ebs(s.vehicles.reduce((a, v) => a + (v.cost || 0), 0)) }));
+    if (!s.vehicles.length) garage.append(el('div', { class: 'dim', text: 'No vehicles owned. Buy or add one from the database below.' }));
+    s.vehicles.forEach((v, i) => garage.append(el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: v.name }), el('div', { class: 'dbmeta', text: v.type + ' | ' + v.mph + ' mph | SP ' + v.sp + ' | ' + ebs(v.cost) }),
+      el('div', { class: 'row', style: 'gap:4px;margin-top:3px' }, el('span', { class: 'dim', text: 'SDP' }), canEd ? el('button', { class: 'small', text: '−', onclick: () => { v.sdp = Math.max(0, v.sdp - 1); sheetSaved(); } }) : null,
+        el('b', { text: v.sdp + ' / ' + v.sdpMax, style: v.sdp <= 0 ? 'color:var(--red)' : '' }), canEd ? el('button', { class: 'small', text: '+', onclick: () => { v.sdp = Math.min(v.sdpMax, v.sdp + 1); sheetSaved(); } }) : null, v.sdp <= 0 ? el('span', { class: 'tag warn', text: 'DESTROYED' }) : null)),
+      canEd ? el('button', { class: 'small ghost danger', text: '✕', title: 'Remove (sold, lost, wrecked)', onclick: () => { s.vehicles.splice(i, 1); sheetSaved(); } }) : null)));
+    const db = dbBox('VEHICLE DATABASE', CAT.vehicles, { cat: it => it.type, row: it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.type + ' | ' + it.mph + 'mph | SP' + it.sp + ' | ' + ebs(it.cost) })),
+      addBtns(canEd, buy => { if (buy && !payFor(s, it.cost, it.name)) return; const sdp = SDP_GUESS[it.type] || 50; s.vehicles.push({ name: it.name, type: it.type, mph: it.mph, sp: it.sp, sdp, sdpMax: sdp, cost: it.cost, notes: '' }); toast(it.name + ' is in the garage'); sheetSaved(); }, it.cost)) });
+    const ref = el('div', { class: 'box full' }, el('h3', { text: 'VEHICLE RULES' }), el('div', { class: 'dbdesc', style: 'white-space:pre-wrap;line-height:1.5', text:
+      'Driving check: 1D10 + Driving (or Motorcycle / Pilot) + REF + vehicle maneuver, vs a difficulty set by terrain and speed.\nVehicle damage: damage − SP = SDP lost. 0 SDP = destroyed. SDP starts at a typical value for the type; the DM can change it.\nCrash or ram: dice = (speed ÷ 20) × weight (very light ×0.5, person ×1, bike ×2, car ×3, truck ×4). People inside take half.\nFailed driving check, roll 1D6: 1-2 skid, 3-4 major skid (slide 1D10×10 ft), 5-6 rollover (5D6 damage). Motorcycle −1, double safe speed −2.\nSpeeds: walking 3 mph, running 15, city street 30-50, highway 80-120. A combat turn is about 3 seconds.' }));
+    return [garage, db, ref];
+  }
+
+  // ---- crafting + drug builder ----
+  const CRAFT_SKILL = { drugs: ['Pharmaceuticals', 'INT'], demolitions: ['Demolitions', 'TECH'], weaponsmith: ['Weaponsmith', 'TECH'], cybertech: ['Cybertech', 'TECH'], electronics: ['Electronics', 'TECH'], 'jury rig': ['Basic Tech', 'TECH'] };
+  const DRUG_POS = [['Increase REF', 15, true, '+Strength to REF'], ['Increase INT', 15, true, '+Strength to INT'], ['Increase COOL', 15, true, '+Strength to COOL'], ['Enhanced Perception', 10, true, '+Strength to Awareness checks'], ['Healing Boost', 15, true, '+1 healing/day per Strength'], ['Antidote', 15, true, '+Strength to Save vs poisons'], ['Increased Endurance', 10, true, '+Strength to Endurance checks'], ['Pain Negation', 10, true, '+Strength to Stun Saves'], ['Euphoric', 10, false, 'Makes you feel good'], ['Hallucinogenic', 10, false, 'Makes you see things'], ['Reduce Stun', 10, true, '+Strength to Stun Saves'], ['Soporific', 5, true, '-Strength to Save vs Sleep'], ['Aphrodisiac', 10, true, '-Strength to resist Seduction'], ['Contraceptive', 5, false, 'Male or female contraceptive'], ['Antibiotic', 10, true, '+Strength to Saves vs disease'], ['Depressant', 5, true, '-Strength to Awareness']];
+  const DRUG_SIDE = [['Physiological Addiction', 10, 'Must roll < BODY each hour or 2D6 damage'], ['Psychological Addiction', 8, 'Must roll < COOL each hour or extreme anxiety'], ['Hallucinations', 5, 'Unable to function normally, bad trips'], ['Tremors', 2, '-2 to REF from hand/face tremors'], ['Paranoia', 3, 'Thinks "they" are after him, defensive actions only'], ['Delusions', 5, 'Believes untrue things are real'], ['Death Risk', 15, 'Death Save with -(Strength-1) modifier each use'], ['Reduced REF', 5, '-1 REF per dose (cumulative)'], ['Reduced INT', 5, '-1 INT per dose (cumulative)'], ['Sterility', 8, '3 in 10 chance of permanent sterility'], ['Carcinogenic', 10, 'Cancer (3 in 10). 1 point permanent damage unless cured'], ['Psychotic Rage', 10, 'Fly into psychotic rage, attack anyone within range'], ['Aggressive Behavior', 12, 'Irritable/aggressive. 5 in 10 chance to fight nearest person'], ['Irrational Fear', 12, 'Inordinately fearful, cower in near catatonia until worn off'], ['Nerve Degeneration', 15, 'Severe nerve damage. -2 REF lost permanently']];
+  let craftSel = null, drugOpen = false; const drug = { name: 'Custom drug', str: 1, pos: new Set(), side: new Set() };
+  function craftingTab(s, canEd) {
+    const sk = (name, stat) => { const k = s.skills.find(x => x.name.toLowerCase() === name.toLowerCase()); return { lvl: k ? Number(k.value) || 0 : 0, stat: (k && k.stat) || stat }; };
+    const list = dbBox('CRAFTING RECIPES', CAT.crafting, { cat: it => it.cat, row: it => el('div', { class: 'dbrow' + (craftSel === it.name ? ' sel' : ''), style: 'cursor:pointer', onclick: () => { craftSel = it.name; drugOpen = false; renderSheetModal(false); } },
+      el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: (CRAFT_SKILL[it.cat] || ['?'])[0] + ' | DC ' + it.dc + ' | ' + ebs(it.ing.reduce((a, x) => a + x.cost, 0)) + ' materials' }))),
+      top: el('button', { class: 'pink', style: 'width:100%', text: '⚗ Open the drug builder', onclick: () => { drugOpen = true; craftSel = null; renderSheetModal(false); } }) });
+    let detail;
+    if (drugOpen) detail = drugBuilder(s, canEd, sk);
+    else { const it = CAT.crafting.find(x => x.name === craftSel);
+      if (!it) detail = el('div', { class: 'box full' }, el('h3', { text: 'RECIPE' }), el('div', { class: 'dim', text: 'Pick a recipe to see what it needs, or open the drug builder to make your own drug.' }));
+      else { const [skn, st] = CRAFT_SKILL[it.cat] || ['Basic Tech', 'TECH']; const k = sk(skn, st); const statV = N.effStat(s, k.stat); const tot = k.lvl + statV; const mat = it.ing.reduce((a, x) => a + x.cost, 0);
+        const [resName, ...resDesc] = it.result.split(' / ');
+        detail = el('div', { class: 'box full' }, el('h3', { text: it.name.toUpperCase() + ' · ' + it.cat.toUpperCase() + ' · ' + it.time }),
+          el('div', { class: 'dbmeta', style: 'font-size:.9rem', text: 'DC ' + it.dc + ' · ' + skn + ' ' + k.lvl + ' + ' + k.stat + ' ' + statV + ' = 1D10 + ' + tot + (tot + 10 < it.dc ? ' · ✗ impossible (even a 10 is not enough)' : tot + 1 >= it.dc ? ' · ✓ automatic' : ' · can attempt (need ' + (it.dc - tot) + '+ on the die)') }),
+          el('div', { class: 'section-h', text: 'Ingredients' }), ...it.ing.map(x => el('div', { class: 'row' }, el('span', { class: 'grow', text: x.name }), el('span', { class: 'dim', text: ebs(x.cost) }))),
+          el('div', { class: 'row', style: 'border-top:1px solid var(--line);margin-top:4px;padding-top:4px' }, el('b', { class: 'grow', text: 'Total materials' }), el('b', { text: ebs(mat) })),
+          el('div', { class: 'section-h', text: 'Result' }), el('b', { text: resName }), el('div', { class: 'dbdesc', text: resDesc.join(' · ') }), el('div', { class: 'dim', text: 'Street price if sold: ' + ebs(it.price) }),
+          el('div', { class: 'row', style: 'margin-top:10px;flex-wrap:wrap' }, el('button', { class: 'primary', text: '🎲 Roll to craft (1D10 + ' + tot + ' vs DC ' + it.dc + ')', onclick: () => rollReq('1d10' + sign(tot), s.name + ': craft ' + it.name + ' (DC ' + it.dc + ')') }),
+            canEd ? el('button', { text: '✓ Crafted: pay materials & add', onclick: () => { if (!payFor(s, mat, 'materials')) return; const q = Number((resName.match(/\((\d+)/) || [])[1]) || 1; if (/^(drugs|weaponsmith)$/.test(it.cat) && /dose|round|\(\d+\)|pack/i.test(resName)) addSupply(s, resName.replace(/\s*\(.*\)$/, ''), q); else s.gear.push({ name: resName, notes: resDesc.join(' · ') + ' (crafted)' }); toast(resName + ' added'); sheetSaved(); } }) : null,
+            canEd ? el('button', { class: 'ghost', text: '+ Add without paying', onclick: () => { s.gear.push({ name: resName, notes: resDesc.join(' · ') + ' (crafted)' }); sheetSaved(); } }) : null),
+          el('div', { class: 'dim', style: 'font-size:.72rem;margin-top:8px', text: 'The DM decides if crafting works: 1 = fumble (materials wasted, possible mishap), 10 = exceptional quality.' })); } }
+    return [list, detail];
+  }
+  function drugBuilder(s, canEd, sk) {
+    const k = sk('Pharmaceuticals', 'INT'); const statV = N.effStat(s, k.stat); const tot = k.lvl + statV;
+    const pos = DRUG_POS.filter(p => drug.pos.has(p[0])), side = DRUG_SIDE.filter(p => drug.side.has(p[0]));
+    const dc = Math.max(2, drug.str + pos.reduce((a, p) => a + p[1], 0) - side.reduce((a, p) => a + p[1], 0)); const value = dc * 25, need = Math.max(1, dc - 5);
+    const redraw = () => renderSheetModal(false);
+    const box = el('div', { class: 'box full' }, el('h3', { text: '⚗ CUSTOM DRUG BUILDER · CP2020 PHARMACEUTICALS' }),
+      el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Name' }), el('input', { value: drug.name, class: 'grow', onchange: e => { drug.name = e.target.value || 'Custom drug'; } }),
+        el('label', { text: 'Strength' }), ...[1, 2, 3].map(n => el('button', { class: 'small' + (drug.str === n ? ' primary' : ''), text: String(n), onclick: () => { drug.str = n; redraw(); } }))),
+      el('div', { class: 'section-h', text: 'Positive effects (add difficulty)' }),
+      el('div', { class: 'drugfx' }, ...DRUG_POS.map(p => el('label', { class: 'drugopt' + (drug.pos.has(p[0]) ? ' on' : '') }, el('input', { type: 'checkbox', checked: drug.pos.has(p[0]), onchange: () => { drug.pos.has(p[0]) ? drug.pos.delete(p[0]) : drug.pos.add(p[0]); redraw(); } }),
+        el('b', { text: p[0] }), el('span', { class: 'dim', text: '+' + p[1] + (p[2] ? '/str' : '') }), el('div', { class: 'dbdesc', text: p[3] })))),
+      el('div', { class: 'section-h', text: 'Side effects (reduce difficulty)' }),
+      el('div', { class: 'drugfx' }, ...DRUG_SIDE.map(p => el('label', { class: 'drugopt side' + (drug.side.has(p[0]) ? ' on' : '') }, el('input', { type: 'checkbox', checked: drug.side.has(p[0]), onchange: () => { drug.side.has(p[0]) ? drug.side.delete(p[0]) : drug.side.add(p[0]); redraw(); } }),
+        el('b', { text: p[0] }), el('span', { class: 'dim', text: '−' + p[1] }), el('div', { class: 'dbdesc', text: p[2] })))),
+      el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'DIFFICULTY' }), el('b', { text: 'DC ' + dc })), el('div', null, el('span', { text: 'STREET VALUE' }), el('b', { text: ebs(value) })),
+        el('div', null, el('span', { text: 'SKILL REQUIRED' }), el('b', { text: '+' + need })), el('div', null, el('span', { text: 'YOUR ROLL' }), el('b', { text: '1D10 + ' + tot }))),
+      !pos.length ? el('div', { class: 'dim', text: 'Pick at least one positive effect.' }) : el('div', { class: 'row', style: 'flex-wrap:wrap;margin-top:8px' },
+        el('button', { class: 'primary', text: '🎲 Roll to make it (1D10 + ' + tot + ' vs DC ' + dc + ')', onclick: () => rollReq('1d10' + sign(tot), s.name + ': make ' + drug.name + ' (DC ' + dc + ')') }),
+        canEd ? el('button', { text: '✓ Made it: add 1 dose', onclick: () => { addSupply(s, drug.name + ' (str ' + drug.str + ')', 1); const ex = s.supplies.find(x => x.name === drug.name + ' (str ' + drug.str + ')'); if (ex && !ex.notes) ex.notes = pos.map(p => p[0]).concat(side.map(p => p[0] + ' (side)')).join(', '); toast(drug.name + ' added to Ammo & supplies'); sheetSaved(); } }) : null),
+      el('div', { class: 'dim', style: 'font-size:.72rem;margin-top:8px', text: 'Difficulty = strength + positive effects − side effects (min 2). Street value = DC × 25. The DM rolls or approves the result.' }));
+    return box;
+  }
+
+  // ---- lifestyle: recurring expenses + one-time purchases + what you own ----
+  function lifestyleTab(s, canEd) {
+    s.expenses = s.expenses || []; const today = (S && S.day) || 1;
+    const due = x => x.paidDay + x.cycle - today; const monthly = s.expenses.reduce((a, x) => a + x.cost * 30 / x.cycle, 0);
+    const overdue = s.expenses.filter(x => due(x) < 0).length;
+    const gearVal = s.gear.reduce((a, g) => { const it = CAT.gear.find(c => c.name.toLowerCase() === String(g.name).toLowerCase()); return a + (it ? it.cost : 0); }, 0) + (s.armor || []).filter(a => !a.cyber).reduce((a, x) => { const it = CAT.gear.find(c => c.name.toLowerCase() === x.name.toLowerCase()); return a + (it ? it.cost : 0); }, 0);
+    const cyVal = s.cyberware.reduce((a, c) => a + (Number(c.cost) || 0), 0), vVal = (s.vehicles || []).reduce((a, v) => a + (v.cost || 0), 0);
+    const head = el('div', { class: 'box full' }, el('h3', { text: 'LIFESTYLE MANAGEMENT · DAY ' + today }),
+      el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'MONTHLY EXPENSES' }), el('b', { text: ebs(Math.round(monthly)) })), el('div', null, el('span', { text: 'ACTIVE' }), el('b', { text: String(s.expenses.length) })),
+        el('div', null, el('span', { text: 'OVERDUE' }), el('b', { text: String(overdue), style: overdue ? 'color:var(--red)' : '' })), el('div', null, el('span', { text: 'TOTAL ASSETS' }), el('b', { text: ebs(gearVal + cyVal + vVal) }))),
+      el('div', { class: 'dbmeta', style: 'margin-top:6px', text: 'Gear ' + ebs(gearVal) + ' · Cyberware ' + ebs(cyVal) + ' · Vehicles ' + ebs(vVal) }),
+      el('div', { class: 'dim', style: 'font-size:.72rem', text: 'The day comes from the DAY counter in the top bar (the DM moves it on). Expenses come due on their cycle; press PAY to pay and reset it.' }));
+    const act = el('div', { class: 'box full' }, el('h3', { text: 'ACTIVE RECURRING EXPENSES' }));
+    if (!s.expenses.length) act.append(el('div', { class: 'dim', text: 'No active expenses. Add some from the list below.' }));
+    s.expenses.forEach((x, i) => { const d = due(x); act.append(el('div', { class: 'dbrow' + (d < 0 ? ' overdue' : '') }, el('div', { class: 'grow' }, el('b', { text: x.name }),
+      el('div', { class: 'dbmeta', text: x.cat + ' | ' + ebs(x.cost) + ' every ' + x.cycle + ' day' + (x.cycle > 1 ? 's' : '') + ' | ' + (d < 0 ? 'OVERDUE by ' + (-d) + ' day' + (d < -1 ? 's' : '') : d === 0 ? 'due today' : 'due in ' + d + ' day' + (d > 1 ? 's' : '')) })),
+      canEd ? el('button', { class: 'small primary', text: 'PAY', onclick: () => { if (!payFor(s, x.cost, x.name)) return; x.paidDay = Math.max(x.paidDay + x.cycle, today); sheetSaved(); } }) : null,
+      canEd ? el('button', { class: 'small ghost danger', text: '✕', onclick: () => { s.expenses.splice(i, 1); sheetSaved(); } }) : null)); });
+    const custom = canEd ? (() => { const n = el('input', { class: 'grow', placeholder: 'Custom expense name' }), c = el('input', { type: 'number', placeholder: 'Cost', style: 'width:90px' }), cy = el('input', { type: 'number', value: 30, style: 'width:70px', title: 'Every how many days' });
+      return el('div', { class: 'row', style: 'flex-wrap:wrap' }, n, c, el('span', { class: 'dim', text: 'every' }), cy, el('span', { class: 'dim', text: 'days' }), el('button', { class: 'small primary', text: '+ ADD', onclick: () => { if (!n.value.trim()) return; s.expenses.push({ name: n.value.trim(), cat: 'Custom', cost: Number(c.value) || 0, cycle: Number(cy.value) || 30, paidDay: today }); sheetSaved(); } })); })() : null;
+    const db = dbBox('ADD RECURRING EXPENSE', CAT.expenses, { cat: it => it.cat, top: custom, row: it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbdesc', text: it.desc }), el('div', { class: 'dbmeta', text: ebs(it.cost) + ' | ' + it.cycle + 'd cycle' })),
+      canEd ? el('button', { class: 'small', text: '+ ADD', onclick: () => { s.expenses.push({ name: it.name, cat: it.cat, cost: it.cost, cycle: it.cycle, paidDay: today }); toast(it.name + ' added'); sheetSaved(); } }) : null) });
+    const once = dbBox('ONE-TIME PURCHASES', CAT.gear.filter(g => /^(Groceries|Housing)$/.test(g.cat)), { cat: it => it.cat, row: it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: ebs(it.cost) })),
+      canEd ? el('button', { class: 'small primary', text: 'BUY', onclick: () => { if (!payFor(s, it.cost, it.name)) return; if (it.cat === 'Groceries') addSupply(s, it.name, 1); else s.gear.push({ name: it.name, notes: 'Housing' }); sheetSaved(); } }) : null) });
+    return [head, act, db, once];
+  }

@@ -1,0 +1,69 @@
+Synthcoke ¦ DRUGS | 2 hours ¦ DC 20 ¦ Stimulant Base=200; Euphoric Agent=150 ¦ Synthcoke (1 dose) / Stimulant. Duration 1D6+1 min. Paranoia, psychological addiction ¦ 1000
+Stim ¦ DRUGS | 1 hour ¦ DC 10 ¦ Stimulant Base=80; Endurance Compound=70 ¦ Stim (1 dose) / Stimulant. Duration 1D6+1 hours. Increases endurance. Mental delusions ¦ 500
+Speedheal ¦ DRUGS | 4 hours ¦ DC 33 ¦ Synth-Plasma Base=300; Growth Factors=400; Stabilizer=100 ¦ Speedheal (1 dose) / Healing drug. +1 healing/day. -REF 1D6/3 for 1 week ¦ 1650
+Boost ¦ DRUGS | 2 hours ¦ DC 12 ¦ Neural Enhancer=100; INT Booster Compound=80 ¦ Boost (1 dose) / INT Booster. +1 INT for 1D6+1 hours. Addiction causes screaming fits/hallucinations ¦ 600
+Syncomp ¦ DRUGS | 2 hours ¦ DC 13 ¦ Chelating Agent=100; Detox Compound=100 ¦ Syncomp (1 dose) / Antidote. Duration 1D6+1 turns. Treats nerve/biotoxins. -1 REF per dose ¦ 650
+Endorphins (Dorph) ¦ DRUGS | 1 hour ¦ DC 5 ¦ Opioid Synth=40; Time-Release Binder=30 ¦ Dorph (1 dose) / Pain Negation. Duration 1D6+1 turns. Reduces stun/shock. Nerve damage (1 in 10 lose 1 pt) ¦ 250
+Black Lace ¦ DRUGS | 4 hours ¦ DC 25 ¦ Combat Drug Base=150; Neural Accelerant=100; Psycho-Active Compound=80 ¦ Black Lace (1 dose) / Pain Negation +3. +2 COOL, immune to stun/shock. Addiction causes EMP loss (cyberpsychosis risk) ¦ 650
+Smash ¦ DRUGS | 30 min ¦ DC 2 ¦ Euphoric Base=15; Fizz Compound=10 ¦ Smash (6-pack) / Euphoric. Duration 1D6+1 min. Like alcohol. Psychological addiction, suicidal when worn off ¦ 100
+Trauma Derm ¦ DRUGS | 30 min ¦ DC 10 ¦ Coagulant=3; Adhesive Matrix=2 ¦ Trauma Derm (5) / Slap patch delivery system for drugs ¦ 25
+Broad-Spectrum Antibiotic ¦ DRUGS | 4 hours ¦ DC 12 ¦ Antibiotic Culture=25; Growth Medium=15 ¦ Antibiotics (10 doses) / +Strength to Saves vs disease ¦ 100
+Sedative ¦ DRUGS | 30 min ¦ DC 8 ¦ Barbiturate Base=20; Delivery Agent=10 ¦ Sedative (5 doses) / Soporific. -Strength to Save vs Sleep ¦ 50
+Pipe Bomb ¦ DEMOLITIONS | 1 hour ¦ DC 15 ¦ Metal Pipe=5; Gunpowder (100g)=20; Detonator (simple)=50 ¦ Pipe Bomb / Damage: 4D6 | Blast: 2m ¦ 150
+Fragmentation Grenade ¦ DEMOLITIONS | 2 hours ¦ DC 18 ¦ Grenade Casing=30; C-4 Charge (50g)=75; Fragmentation Sleeve=40; Detonator=50 ¦ Frag Grenade / Damage: 5D6 | Blast: 5m ¦ 300
+C-6 Plastic Explosive ¦ DEMOLITIONS | 4 hours ¦ DC 20 ¦ RDX Compound (500g)=200; Plasticizer (100ml)=50; Stabilizer Compound (50g)=30 ¦ C-6 Charge (1kg) / Damage: 8D10 | Blast: 10m ¦ 500
+Shaped Charge ¦ DEMOLITIONS | 3 hours ¦ DC 22 ¦ C-6 Plastic (500g)=250; Copper Cone=100; Shaped Housing=75 ¦ Shaped Charge / Damage: 10D10 (directional) | Blast: cone 3m ¦ 600
+Breaching Charge ¦ DEMOLITIONS | 1 hour ¦ DC 18 ¦ Explosive Strip=100; Adhesive Backing=30; Detonator=50 ¦ Breaching Charge / Damage: Opens any door | Blast: 1m ¦ 250
+Timer Detonator ¦ DEMOLITIONS | 30 min ¦ DC 14 ¦ Timer Circuit=40; Detonator Cap=30; Battery=10 ¦ Timer Detonator / 1 second to 24 hour delay ¦ 100
+Remote Detonator ¦ DEMOLITIONS | 1 hour ¦ DC 16 ¦ Radio Receiver=60; Detonator Cap=30; Battery=10; Transmitter=50 ¦ Remote Detonator / 500m range remote trigger ¦ 200
+Flashbang Grenade ¦ DEMOLITIONS | 1 hour ¦ DC 14 ¦ Grenade Casing=30; Magnesium Powder (50g)=25; Sound Charge=40 ¦ Flashbang / Damage: Blind/Deaf 1D6 rounds | Blast: 5m ¦ 150
+Smoke Grenade ¦ DEMOLITIONS | 30 min ¦ DC 12 ¦ Grenade Casing=30; Smoke Compound (100g)=20; Igniter=15 ¦ Smoke Grenade / 10m radius smoke for 5 rounds ¦ 75
+Incendiary Device ¦ DEMOLITIONS | 1 hour ¦ DC 16 ¦ Thermite Powder (200g)=80; Igniter=15; Container=10 ¦ Incendiary / Damage: 3D6/round fire / Burns for 3 rounds ¦ 175
+EMP Charge ¦ DEMOLITIONS | 6 hours ¦ DC 24 ¦ Capacitor Bank=200; Copper Coil=75; Explosive Charge=100; EMP Housing=150 ¦ EMP Charge / Disables electronics in 20m radius ¦ 1000
+Antipersonnel Mine ¦ DEMOLITIONS | 2 hours ¦ DC 20 ¦ Pressure Plate=50; Explosive Charge=100; Mine Casing=40; Shrapnel=20 ¦ AP Mine / Damage: 6D6 | Blast: 3m ¦ 350
+Custom Grip ¦ WEAPONSMITH | 2 hours ¦ DC 12 ¦ Grip Materials=30; Adhesive=5 ¦ Custom Grip / +1 WA (weapon accuracy) / Applies to: pistol, smg, rifle, shotgun ¦ 75
+Extended Barrel ¦ WEAPONSMITH | 4 hours ¦ DC 18 ¦ Barrel Steel=100; Rifling Tools [reusable]=0 ¦ Extended Barrel / +50% range, -1 concealability / Applies to: pistol, smg, rifle ¦ 200
+Suppressor ¦ WEAPONSMITH | 3 hours ¦ DC 16 ¦ Baffle Material=50; Outer Tube=30; Thread Adapter=20 ¦ Suppressor / -4 to hear shot / Applies to: pistol, smg, rifle ¦ 200
+Hair Trigger ¦ WEAPONSMITH | 2 hours ¦ DC 14 ¦ Precision Springs=40; Trigger Assembly=30 ¦ Hair Trigger / +1 ROF / Applies to: pistol, smg, rifle ¦ 150
+Smartgun Adapter ¦ WEAPONSMITH | 6 hours ¦ DC 22 ¦ Targeting CPU=200; Interface Cable=50; Sensor Suite=100 ¦ Smartgun Link / +2 WA (requires interface plugs) / Applies to: pistol, smg, rifle, shotgun ¦ 500
+Armor-Piercing Rounds ¦ WEAPONSMITH | 2 hours ¦ DC 16 ¦ Tungsten Cores (20)=50; Brass Casings (20)=10; Propellant=15 ¦ AP Ammo (20 rounds) / Halves armor SP ¦ 150
+Explosive Rounds ¦ WEAPONSMITH | 3 hours ¦ DC 20 ¦ Hollow Points (10)=20; Micro-Explosive (10)=100; Detonator Caps (10)=50 ¦ Explosive Ammo (10 rounds) / +1D6 damage per hit ¦ 250
+Rubber Rounds ¦ WEAPONSMITH | 1 hour ¦ DC 10 ¦ Rubber Cores (20)=15; Casings (20)=10 ¦ Rubber Ammo (20 rounds) / Non-lethal, stun damage ¦ 40
+Tracer Rounds ¦ WEAPONSMITH | 1 hour ¦ DC 12 ¦ Phosphorus Compound=30; Bullets (20)=10 ¦ Tracer Ammo (20 rounds) / +1 to hit after first shot ¦ 60
+Sawed-Off Modification ¦ WEAPONSMITH | 30 min ¦ DC 10 ¦ Hacksaw [reusable]=0 ¦ Sawed-Off / +2 concealability, -50% range, +1 damage at close / Applies to: shotgun, rifle ¦ 25
+Drum Magazine ¦ WEAPONSMITH | 3 hours ¦ DC 14 ¦ Magazine Housing=40; Spring Mechanism=25; Feed Ramp=20 ¦ Drum Mag / +100% ammo capacity, -1 concealability / Applies to: pistol, smg, rifle ¦ 150
+Recoil Compensator ¦ WEAPONSMITH | 2 hours ¦ DC 16 ¦ Hydraulic Buffer=60; Mounting Hardware=20 ¦ Recoil Compensator / +1 WA on full auto / Applies to: smg, rifle, heavy ¦ 175
+Tune Cyberarm ¦ CYBERTECH | 1 hour ¦ DC 15 ¦ Lubricant=10; Replacement Parts=50 ¦ maintenance / Cyberarm functions optimally for 30 days ¦ 100
+Tune Cyberleg ¦ CYBERTECH | 1 hour ¦ DC 15 ¦ Lubricant=10; Replacement Parts=50 ¦ maintenance / Cyberleg functions optimally for 30 days ¦ 100
+Tune Cyberoptics ¦ CYBERTECH | 30 min ¦ DC 18 ¦ Optical Cleaner=20; Calibration Tools [reusable]=0 ¦ maintenance / Cyberoptic calibrated, +1 Awareness for 30 days ¦ 75
+Battery Replacement ¦ CYBERTECH | 30 min ¦ DC 12 ¦ Cyber Battery=75 ¦ maintenance / Restore full power to one cyberware system ¦ 100
+Patch Neural Processor ¦ CYBERTECH | 4 hours ¦ DC 22 ¦ Neural Interface Kit=150; Diagnostic Software=100 ¦ maintenance / Fix glitching neural processor ¦ 350
+Overclock Cyberware ¦ CYBERTECH | 6 hours ¦ DC 25 ¦ Performance Chips=200; Cooling System=150 ¦ modification / +1 to cyberware effect for 24 hours (risky) ¦ 500
+Repair Cyberlimb SDP ¦ CYBERTECH | 3 hours ¦ DC 18 ¦ Armor Plating=100; Structural Supports=75 ¦ repair / Restore 10 SDP to cyberlimb ¦ 250
+EMP Shielding Install ¦ CYBERTECH | 4 hours ¦ DC 20 ¦ Faraday Mesh=200; Insulation=50 ¦ upgrade / Cyberware immune to EMP (per limb) ¦ 400
+Interface Cleanup ¦ CYBERTECH | 1 hour ¦ DC 14 ¦ Contact Cleaner=15; Diagnostic Kit [reusable]=0 ¦ maintenance / Fix interface lag/glitches for 30 days ¦ 50
+Bug Detector ¦ ELECTRONICS | 4 hours ¦ DC 18 ¦ Circuit Board=25; RF Scanner=100; Display=30 ¦ Bug Detector / Detect listening devices in 10m ¦ 250
+Listening Bug ¦ ELECTRONICS | 2 hours ¦ DC 14 ¦ Micro-Transmitter=50; Microphone=20; Battery=10 ¦ Listening Bug / Transmit audio 500m range, 48hr battery ¦ 125
+GPS Tracker ¦ ELECTRONICS | 3 hours ¦ DC 16 ¦ GPS Module=75; Transmitter=50; Magnetic Case=20 ¦ GPS Tracker / Track location via NET, 7 day battery ¦ 200
+Signal Jammer ¦ ELECTRONICS | 5 hours ¦ DC 20 ¦ Broadband Transmitter=150; Power Amplifier=100; Battery Pack=50 ¦ Signal Jammer / Block radio/cell in 50m for 1 hour ¦ 450
+Electronic Lockpick ¦ ELECTRONICS | 4 hours ¦ DC 18 ¦ Lock Interface=80; Bypass Circuit=60; Display=30 ¦ Electronic Lockpick / +3 to Pick Lock on electronic locks ¦ 275
+Camera Loop Device ¦ ELECTRONICS | 5 hours ¦ DC 20 ¦ Video Buffer=100; Signal Injector=75; Timer Circuit=40 ¦ Camera Looper / Loop security camera feed for 10 min ¦ 350
+Motion Sensor ¦ ELECTRONICS | 2 hours ¦ DC 14 ¦ PIR Sensor=40; Alert Circuit=30; Battery=10 ¦ Motion Sensor / Detect movement in 10m cone ¦ 125
+Tripwire Alarm ¦ ELECTRONICS | 30 min ¦ DC 10 ¦ Tripwire=5; Alarm Module=25; Battery=10 ¦ Tripwire Alarm / Silent or audible alarm when tripped ¦ 60
+EMP Hardening Kit ¦ ELECTRONICS | 3 hours ¦ DC 16 ¦ Shielding Material=75; Surge Protectors (3)=60 ¦ EMP Hardening / Protect one device from EMP ¦ 200
+Voice Modulator ¦ ELECTRONICS | 3 hours ¦ DC 16 ¦ Audio Processor=80; Microphone=20; Speaker=30 ¦ Voice Modulator / Change voice, +2 to Disguise ¦ 200
+Comm Scrambler ¦ ELECTRONICS | 4 hours ¦ DC 18 ¦ Encryption Chip=120; Comm Interface=50 ¦ Comm Scrambler / Encrypted communication, DC 25 to crack ¦ 275
+Basic Cyberdeck ¦ ELECTRONICS | 20 hours ¦ DC 28 ¦ CPU Core=500; Memory Banks (4)=400; Interface Board=200; Cooling System=100; Case=50 ¦ Basic Cyberdeck / Speed: 0, Data Walls: 2, Memory: 10 MU ¦ 2000
+Unjam Weapon ¦ JURY RIG | 1 round ¦ DC 10 ¦ Scrap Parts=0 ¦ repair / Clear weapon jam, restore function ¦ 0
+Quick Repair (Mechanical) ¦ JURY RIG | 10 min ¦ DC 15 ¦ Duct Tape & Wire=5 ¦ repair / Temporarily fix broken mechanical device (1D6 hours) ¦ 25
+Hotwire Vehicle ¦ JURY RIG | 1D6 rounds ¦ DC 15 ¦ Wire=0 ¦ bypass / Start vehicle without key ¦ 0
+Bypass Electronic Lock ¦ JURY RIG | 1D6 min ¦ DC 20 ¦ Wires & Tools=0 ¦ bypass / Open electronic lock without proper equipment ¦ 0
+Improvised Weapon ¦ JURY RIG | 1 round ¦ DC 12 ¦ Junk=0 ¦ Improvised Weapon / Damage: 1D6+2 / Breaks after 1D6 hits ¦ 0
+Improvised Explosive ¦ JURY RIG | 30 min ¦ DC 20 ¦ Household Chemicals=10; Container=5 ¦ Jury-Rigged Bomb / Damage: 3D6 | Blast: 2m / Unstable - fumble causes premature detonation ¦ 50
+Improvised Armor ¦ JURY RIG | 1 hour ¦ DC 15 ¦ Metal Sheets/Plates=15; Straps=5 ¦ Scrap Armor / EV -2, looks terrible, covers torso only ¦ 50
+Restart Downed Cyberware ¦ JURY RIG | 5 min ¦ DC 20 ¦ Power Cell=25 ¦ repair / Get disabled cyberware working for 1D6 hours ¦ 50
+Disable Alarm System ¦ JURY RIG | 1D6 min ¦ DC 18 ¦ Wire Cutters=0 ¦ bypass / Disable building alarm temporarily ¦ 0
+Boost Vehicle Performance ¦ JURY RIG | 15 min ¦ DC 22 ¦ Nitrous/Fuel Additive=50 ¦ modification / +20% speed for 10 min, risk of engine damage ¦ 100
+Improvised Medkit ¦ JURY RIG | 10 min ¦ DC 14 ¦ Cloth/Bandages=5; Alcohol=5 ¦ Field Medkit / +1 to First Aid checks ¦ 25
+Extend Battery Life ¦ JURY RIG | 15 min ¦ DC 16 ¦ Spare Battery=10 ¦ modification / Double device battery life ¦ 25
+Boost Comm Signal ¦ JURY RIG | 10 min ¦ DC 18 ¦ Wire/Antenna=5 ¦ modification / Double communication range temporarily ¦ 20

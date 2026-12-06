@@ -1,0 +1,46 @@
+Scooter ¦ Motorcycle ¦ 60 ¦ 0 ¦ 500
+Motorcycle (Basic) ¦ Motorcycle ¦ 120 ¦ 0 ¦ 1500
+Mitsubishi C21 Kenada ¦ Motorcycle ¦ 200 ¦ 0 ¦ 7550
+Mitsuzuki MSX900 ¦ Motorcycle ¦ 192 ¦ 1 ¦ 6600
+Honda R400 Trail ¦ Motorcycle ¦ 120 ¦ 0 ¦ 3000
+Kundalini GSR1200 Tetsuo ¦ Motorcycle ¦ 204 ¦ 10 ¦ 25000
+Kundalini Roadworks Dart ¦ Motorcycle ¦ 120 ¦ 10 ¦ 10000
+Street Bike (Basic) ¦ Motorcycle ¦ 140 ¦ 0 ¦ 2000
+Harley Scorpion ¦ Motorcycle ¦ 160 ¦ 5 ¦ 8000
+Small Subcompact ¦ Car ¦ 70 ¦ 0 ¦ 6000
+Luxury Sedan ¦ Car ¦ 120 ¦ 10 ¦ 40000
+Toyo-Chevrolet Hopper ¦ Car ¦ 50 ¦ 0 ¦ 1625
+VMW Cohort ¦ Car ¦ 80 ¦ 1 ¦ 5500
+GMI Sierra Hatch ¦ Car ¦ 80 ¦ 10 ¦ 13950
+CityCar (Rental) ¦ Car ¦ 40 ¦ 0 ¦ 2000
+Mitsuzuki Bushi ¦ Car ¦ 180 ¦ 20 ¦ 27000
+Medium Sedan ¦ Car ¦ 90 ¦ 5 ¦ 10000
+Toyo-Chevrolet Corpora ¦ Car ¦ 100 ¦ 10 ¦ 41000
+BMW 9018s ¦ Car ¦ 120 ¦ 24 ¦ 100000
+Sports Car ¦ Car ¦ 210 ¦ 5 ¦ 20000
+Mitsuzuki Fuji ¦ Car ¦ 100 ¦ 20 ¦ 35000
+MacLaren/Jaguar XJ220C-P ¦ Car ¦ 200 ¦ 30 ¦ 165000
+Spinelli Spirit ¦ Car ¦ 100 ¦ 40 ¦ 235000
+MAC-Deux Monster ¦ Truck ¦ 100 ¦ 20 ¦ 240000
+Peterbilt 2000 ¦ Truck ¦ 100 ¦ 20 ¦ 110000
+Kundalini Bedouin ¦ Truck ¦ 80 ¦ 20 ¦ 105000
+Texaco DR2100 Landship ¦ Truck ¦ 101 ¦ 40 ¦ 200000
+Imperial Metro Nomad ¦ Truck ¦ 70 ¦ 10 ¦ 45000
+Pickup Truck ¦ Truck ¦ 90 ¦ 5 ¦ 18000
+Cargo Van ¦ Truck ¦ 80 ¦ 5 ¦ 22000
+AV-4 ¦ Aerodyne ¦ 350 ¦ 40 ¦ 600000
+AV-6 Combat ¦ Aerodyne ¦ 495 ¦ 40 ¦ 850000
+AV-7 Personal ¦ Aerodyne ¦ 280 ¦ 25 ¦ 250000
+Bell-Boeing Aircar ¦ Aerodyne ¦ 200 ¦ 25 ¦ 300000
+British Aerospace AV FAB ¦ Aerodyne ¦ 225 ¦ 40 ¦ 840000
+Bell F-152 Aerogyro ¦ Helicopter ¦ 180 ¦ 10 ¦ 75000
+Bell Evil-Eye ¦ Helicopter ¦ 180 ¦ 20 ¦ 555000
+Apache Attack Helicopter ¦ Helicopter ¦ 160 ¦ 40 ¦ 800000
+Speedboat ¦ Boat ¦ 60 ¦ 5 ¦ 15000
+Cabin Cruiser ¦ Boat ¦ 40 ¦ 10 ¦ 50000
+Jet Ski ¦ Boat ¦ 50 ¦ 0 ¦ 3000
+Patrol Boat ¦ Boat ¦ 30 ¦ 40 ¦ 600000
+Paneurope VBL APC ¦ APC ¦ 60 ¦ 20 ¦ 148000
+Paneurope Zobel ¦ APC ¦ 65 ¦ 30 ¦ 180000
+40-Ton 8x8 Truck ¦ Military ¦ 60 ¦ 20 ¦ 185000
+M1 Tank ¦ Tank ¦ 60 ¦ 200 ¦ 9100000
