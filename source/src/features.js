@@ -38,7 +38,7 @@
   }
   function applyTheme() {
     const t = currentTheme();
-    TH = { p: t.p, s: t.s || t.p, t: t.t || '#ffff00', d: t.d || '#004400', bg: t.bg || '#0d1a0d' };
+    TH = { p: t.p, s: t.s || t.p, t: t.t || 'var(--t)', d: t.d || '#004400', bg: t.bg || '#0d1a0d' };
     const r = document.documentElement.style;
     r.setProperty('--p', TH.p); r.setProperty('--s', TH.s); r.setProperty('--t', TH.t); r.setProperty('--d', TH.d); r.setProperty('--bg', TH.bg);
     r.setProperty('--glow', hexA(TH.p, 0.4)); r.setProperty('--fs', settings.fontSize + 'px'); r.setProperty('--side', settings.side + 'px');
@@ -1783,7 +1783,7 @@
   }
 
   // ================= NCPD DATABASE =================
-  const NCPD_COL = { wanted: '#ff3344', 'person of interest': '#ffb000', 'at large': '#ff7a00', 'in custody': '#4aa8ff', deceased: '#888', cleared: 'var(--p)', unknown: '#aaa' };
+  const NCPD_COL = { wanted: 'var(--red)', 'person of interest': 'var(--t)', 'at large': 'var(--t)', 'in custody': 'var(--s)', deceased: '#888', cleared: 'var(--p)', unknown: '#aaa' };
   const NCPD_ICON = { person: '👤', gang: '🏴', corp: '🏢', other: '📁' };
   function openNcpd(focusId) {
     if (!S) return; N.upgrade(S);
@@ -1878,17 +1878,17 @@
   function deskApps() {
     const gm = S && isGM();
     return [ // [full name, short label, icon, colour, open, DM only]
-      ['NPC.db: premade enemies', 'NPC', 'people', '#ffb000', () => openNpcLibrary(), true],
-      ['NCPD.db: police database', 'NCPD', 'shield', '#4aa8ff', () => openNcpd()],
-      ['Backd88r: black market', 'B4CK', 'lock', '#ff3b3b', () => openBlackMarket()],
-      ['SHOP.exe: shop & living costs', 'SHOP', 'bag', '#21e6a0', () => openShop()],
-      ['D1C3_R0LL.exe: dice', 'DICE', 'dice', '#ff3bd4', () => openDiceApp()],
+      ['NPC.db: premade enemies', 'NPC', 'people', 'var(--t)', () => openNpcLibrary(), true],
+      ['NCPD.db: police database', 'NCPD', 'shield', 'var(--s)', () => openNcpd()],
+      ['Backd88r: black market', 'B4CK', 'lock', 'var(--red)', () => openBlackMarket()],
+      ['SHOP.exe: shop & living costs', 'SHOP', 'bag', 'var(--p)', () => openShop()],
+      ['D1C3_R0LL.exe: dice', 'DICE', 'dice', 'var(--s)', () => openDiceApp()],
       ['quick_ref.txt: rules', 'RULES', 'book', 'var(--p)', () => openQuickRef()],
-      ['LORE.dat: lore timeline', 'LORE', 'clock', '#ffd400', () => openTimeline(), true],
-      ['notepad.txt: my private notes', 'NOTES', 'note', '#cfd8dc', () => openNotepad()],
-      ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', '#ffb000', () => openLibrary()],
-      ['TOKEN_MKR.exe: token maker', 'TOKEN', 'face', '#00e5ff', () => openTokenMaker(tokenMakerDone)],
-      ['CALC.exe: calculator', 'CALC', 'calc', '#7dff3b', () => openCalc()]
+      ['LORE.dat: lore timeline', 'LORE', 'clock', 'var(--t)', () => openTimeline(), true],
+      ['notepad.txt: my private notes', 'NOTES', 'note', 'var(--s)', () => openNotepad()],
+      ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', 'var(--t)', () => openLibrary()],
+      ['TOKEN_MKR.exe: token maker', 'TOKEN', 'face', 'var(--s)', () => openTokenMaker(tokenMakerDone)],
+      ['CALC.exe: calculator', 'CALC', 'calc', 'var(--p)', () => openCalc()]
     ].filter(a => !a[5] || gm);
   }
   // the apps live in the bar on the far left, under the map tools
@@ -1938,7 +1938,7 @@
   }
 
   // ================= BACKD88R: the black market =================
-  const BM_TAG_COL = { stolen: '#ff3b3b', defective: '#ff7a00', counterfeit: '#ff5fb3', traceable: '#ffd400', restricted: '#ff3b3b', rare: '#b46bff', exclusive: '#ffd400', bulk: 'var(--p)' };
+  const BM_TAG_COL = { stolen: 'var(--red)', defective: 'var(--t)', counterfeit: 'var(--s)', traceable: 'var(--t)', restricted: 'var(--red)', rare: 'var(--s)', exclusive: 'var(--t)', bulk: 'var(--p)' };
   function openBlackMarket(tab, vid) {
     if (!S) return; N.upgrade(S); tab = tab || 'vendors';
     const m = modal('BACKD88R', true); m.classList.add('bm');
@@ -1958,14 +1958,14 @@
       if (vid) { const v = vs.find(x => x.id === vid); if (v) return vendorView(body, v, buyer, sel); }
       body.append(el('div', { class: 'bm-logo', text: 'BACKD88R' }), el('div', { class: 'bm-sub', text: 'NIGHT CITY UNDERGROUND MARKETPLACE · ' + vs.filter(v => v.online).length + ' vendors online' }));
       const grid = el('div', { class: 'bm-grid' }); body.append(grid);
-      vs.forEach((v, i) => grid.append(el('div', { class: 'bm-card' + (v.online ? '' : ' off'), style: '--c:' + v.color },
+      vs.forEach((v, i) => grid.append(el('div', { class: 'bm-card' + (v.online ? '' : ' off'), style: '--c:var(--p)' },
         el('div', { class: 'bm-node' }, el('span', { class: 'bm-dot' }), 'NODE_' + String(i + 1).padStart(3, '0'), el('span', { class: 'grow' }), v.online ? '[ENCRYPTED]' : '[OFFLINE]'),
         el('div', { class: 'row', style: 'align-items:flex-start;gap:10px' }, el('div', { class: 'bm-ava', text: v.icon }),
           el('div', { class: 'grow' }, el('b', { class: 'bm-name', text: v.name }), el('div', { class: 'bm-kind', text: '◆ ' + v.kind.toUpperCase() }), el('i', { class: 'bm-quote', text: '"' + v.quote + '"' }))),
         el('div', { class: 'bm-stats' }, el('div', null, el('span', { text: 'TRUST' }), el('b', { class: 'bm-trust', text: '█'.repeat(v.trust) + '░'.repeat(5 - v.trust) })),
           el('div', null, el('span', { text: 'DISCOUNT' }), el('b', { style: 'color:var(--p)', text: (v.discount >= 0 ? '−' : '+') + Math.abs(v.discount) + '%' }))),
         el('div', { class: 'bm-risk' }, el('span', { text: 'RISK FACTORS:' }), ...v.tags.map(t => el('span', { class: 'bm-tag', style: '--t:' + (BM_TAG_COL[t] || '#aaa'), text: t.toUpperCase() })),
-          v.scam ? el('span', { class: 'bm-tag', style: '--t:' + (v.scam >= 12 ? '#ff3b3b' : '#ff7a00'), text: (v.scam >= 12 ? 'HIGH' : 'MED') + ' SCAM ' + v.scam + '%' }) : null, !v.tags.length && !v.scam ? el('span', { class: 'dim', text: 'none' }) : null),
+          v.scam ? el('span', { class: 'bm-tag', style: '--t:' + (v.scam >= 12 ? 'var(--red)' : 'var(--t)'), text: (v.scam >= 12 ? 'HIGH' : 'MED') + ' SCAM ' + v.scam + '%' }) : null, !v.tags.length && !v.scam ? el('span', { class: 'dim', text: 'none' }) : null),
         el('button', { class: 'bm-open', text: '▸ ACCESS INVENTORY ◂', onclick: () => openBlackMarket('vendors', v.id) }),
         isGM() ? el('div', { class: 'row', style: 'gap:4px;margin-top:6px' }, el('button', { class: 'small ghost grow', text: v.online ? 'Take offline' : 'Bring online', onclick: () => editVendor(v, { online: !v.online }) }), el('button', { class: 'small ghost grow', text: '✎ Edit', onclick: () => vendorEditor(v) })) : null)));
       if (isGM()) grid.append(el('button', { class: 'bm-card bm-new', text: '+ NEW VENDOR', onclick: () => vendorEditor(null) }));
@@ -1987,7 +1987,7 @@
       body.append(el('div', { class: 'row', style: 'flex-wrap:wrap' }, txt, offer, el('button', { class: 'primary', text: 'Place order', disabled: !b, onclick: () => { request({ type: 'shop.order', order: { sheetId: b.id, text: txt.value, offer: Number(offer.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 300); } })));
       const list = (S.shop.orders || []).slice().reverse(); if (!list.length) body.append(el('p', { class: 'dim', text: 'No orders yet.' }));
       for (const o of list) { const ch = S.sheets[o.sheetId]; const price = el('input', { type: 'number', value: o.price || o.offer || '', style: 'width:100px', placeholder: 'Price' });
-        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: '#ffd400', ready: 'var(--p)', done: '#888', declined: '#ff3b3b' })[o.status], text: o.status.toUpperCase() }),
+        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: 'var(--t)', ready: 'var(--p)', done: '#888', declined: 'var(--red)' })[o.status], text: o.status.toUpperCase() }),
           el('div', { class: 'grow' }, el('b', { text: o.text }), el('div', { class: 'dim', style: 'font-size:.75rem', text: (ch ? ch.name : '?') + (o.offer ? ' · offered ' + eb(o.offer) : '') + (o.price ? ' · price ' + eb(o.price) : '') })),
           isGM() && o.status === 'open' ? price : null,
           isGM() && o.status === 'open' ? el('button', { class: 'small primary', text: 'Ready', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'ready', price: Number(price.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
@@ -2010,7 +2010,7 @@
     }
   }
   function vendorView(body, v, buyer) {
-    body.append(el('div', { class: 'bm-vhead', style: '--c:' + v.color }, el('button', { class: 'small ghost', text: '← ALL VENDORS', onclick: () => openBlackMarket('vendors') }), el('span', { class: 'bm-ava', text: v.icon }),
+    body.append(el('div', { class: 'bm-vhead', style: '--c:var(--p)' }, el('button', { class: 'small ghost', text: '← ALL VENDORS', onclick: () => openBlackMarket('vendors') }), el('span', { class: 'bm-ava', text: v.icon }),
       el('div', { class: 'grow' }, el('b', { class: 'bm-name', text: v.name }), el('div', { class: 'bm-kind', text: '◆ ' + v.kind.toUpperCase() + ' · DISCOUNT ' + v.discount + '%' + (v.scam ? ' · SCAM RISK ' + v.scam + '%' : '') })),
       isGM() ? el('button', { class: 'small', text: '↻ Restock', onclick: () => { request({ type: 'shop.restock', vid: v.id }); setTimeout(() => openBlackMarket('vendors', v.id), 250); } }) : null));
     const items = v.stock.map(e => [e, S.shop.items.find(i => i.id === e.itemId)]).filter(x => x[1]);
@@ -2074,7 +2074,7 @@
     const cur = LS.get('nct-relay', '');
     const ta = el('textarea', { style: 'width:100%;min-height:90px', placeholder: 'https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=…\n\nor the ICE servers array:  [{"urls":"turn:…","username":"…","credential":"…"}, …]', value: cur });
     const out = el('div', { class: 'notice', style: 'display:none' });
-    const say = (t, bad) => { out.style.display = ''; out.style.borderColor = bad ? 'var(--red)' : 'var(--green, #39ff6a)'; out.textContent = t; };
+    const say = (t, bad) => { out.style.display = ''; out.style.borderColor = bad ? 'var(--red)' : 'var(--green, var(--p))'; out.textContent = t; };
     const test = async () => {
       const v = ta.value.trim(); const old = LS.get('nct-relay', ''); LS.set('nct-relay', v); iceCache = null;
       say('Testing… (up to 10 seconds)');
@@ -2162,7 +2162,7 @@
     const humanity = pane([el('b', { text: '◆ HUMANITY' }), el('div', { class: 'grow' }), el('b', { class: 'hum-now', text: (Math.round(hi.now * 10) / 10).toFixed(1) })], 'green',
       el('div', { class: 'dim', style: 'font-size:.72rem', text: 'Base EMP × 10 = ' + hi.max + ' | Current: ' + (Math.round(hi.now * 10) / 10).toFixed(1) + ' | Lost: ' + (Math.round(hi.lost * 10) / 10).toFixed(1) }),
       el('div', { class: 'hum-bar' }, el('div', { class: 'hum-mark', style: 'left:' + pct + '%' })),
-      el('div', { class: 'hum-lab' }, el('span', { style: 'color:#ff3344', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:#ffd400', text: '10-20 UNSTABLE' }), el('span', { style: 'color:var(--p)', text: hi.max + ' - STABLE' })),
+      el('div', { class: 'hum-lab' }, el('span', { style: 'color:var(--red)', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:var(--t)', text: '10-20 UNSTABLE' }), el('span', { style: 'color:var(--p)', text: hi.max + ' - STABLE' })),
       hi.unrolled.length && canEd ? el('div', { class: 'row', style: 'margin-top:6px' }, el('span', { class: 'dim grow', text: 'Not rolled yet: ' + hi.unrolled.join(', ') }), el('button', { class: 'small pink', text: '🎲 Roll HL', onclick: () => { s.cyberware.forEach(c => { const h = String(c.hl || ''); if ((!c.state || c.state === 'installed') && /d/i.test(h)) { try { const r = N.roll(h); request({ type: 'chat', text: '🎲 ' + s.name + ' rolled ' + h + ' Humanity Loss for ' + c.name + ': ' + r.total }); c.hl = String(r.total); } catch (e) { } } }); sheetSaved(); } })) : null);
     const inst = s.cyberware.filter(c => !c.state || c.state === 'installed'), person = s.cyberware.filter(c => c.state === 'person'), stored = (s.storage || []).filter(x => x.kind === 'cyber');
     const totHL = inst.reduce((a, c) => a + (Number(c.hl) || 0), 0);
@@ -2175,8 +2175,8 @@
       part('legs', sh('path', { d: 'M42 112 L40 200 L52 200 L58 112 Z M62 112 L68 200 L80 200 L78 112 Z' })));
     const bodyMap = pane('◆ BODY MAP', 'green', el('div', { class: 'bm-wrap' }, svg, el('div', { class: 'bm-info' },
       el('div', { class: 'dim', text: 'Click a body part to filter cyberware by location' + (cyLocFilter ? ' · showing ' + cyLocFilter.toUpperCase() + ' (click again for all)' : '') }),
-      el('div', null, 'INSTALLED: ', el('b', { text: String(inst.length) })), el('div', null, 'ON PERSON: ', el('b', { style: 'color:#ffb000', text: String(person.length) })),
-      el('div', null, 'IN STORAGE: ', el('b', { style: 'color:#4aa8ff', text: String(stored.length) })), el('div', null, 'TOTAL HL: ', el('b', { text: totHL.toFixed(1) })))));
+      el('div', null, 'INSTALLED: ', el('b', { text: String(inst.length) })), el('div', null, 'ON PERSON: ', el('b', { style: 'color:var(--t)', text: String(person.length) })),
+      el('div', null, 'IN STORAGE: ', el('b', { style: 'color:var(--s)', text: String(stored.length) })), el('div', null, 'TOTAL HL: ', el('b', { text: totHL.toFixed(1) })))));
     const install = c => { c.state = 'installed'; syncCyberArmor(s); toast(c.name + ' installed' + (/d/i.test(String(c.hl)) ? ': roll its HL' : '')); sheetSaved(); };
     const storeCy = c => { s.cyberware.splice(s.cyberware.indexOf(c), 1); (s.storage = s.storage || []).push({ kind: 'cyber', where: storeTo(s), data: Object.assign({}, c, { state: 'stored' }) }); syncCyberArmor(s); sheetSaved(); };
     const onPerson = pane('◆ ON PERSON (' + person.length + ')', 'amber', person.filter(fl).length ? el('div', { class: 'dblist' }, ...person.filter(fl).map(c => el('div', { class: 'invrow' },
@@ -2237,7 +2237,7 @@
         canEd ? el('button', { class: 'small storebtn', text: 'STORE', onclick: () => store(it) }) : null,
         canEd ? el('button', { class: 'small dropbtn', text: 'DROP', title: 'Leave it in the dead-drop for anyone to take', onclick: () => dropShare(it) }) : null,
         canEd ? el('button', { class: 'small xbtn', text: 'X', onclick: () => { s[it.list].splice(s[it.list].indexOf(it.obj), 1); sheetSaved(); } }) : null))) : el('div', { class: 'pan-empty', text: 'No items equipped' }),
-      el('div', { class: 'pan-h', style: 'margin-top:10px;color:#ffb000' }, 'AMMO ON-PERSON (' + s.ammo.reduce((a, x) => a + x.rounds, 0) + ' rounds)'),
+      el('div', { class: 'pan-h', style: 'margin-top:10px;color:var(--t)' }, 'AMMO ON-PERSON (' + s.ammo.reduce((a, x) => a + x.rounds, 0) + ' rounds)'),
       ...s.ammo.map((a, i) => el('div', { class: 'ammorow' }, el('div', { class: 'row' }, el('b', { class: 'grow', text: a.name }),
         canEd ? el('button', { class: 'small storebtn', text: 'STORE', onclick: () => { s.ammo.splice(i, 1); s.storage.push({ kind: 'ammo', where: storeTo(s), data: a }); sheetSaved(); } }) : null,
         canEd ? el('button', { class: 'small xbtn', text: 'X', onclick: () => { s.ammo.splice(i, 1); sheetSaved(); } }) : null),
@@ -2299,10 +2299,10 @@
     const sel = CAT.vehicles.find(v => v.name === vSel);
     const card = sel ? pane([el('b', { class: 'big', text: sel.name })], 'green', el('div', { class: 'vstats' }, ...[['TOP SPEED', sel.mph + ' mph'], ['ACC/DEC', sel.acc], ['MANEUVER', manS(sel.man)], ['SDP', String(sel.sdp)], ['SP (ARMOR)', String(sel.sp)], ['CARGO', sel.cargo + 'kg']].map(([k, v]) => el('div', null, el('span', { text: k }), el('b', { text: v })))),
       el('div', { class: 'dbmeta', style: 'margin-top:6px', text: 'CREW: ' + sel.crew + '   PASSENGERS: ' + sel.pass + '   TYPE: ' + sel.type }), el('div', { class: 'dbdesc', style: 'margin-top:4px', text: sel.desc })) : null;
-    const owned = pane([el('b', { text: 'OWNED VEHICLES (' + s.vehicles.length + ')' }), el('div', { class: 'grow' }), canEd && s.vehicles.length ? el('button', { class: 'small xbtn', style: 'color:#ff3344!important;border-color:#ff3344!important', text: 'DELETE ALL', onclick: e => { const b = e.currentTarget; if (b.dataset.sure) { s.vehicles = []; sheetSaved(); } else { b.dataset.sure = 1; b.textContent = 'SURE?'; } } }) : null], 'green',
+    const owned = pane([el('b', { text: 'OWNED VEHICLES (' + s.vehicles.length + ')' }), el('div', { class: 'grow' }), canEd && s.vehicles.length ? el('button', { class: 'small xbtn', style: 'color:var(--red)!important;border-color:var(--red)!important', text: 'DELETE ALL', onclick: e => { const b = e.currentTarget; if (b.dataset.sure) { s.vehicles = []; sheetSaved(); } else { b.dataset.sure = 1; b.textContent = 'SURE?'; } } }) : null], 'green',
       s.vehicles.length ? el('div', { class: 'dblist tall' }, ...s.vehicles.map((v, i) => { const set = n => { v.sdp = Math.max(0, Math.min(v.sdpMax, n)); sheetSaved(); };
         return el('div', { class: 'invrow vrow' }, el('div', { class: 'grow' }, el('b', { text: v.name }), el('div', { class: 'dbmeta', text: v.type + ' | ' + v.mph + 'mph | Man: ' + manS(v.man || 0) + (v.acc ? ' | Acc/Dec: ' + v.acc : '') }),
-          el('div', { class: 'dbmeta' }, 'SDP: ', el('b', { style: 'color:' + (v.sdp <= 0 ? '#ff3344' : v.sdp < v.sdpMax / 2 ? '#ffb000' : '#ff7a00'), text: v.sdp + '/' + v.sdpMax }), '   SP: ', el('b', { style: 'color:#4aa8ff', text: String(v.sp) }), v.sdp <= 0 ? el('span', { class: 'tag warn', text: ' DESTROYED' }) : null)),
+          el('div', { class: 'dbmeta' }, 'SDP: ', el('b', { style: 'color:' + (v.sdp <= 0 ? 'var(--red)' : v.sdp < v.sdpMax / 2 ? 'var(--t)' : 'var(--t)'), text: v.sdp + '/' + v.sdpMax }), '   SP: ', el('b', { style: 'color:var(--s)', text: String(v.sp) }), v.sdp <= 0 ? el('span', { class: 'tag warn', text: ' DESTROYED' }) : null)),
           canEd ? el('div', { class: 'col', style: 'gap:3px;align-items:flex-end' }, el('div', { class: 'row', style: 'gap:2px' }, el('button', { class: 'small minus', text: '-10', onclick: () => set(v.sdp - 10) }), el('button', { class: 'small minus', text: '-1', onclick: () => set(v.sdp - 1) }),
             el('input', { type: 'number', value: v.sdp, style: 'width:46px;padding:1px 3px;font-size:.75rem', onchange: e => set(Number(e.target.value) || 0) }), el('button', { class: 'small plus', text: '+1', onclick: () => set(v.sdp + 1) }), el('button', { class: 'small plus', text: '+10', onclick: () => set(v.sdp + 10) })),
             el('div', { class: 'row', style: 'gap:3px' }, el('button', { class: 'small storebtn', text: 'DROP', title: 'Leave it in the dead-drop for anyone to take', onclick: () => { s.vehicles.splice(i, 1); request({ type: 'drop.put', item: { kind: 'gear', data: { name: v.name + ' (vehicle)', notes: JSON.stringify(v), qty: 1, cost: v.cost } }, fromName: s.name }); sheetSaved(); } }),
@@ -2333,7 +2333,7 @@
       el('div', { class: 'skillchips' }, ...[['Pharmaceuticals', 'INT'], ['Demolitions', 'TECH'], ['Weaponsmith', 'TECH'], ['Cybertech', 'TECH'], ['Electronics', 'TECH']].map(([n, st]) => { const k = skv(n, st); return el('div', { class: 'rulebox' }, el('b', { text: n }), el('div', { class: 'dbmeta', text: '+' + k.lvl + ' (' + st + ': ' + k.sv + ')' })); })));
     const cats = ['ALL', 'DRUGS', 'DEMOLITIONS', 'WEAPONSMITH', 'CYBERTECH', 'ELECTRONICS', 'JURY RIG'];
     const chips = el('div', { class: 'dbchips' }, ...cats.map(c => el('button', { class: 'small' + (craftCat === c && !drugOpen ? ' on' : ''), text: c, onclick: () => { craftCat = c; drugOpen = false; renderSheetModal(false); } })),
-      el('button', { class: 'small' + (drugOpen ? ' on' : ''), style: 'color:#ff3bd4;border-color:#ff3bd4', text: '* OPEN DRUG BUILDER', onclick: () => { drugOpen = true; renderSheetModal(false); } }));
+      el('button', { class: 'small' + (drugOpen ? ' on' : ''), style: 'color:var(--s);border-color:var(--s)', text: '* OPEN DRUG BUILDER', onclick: () => { drugOpen = true; renderSheetModal(false); } }));
     const recipes = CAT.crafting.filter(r => craftCat === 'ALL' || r.cat.toUpperCase() === craftCat);
     const list = pane(null, 'green', el('div', { class: 'dblist tall' }, ...recipes.map(r => el('div', { class: 'dbrow' + (craftSel === r.name && !drugOpen ? ' sel' : ''), style: 'cursor:pointer', onclick: () => { craftSel = r.name; drugOpen = false; renderSheetModal(false); } },
       el('div', { class: 'grow' }, el('b', { text: r.name }), el('div', { class: 'dbmeta', text: (CRAFT_SKILL[r.cat] || ['?'])[0] + ' | $' + r.ing.reduce((a, x) => a + x.cost, 0) + ' materials' })), el('b', { class: 'dcbadge', text: 'DC ' + r.dc })))));
@@ -2342,7 +2342,7 @@
     else { const r = CAT.crafting.find(x => x.name === craftSel);
       if (!r) right = pane(null, 'green', el('div', { class: 'pan-empty', html: '' }, 'Select a recipe to view details', el('br'), 'Or open the Drug Builder to create custom pharmaceuticals'));
       else { const [skn, st] = CRAFT_SKILL[r.cat] || ['Basic Tech', 'TECH']; const k = skv(skn, st); const tot = k.lvl + k.sv; const mat = r.ing.reduce((a, x) => a + x.cost, 0); const [resName, ...resDesc] = r.result.split(' / ');
-        const status = tot + 10 < r.dc ? ['X IMPOSSIBLE', '#ff3344'] : tot + 1 >= r.dc ? ['✓ AUTOMATIC', 'var(--p)'] : ['* CAN ATTEMPT (need ' + (r.dc - tot) + '+)', '#ffd400'];
+        const status = tot + 10 < r.dc ? ['X IMPOSSIBLE', 'var(--red)'] : tot + 1 >= r.dc ? ['✓ AUTOMATIC', 'var(--p)'] : ['* CAN ATTEMPT (need ' + (r.dc - tot) + '+)', 'var(--t)'];
         right = pane([el('b', { class: 'big', text: r.name }), el('div', { class: 'grow' }), el('b', { class: 'dcbadge', text: 'DC ' + r.dc })], 'green',
           el('div', { class: 'dbmeta', text: r.cat.toUpperCase() + ' | ' + r.time }),
           el('div', { class: 'row', style: 'margin:6px 0' }, el('span', { text: skn + ': +' + k.lvl }), el('b', { style: 'color:' + status[1], text: status[0] })),
@@ -2363,11 +2363,11 @@
     const redraw = () => renderSheetModal(false);
     const opt = (p, isSide) => { const on = (isSide ? drug.side : drug.pos).has(p[0]); return el('div', { class: 'drugopt' + (isSide ? ' side' : '') + (on ? ' on' : ''), onclick: () => { const set = isSide ? drug.side : drug.pos; on ? set.delete(p[0]) : set.add(p[0]); redraw(); } },
       el('b', { text: (on ? '[x] ' : '[ ] ') + p[0] }), el('span', { class: 'dim', text: isSide ? '-' + p[1] : '+' + p[1] + (p[2] ? '/str' : '') }), el('div', { class: 'dbdesc', text: isSide ? p[2] : p[3] })); };
-    return pane([el('b', { class: 'big', style: 'color:#ff3bd4', text: '* CUSTOM DRUG BUILDER' }), el('span', { class: 'dim', style: 'margin-left:8px;font-size:.7rem', text: 'CP2020 Pharmaceuticals Rules' })], 'pink',
+    return pane([el('b', { class: 'big', style: 'color:var(--s)', text: '* CUSTOM DRUG BUILDER' }), el('span', { class: 'dim', style: 'margin-left:8px;font-size:.7rem', text: 'CP2020 Pharmaceuticals Rules' })], 'pink',
       el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('div', { class: 'col grow' }, el('span', { class: 'dim', style: 'font-size:.65rem', text: 'DRUG NAME' }), el('input', { value: drug.name, placeholder: 'Name your drug', onchange: e => { drug.name = e.target.value; } })),
         el('div', { class: 'col' }, el('span', { class: 'dim', style: 'font-size:.65rem', text: 'STRENGTH' }), el('div', { class: 'row', style: 'gap:3px' }, ...[1, 2, 3].map(n => el('button', { class: 'small' + (drug.str === n ? ' primary' : ''), text: String(n), onclick: () => { drug.str = n; redraw(); } }))))),
       el('div', { class: 'pan-h', style: 'margin-top:8px;color:var(--p)' }, 'POSITIVE EFFECTS (add difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_POS.map(p => opt(p, false))),
-      el('div', { class: 'pan-h', style: 'margin-top:8px;color:#ff3344' }, 'SIDE EFFECTS (reduce difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_SIDE.map(p => opt(p, true))),
+      el('div', { class: 'pan-h', style: 'margin-top:8px;color:var(--red)' }, 'SIDE EFFECTS (reduce difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_SIDE.map(p => opt(p, true))),
       el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'DIFFICULTY' }), el('b', { text: 'DC ' + dc })), el('div', null, el('span', { text: 'STREET VALUE' }), el('b', { text: '$' + value })),
         el('div', null, el('span', { text: 'SKILL REQUIRED' }), el('b', { text: '+' + need })), el('div', null, el('span', { text: 'YOUR SKILL' }), el('b', { text: '+' + k.lvl }))),
       !pos.length ? el('div', { class: 'dim', style: 'margin-top:6px', text: 'Select at least one positive effect to calculate' })
@@ -2387,7 +2387,7 @@
     const veh = (s.vehicles || []).reduce((a, v) => a + (v.cost || 0), 0);
     const ammoV = a => a.per ? Math.round(a.rounds / a.per * (a.cost || 0)) : 0; const amC = (s.ammo || []).reduce((a, x) => a + ammoV(x), 0), amS = (s.storage || []).filter(x => x.kind === 'ammo').reduce((a, x) => a + ammoV(x.data), 0);
     const head = pane([el('b', { class: 'big', text: 'LIFESTYLE MANAGEMENT' }), el('div', { class: 'grow' }), el('span', { class: 'tag', text: 'DAY ' + today })], 'green',
-      el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'MONTHLY EXPENSES' }), el('b', { text: ebs(Math.round(monthly)) })), el('div', null, el('span', { text: 'ACTIVE' }), el('b', { text: String(s.expenses.length) })), el('div', null, el('span', { text: 'OVERDUE' }), el('b', { style: overdue ? 'color:#ff3344' : '', text: String(overdue) }))));
+      el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'MONTHLY EXPENSES' }), el('b', { text: ebs(Math.round(monthly)) })), el('div', null, el('span', { text: 'ACTIVE' }), el('b', { text: String(s.expenses.length) })), el('div', null, el('span', { text: 'OVERDUE' }), el('b', { style: overdue ? 'color:var(--red)' : '', text: String(overdue) }))));
     const assets = pane([el('b', { text: 'ASSET VALUES' }), el('div', { class: 'grow' }), el('span', { class: 'dim', text: 'TOTAL ASSETS ' }), el('b', { style: 'color:var(--p)', text: ebs(onGear + stored + cyI + cyC + cyS + veh + amC + amS) })], 'green',
       el('div', { class: 'rulegrid' }, el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'ON-PERSON GEAR' }), el('b', { text: ebs(onGear) })), el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'IN STORAGE' }), el('b', { text: ebs(stored) })),
         el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'CYBERWARE' }), el('b', { text: ebs(cyI + cyC + cyS) }), el('div', { class: 'dbmeta', text: 'Installed: ' + ebs(cyI) + ' | Carried: ' + ebs(cyC) + ' | Stored: ' + ebs(cyS) })),

@@ -524,7 +524,7 @@
     hint('');
     const v = view();
     ctx.setTransform(DPR * v.z, 0, 0, DPR * v.z, DPR * v.x, DPR * v.y);
-    ctx.fillStyle = m.bg || '#0b0f1a'; ctx.fillRect(0, 0, m.w, m.h);
+    ctx.fillStyle = m.bg || TH.bg; ctx.fillRect(0, 0, m.w, m.h);
     const im = getImg(m.img); if (im) ctx.drawImage(im, 0, 0, m.w, m.h);
     const g = m.grid;
     if (g.show && g.size >= 4) {
@@ -579,7 +579,7 @@
       ctx.restore(); return;
     }
     if (sq < 0.05) { ctx.restore(); return; }
-    const col = over ? '#ff3344' : TH.t;
+    const col = over ? 'var(--red)' : TH.t;
     ctx.strokeStyle = col; ctx.lineWidth = 3 / v.z; ctx.setLineDash([10 / v.z, 6 / v.z]);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x1, y1, 4 / v.z, 0, Math.PI * 2); ctx.fill();
@@ -603,7 +603,7 @@
     const rot = (t.rot || 0) * Math.PI / 180;
     ctx.save(); if (t.hidden) ctx.globalAlpha = 0.45;
     ctx.shadowColor = t.color; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#0b0f1a'; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = TH.bg; ctx.fill(); ctx.shadowBlur = 0;
     if (img) { ctx.save(); ctx.clip(); ctx.translate(cx, cy); ctx.rotate(rot); if (t.flip) ctx.scale(-1, 1); const s = Math.max(p / img.naturalWidth, p / img.naturalHeight); const iw = img.naturalWidth * s, ih = img.naturalHeight * s; ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih); ctx.restore(); }
     else {
       ctx.fillStyle = t.color + '55'; ctx.fill();
@@ -626,7 +626,7 @@
     if (sh && sh.damage > 0) {
       const bw = p * 0.9, bh = Math.max(4 / v.z, p * 0.08), k = Math.min(1, sh.damage / 40);
       ctx.fillStyle = '#000a'; ctx.fillRect(cx - bw / 2, y + p + 1 / v.z, bw, bh);
-      ctx.fillStyle = sh.damage >= 13 ? '#ff4d4d' : sh.damage >= 5 ? '#ff9f1c' : '#f5e663'; ctx.fillRect(cx - bw / 2, y + p + 1 / v.z, bw * k, bh);
+      ctx.fillStyle = sh.damage >= 13 ? '#ff4d4d' : sh.damage >= 5 ? TH.t : TH.p; ctx.fillRect(cx - bw / 2, y + p + 1 / v.z, bw * k, bh);
     }
     const label = t.name || (sh && sh.name) || '';
     if (label) {
@@ -1036,10 +1036,10 @@
           canEditSheet(s) ? el('div', { class: 'row walletbtns' }, el('button', { class: 'small', text: '+ DEPOSIT', onclick: () => askText('Deposit how many eddies?', '', v => { const n = Math.abs(Number(v) || 0); if (!n) return; openSheetModal(s.id, true); openSheet.eddies = (Number(openSheet.eddies) || 0) + n; saveSheetSoon(); renderSheetModal(false); toast('+' + n + ' eb'); }) }),
             el('button', { class: 'small', style: 'color:var(--red);border-color:var(--red)', text: '- SPEND', onclick: () => askText('Spend how many eddies?', '', v => { const n = Math.abs(Number(v) || 0); if (!n) return; openSheetModal(s.id, true); openSheet.eddies = (Number(openSheet.eddies) || 0) - n; saveSheetSoon(); renderSheetModal(false); toast('−' + n + ' eb'); }) })) : null), 'var(--green)'),
         (() => { const hi = N.humanityInfo(s); const empNow = N.effStat(s, 'EMP'), empRaw = N.statVal(s, 'EMP');
-          return wallet('Humanity', inp(Math.round(hi.now * 10) / 10, v => { s.humanityOther = Math.round((hi.max - hi.cyber - (Number(v) || 0)) * 10) / 10; }, { type: 'number', class: 'wv', title: 'Worked out for you: EMP × 10 − cyberware HL − other loss. Typing a number here records the difference as other loss (or gain).' }), hi.psycho ? '#ff3344' : '#c77dff',
+          return wallet('Humanity', inp(Math.round(hi.now * 10) / 10, v => { s.humanityOther = Math.round((hi.max - hi.cyber - (Number(v) || 0)) * 10) / 10; }, { type: 'number', class: 'wv', title: 'Worked out for you: EMP × 10 − cyberware HL − other loss. Typing a number here records the difference as other loss (or gain).' }), hi.psycho ? 'var(--red)' : 'var(--s)',
             (hi.psycho ? '⚠ CYBERPSYCHO · ' : '') + 'of ' + hi.max + ' · EMP ' + (empNow < empRaw ? empRaw + ' → ' + empNow : empNow)); })(),
         wallet('Reputation', inp(s.rep, v => { s.rep = v; }, { type: 'number', class: 'wv' }), 'var(--t)'),
-        wallet('Status', el('div', { class: 'wv', text: wound.label.toUpperCase() }), s.damage >= 13 ? 'var(--red)' : s.damage >= 5 ? '#ff9f1c' : 'var(--p)', 'Damage ' + s.damage + ' / 40')));
+        wallet('Status', el('div', { class: 'wv', text: wound.label.toUpperCase() }), s.damage >= 13 ? 'var(--red)' : s.damage >= 5 ? 'var(--t)' : 'var(--p)', 'Damage ' + s.damage + ' / 40')));
 
     // stats
     ed = secEd('stats'); const edStats = ed;
@@ -1367,7 +1367,7 @@
       const m = modal('Updating Night City Table');
       const bar = el('div', { style: 'height:10px;background:var(--cyan);width:0%;box-shadow:0 0 10px var(--cyan);transition:width .2s' });
       const txt = el('p', { class: 'dim', text: 'Downloading the new version…' });
-      m.append(txt, el('div', { style: 'background:#0a0f1c;border:1px solid var(--line);border-radius:4px;overflow:hidden' }, bar),
+      m.append(txt, el('div', { style: 'background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden' }, bar),
         el('p', { class: 'dim', style: 'font-size:14px', text: 'The app closes, installs the update and opens again by itself. Your games are kept.' }));
       $('#overlay .x').remove();
       window.nctDesktop.installUpdate(p => { bar.style.width = p + '%'; txt.textContent = p >= 100 ? 'Installing… the app will reopen in a moment.' : 'Downloading the new version… ' + p + '%'; })

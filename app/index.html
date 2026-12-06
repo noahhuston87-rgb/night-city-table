@@ -16,7 +16,7 @@
 /* Night City Table — terminal look modelled on cyberpunk2020character.com.
    Every colour comes from the active theme (set from JS): --p primary, --s secondary, --t accent, --d dim, --bg background, --glow. */
 :root{
-  --p:#00ff00; --s:#00aa00; --t:#ffff00; --d:#004400; --bg:#0d1a0d; --glow:rgba(0,255,0,.4);
+  --p:var(--p); --s:#00aa00; --t:var(--t); --d:#004400; --bg:#0d1a0d; --glow:color-mix(in srgb,var(--p) 40%,transparent);
   --text:color-mix(in srgb,var(--p) 78%,#ffffff 22%);
   --dim:color-mix(in srgb,var(--p) 52%,var(--bg) 48%);
   --line:color-mix(in srgb,var(--p) 30%,var(--bg) 70%);
@@ -24,7 +24,7 @@
   --panel2:color-mix(in srgb,var(--bg) 70%,var(--p) 6%);
   --field:color-mix(in srgb,var(--bg) 60%,#000 40%);
   --cyan:var(--p); --pink:var(--s); --yellow:var(--t);
-  --green:#33ff66; --red:#ff3344;
+  --green:var(--p); --red:#ff3344;
   --mono:'Share Tech Mono','Courier New',ui-monospace,monospace;
   --ui:var(--mono); --display:'Courier New',ui-monospace,monospace;
   --r:0px; --gl:1;
@@ -243,12 +243,12 @@ table.wt input{width:100%;padding:2px 4px}
 .sheettabs button.on::before{color:var(--p)}
 .sheet .statgrid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
 .stat .sd{font-size:.68rem;color:var(--dim);margin-top:2px}
-.stat.hascyber{border-color:#00b4ff;box-shadow:0 0 calc(10px*var(--gl)) rgba(0,180,255,.35)}
-.stat .v.cy{color:#33c3ff;text-shadow:0 0 calc(8px*var(--gl)) rgba(0,180,255,.6)}
-.stat .bar i.f.c{background:#00b4ff;border-color:#00b4ff;box-shadow:0 0 calc(4px*var(--gl)) rgba(0,180,255,.6)}
+.stat.hascyber{border-color:var(--s);box-shadow:0 0 calc(10px*var(--gl)) color-mix(in srgb,var(--s) 35%,transparent)}
+.stat .v.cy{color:var(--s);text-shadow:0 0 calc(8px*var(--gl)) color-mix(in srgb,var(--s) 60%,transparent)}
+.stat .bar i.f.c{background:var(--s);border-color:var(--s);box-shadow:0 0 calc(4px*var(--gl)) color-mix(in srgb,var(--s) 60%,transparent)}
 .stat .adj{display:flex;align-items:center;gap:4px;margin-top:4px;font-size:.7rem}
 .stat .adj .al{width:44px;color:var(--dim)}
-.stat .adj.cyb .al{color:#33c3ff}
+.stat .adj.cyb .al{color:var(--s)}
 .stat .adj input{width:44px;padding:1px 2px}
 .stat .adj button{padding:0 7px;min-width:24px}
 .stat .adj button.minus{color:var(--red);border-color:color-mix(in srgb,var(--red) 50%,transparent)}
@@ -405,7 +405,7 @@ table.wt input{width:100%;padding:2px 4px}
 .faces{display:flex;flex-wrap:wrap;gap:10px}
 .facecard{position:relative;width:110px;border:1px solid var(--line);padding:8px;text-align:center;cursor:pointer;background:var(--field)}
 .facecard.on{border-color:var(--p);box-shadow:0 0 calc(10px*var(--gl)) var(--glow)}
-.facecard img,.faceblank{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;background:#0b0f1a}
+.facecard img,.faceblank{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 6px;background:var(--bg)}
 .faceblank{display:flex;align-items:center;justify-content:center;font-size:1.6rem;color:var(--p)}
 .facecard .fn{font-size:.75rem;text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .facecard .fx{position:absolute;top:2px;right:2px;min-height:0;padding:0 6px}
@@ -415,7 +415,7 @@ table.wt input{width:100%;padding:2px 4px}
 .cond.on{background:var(--p);color:#000;border-color:var(--p)}
 .tm{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:start}
 .tm-left{display:flex;flex-direction:column;gap:8px;align-items:stretch}
-.tm-canvas{width:400px;max-width:100%;aspect-ratio:1;background:repeating-conic-gradient(#151b2b 0 25%,#0d1220 0 50%) 0 0/24px 24px;border:1px solid var(--line);touch-action:none;cursor:grab}
+.tm-canvas{width:400px;max-width:100%;aspect-ratio:1;background:repeating-conic-gradient(var(--bg) 0 25%,var(--bg) 0 50%) 0 0/24px 24px;border:1px solid var(--line);touch-action:none;cursor:grab}
 .tm-right label{font-size:.75rem;color:var(--d);text-transform:uppercase;margin-top:6px}
 @media (max-width:760px){.tm{grid-template-columns:1fr}.tm-canvas{width:100%}}
 .npclist{max-height:60vh;overflow:auto}
@@ -424,7 +424,7 @@ table.wt input{width:100%;padding:2px 4px}
 @media (max-width:760px){.tl-row{grid-template-columns:1fr auto}.tl-y{grid-column:1/-1}}
 
 #annBtn{position:relative}
-.badge-dot{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red,#ff2a6d);color:#fff;font-size:11px;line-height:18px;text-align:center}
+.badge-dot{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--red,var(--s));color:#fff;font-size:11px;line-height:18px;text-align:center}
 .ann{border:1px solid var(--line);border-left:3px solid var(--s);padding:12px;margin:8px 0;background:var(--field)}
 .ann-head{display:flex;gap:10px;align-items:baseline;font-size:1.05rem;color:var(--p);text-transform:uppercase}
 .ann-text{white-space:pre-wrap;line-height:1.5;margin-top:8px}
@@ -446,7 +446,7 @@ table.wt input{width:100%;padding:2px 4px}
 #talkKinds{display:flex;gap:4px}
 .talk-msg{display:flex;gap:10px;align-items:flex-start}
 .talk-msg.mine{flex-direction:row-reverse}
-.talk-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--c);background:#0b0f1a;display:flex;align-items:center;justify-content:center;color:var(--c);font-weight:700}
+.talk-av{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--c);background:var(--bg);display:flex;align-items:center;justify-content:center;color:var(--c);font-weight:700}
 .talk-av.narr{font-size:1.3rem;border-color:var(--s)}
 .talk-bubble{max-width:82%;border:1px solid var(--line);border-left:3px solid var(--c);background:var(--field);padding:7px 10px}
 .talk-msg.mine .talk-bubble{border-left:1px solid var(--line);border-right:3px solid var(--c)}
@@ -463,7 +463,7 @@ table.wt input{width:100%;padding:2px 4px}
 
 .libgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;max-height:58vh;overflow:auto}
 .libcard{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);background:var(--field);padding:8px}
-.libcard img,.libblank{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line);background:#0b0f1a}
+.libcard img,.libblank{width:64px;height:64px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--bg)}
 .libblank{display:flex;align-items:center;justify-content:center;color:var(--p);font-weight:700}
 .libname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:760px){.libgrid{grid-template-columns:1fr;max-height:none}}
@@ -496,7 +496,7 @@ table.wt input{width:100%;padding:2px 4px}
 .cyw-top{display:flex;gap:8px;align-items:center}
 .cyw-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
 .tag{font-size:.7rem;border:1px solid var(--line);padding:1px 6px;color:var(--t)}
-.tag.warn{border-color:var(--yellow,#ffd400);color:var(--yellow,#ffd400)}
+.tag.warn{border-color:var(--yellow,var(--t));color:var(--yellow,var(--t))}
 .tag.good{border-color:var(--p);color:var(--p)}
 .cyw-notes{font-size:.8rem;color:var(--d);margin-top:3px}
 .cyw.edit .cyw-fields{display:flex;flex-wrap:wrap;gap:6px 10px;margin-top:6px}
@@ -515,7 +515,7 @@ table.wt input{width:100%;padding:2px 4px}
 
 .shoplist{max-height:56vh;overflow:auto;margin-top:8px;border-top:1px solid var(--line)}
 .shoprow{display:flex;gap:8px;align-items:center;padding:7px 6px;border-bottom:1px solid var(--line)}
-.shoprow .price{color:var(--yellow,#ffd400);white-space:nowrap;font-family:var(--display)}
+.shoprow .price{color:var(--yellow,var(--t));white-space:nowrap;font-family:var(--display)}
 .shoprow.hiddenitem{opacity:.55}
 .shoprow.edit input,.shoprow.edit select{font-size:.85rem;padding:3px 6px}
 .shoprow.living{cursor:pointer}
@@ -523,15 +523,15 @@ table.wt input{width:100%;padding:2px 4px}
 .shop-sub{position:sticky;top:0;background:var(--bg);color:var(--s);font-size:.75rem;letter-spacing:.1em;padding:8px 6px 4px;border-bottom:1px solid var(--line);z-index:1}
 .living-total{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--p);padding:8px 12px;margin-top:10px}
 .living-total b{color:var(--p);font-family:var(--display);font-size:1.2rem}
-.ncpd .ncpd-banner{background:repeating-linear-gradient(45deg,#1a2a6e 0 14px,#14205a 14px 28px);color:#cfe0ff;padding:6px 10px;font-size:.75rem;letter-spacing:.15em;border:1px solid #4aa8ff}
+.ncpd .ncpd-banner{background:repeating-linear-gradient(45deg,var(--d) 0 14px,var(--d) 14px 28px);color:var(--s);padding:6px 10px;font-size:.75rem;letter-spacing:.15em;border:1px solid var(--s)}
 .ncpd-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px;max-height:56vh;overflow:auto}
-.ncpd-card{display:flex;gap:10px;border:1px solid var(--line);border-left:3px solid #4aa8ff;background:var(--field);padding:8px;cursor:pointer}
-.ncpd-card:hover{border-color:#4aa8ff}
-.ncpd-card img,.ncpd-ph{width:58px;height:72px;object-fit:cover;flex:none;background:#0b0f1a;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.ncpd-card{display:flex;gap:10px;border:1px solid var(--line);border-left:3px solid var(--s);background:var(--field);padding:8px;cursor:pointer}
+.ncpd-card:hover{border-color:var(--s)}
+.ncpd-card img,.ncpd-ph{width:58px;height:72px;object-fit:cover;flex:none;background:var(--bg);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:1.6rem}
 .ncpd-ph.big,.ncpd-detail>img{width:150px;height:190px;font-size:3rem;cursor:pointer}
 .ncpd-detail{display:flex;gap:16px;align-items:flex-start}
 .ncpd-st{font-size:.68rem;letter-spacing:.1em;padding:1px 7px;border:1px solid var(--c);color:var(--c);font-weight:700}
-.ncpd-thr{color:#ffb000;font-size:.8rem;letter-spacing:1px}
+.ncpd-thr{color:var(--t);font-size:.8rem;letter-spacing:1px}
 @media (max-width:760px){.ncpd-detail{flex-direction:column}.ncpd-list,.shoplist{max-height:none}}
 
 /* ---- DATATERM desktop look ---- */
@@ -558,25 +558,25 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 .bm .bm-tabs button{border-color:var(--line);font-size:.75rem}.bm .bm-tabs button.on{border-color:var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 14%,transparent)}
 .bm-who{margin-bottom:8px}
 .bm-body{max-height:62vh;overflow:auto}
-.bm-logo{font-family:var(--display);font-weight:900;font-size:3rem;text-align:center;color:#ff2a2a;letter-spacing:.06em;text-shadow:0 0 14px #ff2a2a,3px 0 #600;margin-top:6px}
-.bm-sub{text-align:center;font-size:.65rem;letter-spacing:.2em;color:#ff6b6b;margin-bottom:14px}
+.bm-logo{font-family:var(--display);font-weight:900;font-size:3rem;text-align:center;color:var(--red);letter-spacing:.06em;text-shadow:0 0 14px var(--red),3px 0 #600;margin-top:6px}
+.bm-sub{text-align:center;font-size:.65rem;letter-spacing:.2em;color:var(--red);margin-bottom:14px}
 .bm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
 .bm-card{border:1px solid var(--c);box-shadow:0 0 12px color-mix(in srgb,var(--c) 35%,transparent),inset 0 0 18px color-mix(in srgb,var(--c) 8%,transparent);padding:10px;background:#050505;display:flex;flex-direction:column;gap:8px;text-transform:none}
 .bm-card.off{opacity:.45}
 .bm-new{border-style:dashed;border-color:var(--p);color:var(--p);min-height:200px;justify-content:center;align-items:center;--c:var(--p)}
 .bm-node{display:flex;align-items:center;gap:6px;font-size:.6rem;color:#777;border-bottom:1px solid #222;padding-bottom:5px}
-.bm-dot{width:7px;height:7px;border-radius:50%;background:#39ff6a;box-shadow:0 0 6px #39ff6a}.bm-card.off .bm-dot{background:#ff3b3b;box-shadow:0 0 6px #ff3b3b}
+.bm-dot{width:7px;height:7px;border-radius:50%;background:var(--p);box-shadow:0 0 6px var(--p)}.bm-card.off .bm-dot{background:var(--red);box-shadow:0 0 6px var(--red)}
 .bm-ava{width:52px;height:52px;flex:none;border:1px solid var(--c);display:flex;align-items:center;justify-content:center;font-size:1.7rem;box-shadow:0 0 8px color-mix(in srgb,var(--c) 40%,transparent)}
 .bm-name{color:var(--c);font-family:var(--display);font-size:1rem;text-shadow:0 0 6px var(--c)}
 .bm-kind{font-size:.62rem;letter-spacing:.12em;color:#bbb;margin:2px 0 4px}
 .bm-quote{font-size:.7rem;color:#888}
 .bm-stats{display:flex;justify-content:space-around;border:1px solid #222;padding:6px;text-align:center}
-.bm-stats span{display:block;font-size:.55rem;color:#777;letter-spacing:.1em}.bm-trust{color:#ffd400;letter-spacing:-1px}
+.bm-stats span{display:block;font-size:.55rem;color:#777;letter-spacing:.1em}.bm-trust{color:var(--t);letter-spacing:-1px}
 .bm-risk{border:1px solid #222;padding:6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}.bm-risk>span:first-child{width:100%;font-size:.55rem;color:#777;letter-spacing:.1em}
 .bm-tag{font-size:.58rem;padding:1px 5px;border:1px solid var(--t);color:var(--t);letter-spacing:.05em}
 .bm-open{border-color:var(--c)!important;color:var(--c)!important;font-size:.7rem;letter-spacing:.25em;background:transparent}
 .bm-vhead{display:flex;align-items:center;gap:10px;border:1px solid var(--c);padding:8px;margin-bottom:8px}
-.bm-radio-head{color:#ffd400;letter-spacing:.15em;font-size:.8rem;margin-bottom:8px}
+.bm-radio-head{color:var(--t);letter-spacing:.15em;font-size:.8rem;margin-bottom:8px}
 .bm-radio{display:flex;gap:10px;padding:7px 4px;border-bottom:1px solid var(--line);align-items:baseline}.bm-radio .dim{font-size:.7rem;white-space:nowrap}
 
 /* ---- apps in the far-left bar ---- */
@@ -670,7 +670,7 @@ body.desktop .modal .x{top:3px;right:6px;padding:2px 8px;border:0}
 .msg.combat .plain{font-size:.92rem;line-height:1.45;margin:4px 0}
 .msg.combat .plain div:first-child{font-weight:700}
 .msg.combat details summary{cursor:pointer;color:var(--dim);font-size:.72rem}
-.cb-atk{background:var(--red,#ff3344)!important;color:#000!important;font-weight:900;border:0;padding:10px 12px;font-size:.8rem;box-shadow:0 0 12px #ff334488;white-space:nowrap;margin-bottom:4px}
+.cb-atk{background:var(--red,var(--red))!important;color:#000!important;font-weight:900;border:0;padding:10px 12px;font-size:.8rem;box-shadow:0 0 12px #ff334488;white-space:nowrap;margin-bottom:4px}
 
 .tile.adjusted{border-color:var(--t)}.tile.adjusted .tv{color:var(--t)}
 .dadj{display:flex;align-items:center;gap:3px;margin-top:4px;font-size:.7rem;color:var(--dim)}.dadj input{width:60px;padding:2px 4px;font-size:.8rem}
@@ -717,36 +717,36 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 .pan .dbrow b{color:var(--pc)}
 .pan-empty{text-align:center;padding:22px 8px;color:color-mix(in srgb,var(--pc) 70%,transparent);font-style:italic;font-size:.8rem}
 .invrow{display:flex;align-items:center;gap:6px;padding:5px 6px;border-left:2px solid color-mix(in srgb,var(--pc) 60%,transparent);margin:3px 0;background:color-mix(in srgb,var(--pc) 4%,transparent);font-size:.85rem}
-.invrow.overdue{border-left-color:#ff3344;background:rgba(255,51,68,.1)}
+.invrow.overdue{border-left-color:var(--red);background:color-mix(in srgb,var(--red) 10%,transparent)}
 .invrow .qty{font-size:.75rem;color:var(--pc);min-width:22px;text-align:center}
 .addbtn{border-color:var(--pc)!important;color:var(--pc)!important;background:transparent}
 .custbtn{border-color:var(--pc)!important;color:var(--pc)!important;font-size:.6rem!important}
-.storebtn{background:#3a2a00!important;border-color:#ffb000!important;color:#ffd400!important;font-size:.6rem!important}
-.dropbtn{border-color:#ff7a00!important;color:#ff7a00!important;font-size:.6rem!important}
-.xbtn{border-color:#4aa8ff!important;color:#4aa8ff!important;font-size:.6rem!important;padding:1px 6px!important}
-.minus{color:#ff3344!important;border-color:#ff3344!important;padding:0 6px!important}.plus{color:var(--p)!important;border-color:var(--p)!important;padding:0 6px!important}
+.storebtn{background:#3a2a00!important;border-color:var(--t)!important;color:var(--t)!important;font-size:.6rem!important}
+.dropbtn{border-color:var(--t)!important;color:var(--t)!important;font-size:.6rem!important}
+.xbtn{border-color:var(--s)!important;color:var(--s)!important;font-size:.6rem!important;padding:1px 6px!important}
+.minus{color:var(--red)!important;border-color:var(--red)!important;padding:0 6px!important}.plus{color:var(--p)!important;border-color:var(--p)!important;padding:0 6px!important}
 .ammoadd{background:color-mix(in srgb,var(--p) 30%,#000)!important;border-color:var(--p)!important;color:#fff!important;font-size:.6rem!important}
-.ammorow{border-left:3px solid #ffb000;padding:5px 8px;margin:4px 0;background:rgba(255,176,0,.06)}
-.ammorow b{color:#ffb000}.ammorow input[type=range]{accent-color:#4aa8ff}.ammoct{min-width:36px;text-align:right}
-.warnbox{border:1px solid #ff3344;color:#ff6b6b;background:rgba(255,51,68,.12);padding:6px 10px;font-size:.7rem}
+.ammorow{border-left:3px solid var(--t);padding:5px 8px;margin:4px 0;background:color-mix(in srgb,var(--t) 6%,transparent)}
+.ammorow b{color:var(--t)}.ammorow input[type=range]{accent-color:var(--s)}.ammoct{min-width:36px;text-align:right}
+.warnbox{border:1px solid var(--red);color:var(--red);background:color-mix(in srgb,var(--red) 12%,transparent);padding:6px 10px;font-size:.7rem}
 .hum-now{font-family:var(--display);font-size:1.3rem;color:var(--p)}
-.hum-bar{position:relative;height:16px;margin:8px 0 4px;background:linear-gradient(90deg,#ff3344,#ff7a00 20%,#ffd400 40%,#7dff3b 70%,#39ff6a);border:1px solid var(--p)}
+.hum-bar{position:relative;height:16px;margin:8px 0 4px;background:linear-gradient(90deg,var(--red),var(--t) 20%,var(--t) 40%,var(--p) 70%,var(--p));border:1px solid var(--p)}
 .hum-mark{position:absolute;top:-3px;width:10px;height:20px;margin-left:-5px;background:var(--p);border:2px solid #000;box-shadow:0 0 8px var(--p)}
 .hum-lab{display:flex;justify-content:space-between;font-size:.6rem;letter-spacing:.06em}
 .bm-wrap{display:flex;gap:14px;align-items:flex-start}
 .bodymap{width:120px;height:230px;flex:none}
 .bm-part{fill:transparent;stroke:color-mix(in srgb,var(--p) 55%,transparent);stroke-width:1.5;cursor:pointer}
-.bm-part:hover{fill:color-mix(in srgb,var(--p) 12%,transparent)}.bm-part.has{fill:rgba(0,229,255,.15);stroke:#00e5ff}.bm-part.on{fill:color-mix(in srgb,var(--p) 30%,transparent);stroke:var(--p)}
+.bm-part:hover{fill:color-mix(in srgb,var(--p) 12%,transparent)}.bm-part.has{fill:color-mix(in srgb,var(--s) 15%,transparent);stroke:var(--s)}.bm-part.on{fill:color-mix(in srgb,var(--p) 30%,transparent);stroke:var(--p)}
 .bm-info{display:flex;flex-direction:column;gap:6px;font-size:.78rem}
 .chiplvl{min-width:20px;text-align:center;color:var(--pc)}
-.storeloc{border:1px solid rgba(255,176,0,.4);padding:6px 8px;background:rgba(255,176,0,.04)}.storeloc summary{cursor:pointer;color:#ffb000}
+.storeloc{border:1px solid color-mix(in srgb,var(--t) 40%,transparent);padding:6px 8px;background:color-mix(in srgb,var(--t) 4%,transparent)}.storeloc summary{cursor:pointer;color:var(--t)}
 .rulegrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
 .rulebox{border:1px solid color-mix(in srgb,var(--pc,var(--p)) 30%,transparent);padding:6px 8px;display:flex;flex-direction:column;gap:3px}
 .skillchips{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}@media (max-width:760px){.skillchips{grid-template-columns:1fr 1fr}}
 .legend{font-size:.7rem;color:var(--dim)}
-.dcbadge{border:1px solid #ffd400;color:#ffd400!important;padding:1px 6px;font-size:.7rem;white-space:nowrap}
+.dcbadge{border:1px solid var(--t);color:var(--t)!important;padding:1px 6px;font-size:.7rem;white-space:nowrap}
 .dblist.tall{max-height:560px}
-.craftbtn{border-color:var(--p)!important;color:var(--p)!important;background:rgba(57,255,106,.1)!important}
+.craftbtn{border-color:var(--p)!important;color:var(--p)!important;background:color-mix(in srgb,var(--p) 10%,transparent)!important}
 .drugopt{display:block;cursor:pointer}.drugopt b{font-size:.78rem}
 .walletbtns{gap:4px;margin-top:4px}.walletbtns button{font-size:.6rem;padding:2px 6px}
 
@@ -2811,7 +2811,7 @@ window.peerReady = new Promise(function (resolve) {
     hint('');
     const v = view();
     ctx.setTransform(DPR * v.z, 0, 0, DPR * v.z, DPR * v.x, DPR * v.y);
-    ctx.fillStyle = m.bg || '#0b0f1a'; ctx.fillRect(0, 0, m.w, m.h);
+    ctx.fillStyle = m.bg || TH.bg; ctx.fillRect(0, 0, m.w, m.h);
     const im = getImg(m.img); if (im) ctx.drawImage(im, 0, 0, m.w, m.h);
     const g = m.grid;
     if (g.show && g.size >= 4) {
@@ -2866,7 +2866,7 @@ window.peerReady = new Promise(function (resolve) {
       ctx.restore(); return;
     }
     if (sq < 0.05) { ctx.restore(); return; }
-    const col = over ? '#ff3344' : TH.t;
+    const col = over ? 'var(--red)' : TH.t;
     ctx.strokeStyle = col; ctx.lineWidth = 3 / v.z; ctx.setLineDash([10 / v.z, 6 / v.z]);
     ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); ctx.setLineDash([]);
     ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x1, y1, 4 / v.z, 0, Math.PI * 2); ctx.fill();
@@ -2890,7 +2890,7 @@ window.peerReady = new Promise(function (resolve) {
     const rot = (t.rot || 0) * Math.PI / 180;
     ctx.save(); if (t.hidden) ctx.globalAlpha = 0.45;
     ctx.shadowColor = t.color; ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = '#0b0f1a'; ctx.fill(); ctx.shadowBlur = 0;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fillStyle = TH.bg; ctx.fill(); ctx.shadowBlur = 0;
     if (img) { ctx.save(); ctx.clip(); ctx.translate(cx, cy); ctx.rotate(rot); if (t.flip) ctx.scale(-1, 1); const s = Math.max(p / img.naturalWidth, p / img.naturalHeight); const iw = img.naturalWidth * s, ih = img.naturalHeight * s; ctx.drawImage(img, -iw / 2, -ih / 2, iw, ih); ctx.restore(); }
     else {
       ctx.fillStyle = t.color + '55'; ctx.fill();
@@ -2913,7 +2913,7 @@ window.peerReady = new Promise(function (resolve) {
     if (sh && sh.damage > 0) {
       const bw = p * 0.9, bh = Math.max(4 / v.z, p * 0.08), k = Math.min(1, sh.damage / 40);
       ctx.fillStyle = '#000a'; ctx.fillRect(cx - bw / 2, y + p + 1 / v.z, bw, bh);
-      ctx.fillStyle = sh.damage >= 13 ? '#ff4d4d' : sh.damage >= 5 ? '#ff9f1c' : '#f5e663'; ctx.fillRect(cx - bw / 2, y + p + 1 / v.z, bw * k, bh);
+      ctx.fillStyle = sh.damage >= 13 ? '#ff4d4d' : sh.damage >= 5 ? TH.t : TH.p; ctx.fillRect(cx - bw / 2, y + p + 1 / v.z, bw * k, bh);
     }
     const label = t.name || (sh && sh.name) || '';
     if (label) {
@@ -3323,10 +3323,10 @@ window.peerReady = new Promise(function (resolve) {
           canEditSheet(s) ? el('div', { class: 'row walletbtns' }, el('button', { class: 'small', text: '+ DEPOSIT', onclick: () => askText('Deposit how many eddies?', '', v => { const n = Math.abs(Number(v) || 0); if (!n) return; openSheetModal(s.id, true); openSheet.eddies = (Number(openSheet.eddies) || 0) + n; saveSheetSoon(); renderSheetModal(false); toast('+' + n + ' eb'); }) }),
             el('button', { class: 'small', style: 'color:var(--red);border-color:var(--red)', text: '- SPEND', onclick: () => askText('Spend how many eddies?', '', v => { const n = Math.abs(Number(v) || 0); if (!n) return; openSheetModal(s.id, true); openSheet.eddies = (Number(openSheet.eddies) || 0) - n; saveSheetSoon(); renderSheetModal(false); toast('−' + n + ' eb'); }) })) : null), 'var(--green)'),
         (() => { const hi = N.humanityInfo(s); const empNow = N.effStat(s, 'EMP'), empRaw = N.statVal(s, 'EMP');
-          return wallet('Humanity', inp(Math.round(hi.now * 10) / 10, v => { s.humanityOther = Math.round((hi.max - hi.cyber - (Number(v) || 0)) * 10) / 10; }, { type: 'number', class: 'wv', title: 'Worked out for you: EMP × 10 − cyberware HL − other loss. Typing a number here records the difference as other loss (or gain).' }), hi.psycho ? '#ff3344' : '#c77dff',
+          return wallet('Humanity', inp(Math.round(hi.now * 10) / 10, v => { s.humanityOther = Math.round((hi.max - hi.cyber - (Number(v) || 0)) * 10) / 10; }, { type: 'number', class: 'wv', title: 'Worked out for you: EMP × 10 − cyberware HL − other loss. Typing a number here records the difference as other loss (or gain).' }), hi.psycho ? 'var(--red)' : 'var(--s)',
             (hi.psycho ? '⚠ CYBERPSYCHO · ' : '') + 'of ' + hi.max + ' · EMP ' + (empNow < empRaw ? empRaw + ' → ' + empNow : empNow)); })(),
         wallet('Reputation', inp(s.rep, v => { s.rep = v; }, { type: 'number', class: 'wv' }), 'var(--t)'),
-        wallet('Status', el('div', { class: 'wv', text: wound.label.toUpperCase() }), s.damage >= 13 ? 'var(--red)' : s.damage >= 5 ? '#ff9f1c' : 'var(--p)', 'Damage ' + s.damage + ' / 40')));
+        wallet('Status', el('div', { class: 'wv', text: wound.label.toUpperCase() }), s.damage >= 13 ? 'var(--red)' : s.damage >= 5 ? 'var(--t)' : 'var(--p)', 'Damage ' + s.damage + ' / 40')));
 
     // stats
     ed = secEd('stats'); const edStats = ed;
@@ -3655,7 +3655,7 @@ window.peerReady = new Promise(function (resolve) {
   }
   function applyTheme() {
     const t = currentTheme();
-    TH = { p: t.p, s: t.s || t.p, t: t.t || '#ffff00', d: t.d || '#004400', bg: t.bg || '#0d1a0d' };
+    TH = { p: t.p, s: t.s || t.p, t: t.t || 'var(--t)', d: t.d || '#004400', bg: t.bg || '#0d1a0d' };
     const r = document.documentElement.style;
     r.setProperty('--p', TH.p); r.setProperty('--s', TH.s); r.setProperty('--t', TH.t); r.setProperty('--d', TH.d); r.setProperty('--bg', TH.bg);
     r.setProperty('--glow', hexA(TH.p, 0.4)); r.setProperty('--fs', settings.fontSize + 'px'); r.setProperty('--side', settings.side + 'px');
@@ -5400,7 +5400,7 @@ window.peerReady = new Promise(function (resolve) {
   }
 
   // ================= NCPD DATABASE =================
-  const NCPD_COL = { wanted: '#ff3344', 'person of interest': '#ffb000', 'at large': '#ff7a00', 'in custody': '#4aa8ff', deceased: '#888', cleared: 'var(--p)', unknown: '#aaa' };
+  const NCPD_COL = { wanted: 'var(--red)', 'person of interest': 'var(--t)', 'at large': 'var(--t)', 'in custody': 'var(--s)', deceased: '#888', cleared: 'var(--p)', unknown: '#aaa' };
   const NCPD_ICON = { person: '👤', gang: '🏴', corp: '🏢', other: '📁' };
   function openNcpd(focusId) {
     if (!S) return; N.upgrade(S);
@@ -5495,17 +5495,17 @@ window.peerReady = new Promise(function (resolve) {
   function deskApps() {
     const gm = S && isGM();
     return [ // [full name, short label, icon, colour, open, DM only]
-      ['NPC.db: premade enemies', 'NPC', 'people', '#ffb000', () => openNpcLibrary(), true],
-      ['NCPD.db: police database', 'NCPD', 'shield', '#4aa8ff', () => openNcpd()],
-      ['Backd88r: black market', 'B4CK', 'lock', '#ff3b3b', () => openBlackMarket()],
-      ['SHOP.exe: shop & living costs', 'SHOP', 'bag', '#21e6a0', () => openShop()],
-      ['D1C3_R0LL.exe: dice', 'DICE', 'dice', '#ff3bd4', () => openDiceApp()],
+      ['NPC.db: premade enemies', 'NPC', 'people', 'var(--t)', () => openNpcLibrary(), true],
+      ['NCPD.db: police database', 'NCPD', 'shield', 'var(--s)', () => openNcpd()],
+      ['Backd88r: black market', 'B4CK', 'lock', 'var(--red)', () => openBlackMarket()],
+      ['SHOP.exe: shop & living costs', 'SHOP', 'bag', 'var(--p)', () => openShop()],
+      ['D1C3_R0LL.exe: dice', 'DICE', 'dice', 'var(--s)', () => openDiceApp()],
       ['quick_ref.txt: rules', 'RULES', 'book', 'var(--p)', () => openQuickRef()],
-      ['LORE.dat: lore timeline', 'LORE', 'clock', '#ffd400', () => openTimeline(), true],
-      ['notepad.txt: my private notes', 'NOTES', 'note', '#cfd8dc', () => openNotepad()],
-      ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', '#ffb000', () => openLibrary()],
-      ['TOKEN_MKR.exe: token maker', 'TOKEN', 'face', '#00e5ff', () => openTokenMaker(tokenMakerDone)],
-      ['CALC.exe: calculator', 'CALC', 'calc', '#7dff3b', () => openCalc()]
+      ['LORE.dat: lore timeline', 'LORE', 'clock', 'var(--t)', () => openTimeline(), true],
+      ['notepad.txt: my private notes', 'NOTES', 'note', 'var(--s)', () => openNotepad()],
+      ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', 'var(--t)', () => openLibrary()],
+      ['TOKEN_MKR.exe: token maker', 'TOKEN', 'face', 'var(--s)', () => openTokenMaker(tokenMakerDone)],
+      ['CALC.exe: calculator', 'CALC', 'calc', 'var(--p)', () => openCalc()]
     ].filter(a => !a[5] || gm);
   }
   // the apps live in the bar on the far left, under the map tools
@@ -5555,7 +5555,7 @@ window.peerReady = new Promise(function (resolve) {
   }
 
   // ================= BACKD88R: the black market =================
-  const BM_TAG_COL = { stolen: '#ff3b3b', defective: '#ff7a00', counterfeit: '#ff5fb3', traceable: '#ffd400', restricted: '#ff3b3b', rare: '#b46bff', exclusive: '#ffd400', bulk: 'var(--p)' };
+  const BM_TAG_COL = { stolen: 'var(--red)', defective: 'var(--t)', counterfeit: 'var(--s)', traceable: 'var(--t)', restricted: 'var(--red)', rare: 'var(--s)', exclusive: 'var(--t)', bulk: 'var(--p)' };
   function openBlackMarket(tab, vid) {
     if (!S) return; N.upgrade(S); tab = tab || 'vendors';
     const m = modal('BACKD88R', true); m.classList.add('bm');
@@ -5575,14 +5575,14 @@ window.peerReady = new Promise(function (resolve) {
       if (vid) { const v = vs.find(x => x.id === vid); if (v) return vendorView(body, v, buyer, sel); }
       body.append(el('div', { class: 'bm-logo', text: 'BACKD88R' }), el('div', { class: 'bm-sub', text: 'NIGHT CITY UNDERGROUND MARKETPLACE · ' + vs.filter(v => v.online).length + ' vendors online' }));
       const grid = el('div', { class: 'bm-grid' }); body.append(grid);
-      vs.forEach((v, i) => grid.append(el('div', { class: 'bm-card' + (v.online ? '' : ' off'), style: '--c:' + v.color },
+      vs.forEach((v, i) => grid.append(el('div', { class: 'bm-card' + (v.online ? '' : ' off'), style: '--c:var(--p)' },
         el('div', { class: 'bm-node' }, el('span', { class: 'bm-dot' }), 'NODE_' + String(i + 1).padStart(3, '0'), el('span', { class: 'grow' }), v.online ? '[ENCRYPTED]' : '[OFFLINE]'),
         el('div', { class: 'row', style: 'align-items:flex-start;gap:10px' }, el('div', { class: 'bm-ava', text: v.icon }),
           el('div', { class: 'grow' }, el('b', { class: 'bm-name', text: v.name }), el('div', { class: 'bm-kind', text: '◆ ' + v.kind.toUpperCase() }), el('i', { class: 'bm-quote', text: '"' + v.quote + '"' }))),
         el('div', { class: 'bm-stats' }, el('div', null, el('span', { text: 'TRUST' }), el('b', { class: 'bm-trust', text: '█'.repeat(v.trust) + '░'.repeat(5 - v.trust) })),
           el('div', null, el('span', { text: 'DISCOUNT' }), el('b', { style: 'color:var(--p)', text: (v.discount >= 0 ? '−' : '+') + Math.abs(v.discount) + '%' }))),
         el('div', { class: 'bm-risk' }, el('span', { text: 'RISK FACTORS:' }), ...v.tags.map(t => el('span', { class: 'bm-tag', style: '--t:' + (BM_TAG_COL[t] || '#aaa'), text: t.toUpperCase() })),
-          v.scam ? el('span', { class: 'bm-tag', style: '--t:' + (v.scam >= 12 ? '#ff3b3b' : '#ff7a00'), text: (v.scam >= 12 ? 'HIGH' : 'MED') + ' SCAM ' + v.scam + '%' }) : null, !v.tags.length && !v.scam ? el('span', { class: 'dim', text: 'none' }) : null),
+          v.scam ? el('span', { class: 'bm-tag', style: '--t:' + (v.scam >= 12 ? 'var(--red)' : 'var(--t)'), text: (v.scam >= 12 ? 'HIGH' : 'MED') + ' SCAM ' + v.scam + '%' }) : null, !v.tags.length && !v.scam ? el('span', { class: 'dim', text: 'none' }) : null),
         el('button', { class: 'bm-open', text: '▸ ACCESS INVENTORY ◂', onclick: () => openBlackMarket('vendors', v.id) }),
         isGM() ? el('div', { class: 'row', style: 'gap:4px;margin-top:6px' }, el('button', { class: 'small ghost grow', text: v.online ? 'Take offline' : 'Bring online', onclick: () => editVendor(v, { online: !v.online }) }), el('button', { class: 'small ghost grow', text: '✎ Edit', onclick: () => vendorEditor(v) })) : null)));
       if (isGM()) grid.append(el('button', { class: 'bm-card bm-new', text: '+ NEW VENDOR', onclick: () => vendorEditor(null) }));
@@ -5604,7 +5604,7 @@ window.peerReady = new Promise(function (resolve) {
       body.append(el('div', { class: 'row', style: 'flex-wrap:wrap' }, txt, offer, el('button', { class: 'primary', text: 'Place order', disabled: !b, onclick: () => { request({ type: 'shop.order', order: { sheetId: b.id, text: txt.value, offer: Number(offer.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 300); } })));
       const list = (S.shop.orders || []).slice().reverse(); if (!list.length) body.append(el('p', { class: 'dim', text: 'No orders yet.' }));
       for (const o of list) { const ch = S.sheets[o.sheetId]; const price = el('input', { type: 'number', value: o.price || o.offer || '', style: 'width:100px', placeholder: 'Price' });
-        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: '#ffd400', ready: 'var(--p)', done: '#888', declined: '#ff3b3b' })[o.status], text: o.status.toUpperCase() }),
+        body.append(el('div', { class: 'shoprow' }, el('span', { class: 'bm-tag', style: '--t:' + ({ open: 'var(--t)', ready: 'var(--p)', done: '#888', declined: 'var(--red)' })[o.status], text: o.status.toUpperCase() }),
           el('div', { class: 'grow' }, el('b', { text: o.text }), el('div', { class: 'dim', style: 'font-size:.75rem', text: (ch ? ch.name : '?') + (o.offer ? ' · offered ' + eb(o.offer) : '') + (o.price ? ' · price ' + eb(o.price) : '') })),
           isGM() && o.status === 'open' ? price : null,
           isGM() && o.status === 'open' ? el('button', { class: 'small primary', text: 'Ready', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'ready', price: Number(price.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
@@ -5627,7 +5627,7 @@ window.peerReady = new Promise(function (resolve) {
     }
   }
   function vendorView(body, v, buyer) {
-    body.append(el('div', { class: 'bm-vhead', style: '--c:' + v.color }, el('button', { class: 'small ghost', text: '← ALL VENDORS', onclick: () => openBlackMarket('vendors') }), el('span', { class: 'bm-ava', text: v.icon }),
+    body.append(el('div', { class: 'bm-vhead', style: '--c:var(--p)' }, el('button', { class: 'small ghost', text: '← ALL VENDORS', onclick: () => openBlackMarket('vendors') }), el('span', { class: 'bm-ava', text: v.icon }),
       el('div', { class: 'grow' }, el('b', { class: 'bm-name', text: v.name }), el('div', { class: 'bm-kind', text: '◆ ' + v.kind.toUpperCase() + ' · DISCOUNT ' + v.discount + '%' + (v.scam ? ' · SCAM RISK ' + v.scam + '%' : '') })),
       isGM() ? el('button', { class: 'small', text: '↻ Restock', onclick: () => { request({ type: 'shop.restock', vid: v.id }); setTimeout(() => openBlackMarket('vendors', v.id), 250); } }) : null));
     const items = v.stock.map(e => [e, S.shop.items.find(i => i.id === e.itemId)]).filter(x => x[1]);
@@ -5691,7 +5691,7 @@ window.peerReady = new Promise(function (resolve) {
     const cur = LS.get('nct-relay', '');
     const ta = el('textarea', { style: 'width:100%;min-height:90px', placeholder: 'https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=…\n\nor the ICE servers array:  [{"urls":"turn:…","username":"…","credential":"…"}, …]', value: cur });
     const out = el('div', { class: 'notice', style: 'display:none' });
-    const say = (t, bad) => { out.style.display = ''; out.style.borderColor = bad ? 'var(--red)' : 'var(--green, #39ff6a)'; out.textContent = t; };
+    const say = (t, bad) => { out.style.display = ''; out.style.borderColor = bad ? 'var(--red)' : 'var(--green, var(--p))'; out.textContent = t; };
     const test = async () => {
       const v = ta.value.trim(); const old = LS.get('nct-relay', ''); LS.set('nct-relay', v); iceCache = null;
       say('Testing… (up to 10 seconds)');
@@ -5779,7 +5779,7 @@ window.peerReady = new Promise(function (resolve) {
     const humanity = pane([el('b', { text: '◆ HUMANITY' }), el('div', { class: 'grow' }), el('b', { class: 'hum-now', text: (Math.round(hi.now * 10) / 10).toFixed(1) })], 'green',
       el('div', { class: 'dim', style: 'font-size:.72rem', text: 'Base EMP × 10 = ' + hi.max + ' | Current: ' + (Math.round(hi.now * 10) / 10).toFixed(1) + ' | Lost: ' + (Math.round(hi.lost * 10) / 10).toFixed(1) }),
       el('div', { class: 'hum-bar' }, el('div', { class: 'hum-mark', style: 'left:' + pct + '%' })),
-      el('div', { class: 'hum-lab' }, el('span', { style: 'color:#ff3344', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:#ffd400', text: '10-20 UNSTABLE' }), el('span', { style: 'color:var(--p)', text: hi.max + ' - STABLE' })),
+      el('div', { class: 'hum-lab' }, el('span', { style: 'color:var(--red)', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:var(--t)', text: '10-20 UNSTABLE' }), el('span', { style: 'color:var(--p)', text: hi.max + ' - STABLE' })),
       hi.unrolled.length && canEd ? el('div', { class: 'row', style: 'margin-top:6px' }, el('span', { class: 'dim grow', text: 'Not rolled yet: ' + hi.unrolled.join(', ') }), el('button', { class: 'small pink', text: '🎲 Roll HL', onclick: () => { s.cyberware.forEach(c => { const h = String(c.hl || ''); if ((!c.state || c.state === 'installed') && /d/i.test(h)) { try { const r = N.roll(h); request({ type: 'chat', text: '🎲 ' + s.name + ' rolled ' + h + ' Humanity Loss for ' + c.name + ': ' + r.total }); c.hl = String(r.total); } catch (e) { } } }); sheetSaved(); } })) : null);
     const inst = s.cyberware.filter(c => !c.state || c.state === 'installed'), person = s.cyberware.filter(c => c.state === 'person'), stored = (s.storage || []).filter(x => x.kind === 'cyber');
     const totHL = inst.reduce((a, c) => a + (Number(c.hl) || 0), 0);
@@ -5792,8 +5792,8 @@ window.peerReady = new Promise(function (resolve) {
       part('legs', sh('path', { d: 'M42 112 L40 200 L52 200 L58 112 Z M62 112 L68 200 L80 200 L78 112 Z' })));
     const bodyMap = pane('◆ BODY MAP', 'green', el('div', { class: 'bm-wrap' }, svg, el('div', { class: 'bm-info' },
       el('div', { class: 'dim', text: 'Click a body part to filter cyberware by location' + (cyLocFilter ? ' · showing ' + cyLocFilter.toUpperCase() + ' (click again for all)' : '') }),
-      el('div', null, 'INSTALLED: ', el('b', { text: String(inst.length) })), el('div', null, 'ON PERSON: ', el('b', { style: 'color:#ffb000', text: String(person.length) })),
-      el('div', null, 'IN STORAGE: ', el('b', { style: 'color:#4aa8ff', text: String(stored.length) })), el('div', null, 'TOTAL HL: ', el('b', { text: totHL.toFixed(1) })))));
+      el('div', null, 'INSTALLED: ', el('b', { text: String(inst.length) })), el('div', null, 'ON PERSON: ', el('b', { style: 'color:var(--t)', text: String(person.length) })),
+      el('div', null, 'IN STORAGE: ', el('b', { style: 'color:var(--s)', text: String(stored.length) })), el('div', null, 'TOTAL HL: ', el('b', { text: totHL.toFixed(1) })))));
     const install = c => { c.state = 'installed'; syncCyberArmor(s); toast(c.name + ' installed' + (/d/i.test(String(c.hl)) ? ': roll its HL' : '')); sheetSaved(); };
     const storeCy = c => { s.cyberware.splice(s.cyberware.indexOf(c), 1); (s.storage = s.storage || []).push({ kind: 'cyber', where: storeTo(s), data: Object.assign({}, c, { state: 'stored' }) }); syncCyberArmor(s); sheetSaved(); };
     const onPerson = pane('◆ ON PERSON (' + person.length + ')', 'amber', person.filter(fl).length ? el('div', { class: 'dblist' }, ...person.filter(fl).map(c => el('div', { class: 'invrow' },
@@ -5854,7 +5854,7 @@ window.peerReady = new Promise(function (resolve) {
         canEd ? el('button', { class: 'small storebtn', text: 'STORE', onclick: () => store(it) }) : null,
         canEd ? el('button', { class: 'small dropbtn', text: 'DROP', title: 'Leave it in the dead-drop for anyone to take', onclick: () => dropShare(it) }) : null,
         canEd ? el('button', { class: 'small xbtn', text: 'X', onclick: () => { s[it.list].splice(s[it.list].indexOf(it.obj), 1); sheetSaved(); } }) : null))) : el('div', { class: 'pan-empty', text: 'No items equipped' }),
-      el('div', { class: 'pan-h', style: 'margin-top:10px;color:#ffb000' }, 'AMMO ON-PERSON (' + s.ammo.reduce((a, x) => a + x.rounds, 0) + ' rounds)'),
+      el('div', { class: 'pan-h', style: 'margin-top:10px;color:var(--t)' }, 'AMMO ON-PERSON (' + s.ammo.reduce((a, x) => a + x.rounds, 0) + ' rounds)'),
       ...s.ammo.map((a, i) => el('div', { class: 'ammorow' }, el('div', { class: 'row' }, el('b', { class: 'grow', text: a.name }),
         canEd ? el('button', { class: 'small storebtn', text: 'STORE', onclick: () => { s.ammo.splice(i, 1); s.storage.push({ kind: 'ammo', where: storeTo(s), data: a }); sheetSaved(); } }) : null,
         canEd ? el('button', { class: 'small xbtn', text: 'X', onclick: () => { s.ammo.splice(i, 1); sheetSaved(); } }) : null),
@@ -5916,10 +5916,10 @@ window.peerReady = new Promise(function (resolve) {
     const sel = CAT.vehicles.find(v => v.name === vSel);
     const card = sel ? pane([el('b', { class: 'big', text: sel.name })], 'green', el('div', { class: 'vstats' }, ...[['TOP SPEED', sel.mph + ' mph'], ['ACC/DEC', sel.acc], ['MANEUVER', manS(sel.man)], ['SDP', String(sel.sdp)], ['SP (ARMOR)', String(sel.sp)], ['CARGO', sel.cargo + 'kg']].map(([k, v]) => el('div', null, el('span', { text: k }), el('b', { text: v })))),
       el('div', { class: 'dbmeta', style: 'margin-top:6px', text: 'CREW: ' + sel.crew + '   PASSENGERS: ' + sel.pass + '   TYPE: ' + sel.type }), el('div', { class: 'dbdesc', style: 'margin-top:4px', text: sel.desc })) : null;
-    const owned = pane([el('b', { text: 'OWNED VEHICLES (' + s.vehicles.length + ')' }), el('div', { class: 'grow' }), canEd && s.vehicles.length ? el('button', { class: 'small xbtn', style: 'color:#ff3344!important;border-color:#ff3344!important', text: 'DELETE ALL', onclick: e => { const b = e.currentTarget; if (b.dataset.sure) { s.vehicles = []; sheetSaved(); } else { b.dataset.sure = 1; b.textContent = 'SURE?'; } } }) : null], 'green',
+    const owned = pane([el('b', { text: 'OWNED VEHICLES (' + s.vehicles.length + ')' }), el('div', { class: 'grow' }), canEd && s.vehicles.length ? el('button', { class: 'small xbtn', style: 'color:var(--red)!important;border-color:var(--red)!important', text: 'DELETE ALL', onclick: e => { const b = e.currentTarget; if (b.dataset.sure) { s.vehicles = []; sheetSaved(); } else { b.dataset.sure = 1; b.textContent = 'SURE?'; } } }) : null], 'green',
       s.vehicles.length ? el('div', { class: 'dblist tall' }, ...s.vehicles.map((v, i) => { const set = n => { v.sdp = Math.max(0, Math.min(v.sdpMax, n)); sheetSaved(); };
         return el('div', { class: 'invrow vrow' }, el('div', { class: 'grow' }, el('b', { text: v.name }), el('div', { class: 'dbmeta', text: v.type + ' | ' + v.mph + 'mph | Man: ' + manS(v.man || 0) + (v.acc ? ' | Acc/Dec: ' + v.acc : '') }),
-          el('div', { class: 'dbmeta' }, 'SDP: ', el('b', { style: 'color:' + (v.sdp <= 0 ? '#ff3344' : v.sdp < v.sdpMax / 2 ? '#ffb000' : '#ff7a00'), text: v.sdp + '/' + v.sdpMax }), '   SP: ', el('b', { style: 'color:#4aa8ff', text: String(v.sp) }), v.sdp <= 0 ? el('span', { class: 'tag warn', text: ' DESTROYED' }) : null)),
+          el('div', { class: 'dbmeta' }, 'SDP: ', el('b', { style: 'color:' + (v.sdp <= 0 ? 'var(--red)' : v.sdp < v.sdpMax / 2 ? 'var(--t)' : 'var(--t)'), text: v.sdp + '/' + v.sdpMax }), '   SP: ', el('b', { style: 'color:var(--s)', text: String(v.sp) }), v.sdp <= 0 ? el('span', { class: 'tag warn', text: ' DESTROYED' }) : null)),
           canEd ? el('div', { class: 'col', style: 'gap:3px;align-items:flex-end' }, el('div', { class: 'row', style: 'gap:2px' }, el('button', { class: 'small minus', text: '-10', onclick: () => set(v.sdp - 10) }), el('button', { class: 'small minus', text: '-1', onclick: () => set(v.sdp - 1) }),
             el('input', { type: 'number', value: v.sdp, style: 'width:46px;padding:1px 3px;font-size:.75rem', onchange: e => set(Number(e.target.value) || 0) }), el('button', { class: 'small plus', text: '+1', onclick: () => set(v.sdp + 1) }), el('button', { class: 'small plus', text: '+10', onclick: () => set(v.sdp + 10) })),
             el('div', { class: 'row', style: 'gap:3px' }, el('button', { class: 'small storebtn', text: 'DROP', title: 'Leave it in the dead-drop for anyone to take', onclick: () => { s.vehicles.splice(i, 1); request({ type: 'drop.put', item: { kind: 'gear', data: { name: v.name + ' (vehicle)', notes: JSON.stringify(v), qty: 1, cost: v.cost } }, fromName: s.name }); sheetSaved(); } }),
@@ -5950,7 +5950,7 @@ window.peerReady = new Promise(function (resolve) {
       el('div', { class: 'skillchips' }, ...[['Pharmaceuticals', 'INT'], ['Demolitions', 'TECH'], ['Weaponsmith', 'TECH'], ['Cybertech', 'TECH'], ['Electronics', 'TECH']].map(([n, st]) => { const k = skv(n, st); return el('div', { class: 'rulebox' }, el('b', { text: n }), el('div', { class: 'dbmeta', text: '+' + k.lvl + ' (' + st + ': ' + k.sv + ')' })); })));
     const cats = ['ALL', 'DRUGS', 'DEMOLITIONS', 'WEAPONSMITH', 'CYBERTECH', 'ELECTRONICS', 'JURY RIG'];
     const chips = el('div', { class: 'dbchips' }, ...cats.map(c => el('button', { class: 'small' + (craftCat === c && !drugOpen ? ' on' : ''), text: c, onclick: () => { craftCat = c; drugOpen = false; renderSheetModal(false); } })),
-      el('button', { class: 'small' + (drugOpen ? ' on' : ''), style: 'color:#ff3bd4;border-color:#ff3bd4', text: '* OPEN DRUG BUILDER', onclick: () => { drugOpen = true; renderSheetModal(false); } }));
+      el('button', { class: 'small' + (drugOpen ? ' on' : ''), style: 'color:var(--s);border-color:var(--s)', text: '* OPEN DRUG BUILDER', onclick: () => { drugOpen = true; renderSheetModal(false); } }));
     const recipes = CAT.crafting.filter(r => craftCat === 'ALL' || r.cat.toUpperCase() === craftCat);
     const list = pane(null, 'green', el('div', { class: 'dblist tall' }, ...recipes.map(r => el('div', { class: 'dbrow' + (craftSel === r.name && !drugOpen ? ' sel' : ''), style: 'cursor:pointer', onclick: () => { craftSel = r.name; drugOpen = false; renderSheetModal(false); } },
       el('div', { class: 'grow' }, el('b', { text: r.name }), el('div', { class: 'dbmeta', text: (CRAFT_SKILL[r.cat] || ['?'])[0] + ' | $' + r.ing.reduce((a, x) => a + x.cost, 0) + ' materials' })), el('b', { class: 'dcbadge', text: 'DC ' + r.dc })))));
@@ -5959,7 +5959,7 @@ window.peerReady = new Promise(function (resolve) {
     else { const r = CAT.crafting.find(x => x.name === craftSel);
       if (!r) right = pane(null, 'green', el('div', { class: 'pan-empty', html: '' }, 'Select a recipe to view details', el('br'), 'Or open the Drug Builder to create custom pharmaceuticals'));
       else { const [skn, st] = CRAFT_SKILL[r.cat] || ['Basic Tech', 'TECH']; const k = skv(skn, st); const tot = k.lvl + k.sv; const mat = r.ing.reduce((a, x) => a + x.cost, 0); const [resName, ...resDesc] = r.result.split(' / ');
-        const status = tot + 10 < r.dc ? ['X IMPOSSIBLE', '#ff3344'] : tot + 1 >= r.dc ? ['✓ AUTOMATIC', 'var(--p)'] : ['* CAN ATTEMPT (need ' + (r.dc - tot) + '+)', '#ffd400'];
+        const status = tot + 10 < r.dc ? ['X IMPOSSIBLE', 'var(--red)'] : tot + 1 >= r.dc ? ['✓ AUTOMATIC', 'var(--p)'] : ['* CAN ATTEMPT (need ' + (r.dc - tot) + '+)', 'var(--t)'];
         right = pane([el('b', { class: 'big', text: r.name }), el('div', { class: 'grow' }), el('b', { class: 'dcbadge', text: 'DC ' + r.dc })], 'green',
           el('div', { class: 'dbmeta', text: r.cat.toUpperCase() + ' | ' + r.time }),
           el('div', { class: 'row', style: 'margin:6px 0' }, el('span', { text: skn + ': +' + k.lvl }), el('b', { style: 'color:' + status[1], text: status[0] })),
@@ -5980,11 +5980,11 @@ window.peerReady = new Promise(function (resolve) {
     const redraw = () => renderSheetModal(false);
     const opt = (p, isSide) => { const on = (isSide ? drug.side : drug.pos).has(p[0]); return el('div', { class: 'drugopt' + (isSide ? ' side' : '') + (on ? ' on' : ''), onclick: () => { const set = isSide ? drug.side : drug.pos; on ? set.delete(p[0]) : set.add(p[0]); redraw(); } },
       el('b', { text: (on ? '[x] ' : '[ ] ') + p[0] }), el('span', { class: 'dim', text: isSide ? '-' + p[1] : '+' + p[1] + (p[2] ? '/str' : '') }), el('div', { class: 'dbdesc', text: isSide ? p[2] : p[3] })); };
-    return pane([el('b', { class: 'big', style: 'color:#ff3bd4', text: '* CUSTOM DRUG BUILDER' }), el('span', { class: 'dim', style: 'margin-left:8px;font-size:.7rem', text: 'CP2020 Pharmaceuticals Rules' })], 'pink',
+    return pane([el('b', { class: 'big', style: 'color:var(--s)', text: '* CUSTOM DRUG BUILDER' }), el('span', { class: 'dim', style: 'margin-left:8px;font-size:.7rem', text: 'CP2020 Pharmaceuticals Rules' })], 'pink',
       el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('div', { class: 'col grow' }, el('span', { class: 'dim', style: 'font-size:.65rem', text: 'DRUG NAME' }), el('input', { value: drug.name, placeholder: 'Name your drug', onchange: e => { drug.name = e.target.value; } })),
         el('div', { class: 'col' }, el('span', { class: 'dim', style: 'font-size:.65rem', text: 'STRENGTH' }), el('div', { class: 'row', style: 'gap:3px' }, ...[1, 2, 3].map(n => el('button', { class: 'small' + (drug.str === n ? ' primary' : ''), text: String(n), onclick: () => { drug.str = n; redraw(); } }))))),
       el('div', { class: 'pan-h', style: 'margin-top:8px;color:var(--p)' }, 'POSITIVE EFFECTS (add difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_POS.map(p => opt(p, false))),
-      el('div', { class: 'pan-h', style: 'margin-top:8px;color:#ff3344' }, 'SIDE EFFECTS (reduce difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_SIDE.map(p => opt(p, true))),
+      el('div', { class: 'pan-h', style: 'margin-top:8px;color:var(--red)' }, 'SIDE EFFECTS (reduce difficulty)'), el('div', { class: 'drugfx' }, ...DRUG_SIDE.map(p => opt(p, true))),
       el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'DIFFICULTY' }), el('b', { text: 'DC ' + dc })), el('div', null, el('span', { text: 'STREET VALUE' }), el('b', { text: '$' + value })),
         el('div', null, el('span', { text: 'SKILL REQUIRED' }), el('b', { text: '+' + need })), el('div', null, el('span', { text: 'YOUR SKILL' }), el('b', { text: '+' + k.lvl }))),
       !pos.length ? el('div', { class: 'dim', style: 'margin-top:6px', text: 'Select at least one positive effect to calculate' })
@@ -6004,7 +6004,7 @@ window.peerReady = new Promise(function (resolve) {
     const veh = (s.vehicles || []).reduce((a, v) => a + (v.cost || 0), 0);
     const ammoV = a => a.per ? Math.round(a.rounds / a.per * (a.cost || 0)) : 0; const amC = (s.ammo || []).reduce((a, x) => a + ammoV(x), 0), amS = (s.storage || []).filter(x => x.kind === 'ammo').reduce((a, x) => a + ammoV(x.data), 0);
     const head = pane([el('b', { class: 'big', text: 'LIFESTYLE MANAGEMENT' }), el('div', { class: 'grow' }), el('span', { class: 'tag', text: 'DAY ' + today })], 'green',
-      el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'MONTHLY EXPENSES' }), el('b', { text: ebs(Math.round(monthly)) })), el('div', null, el('span', { text: 'ACTIVE' }), el('b', { text: String(s.expenses.length) })), el('div', null, el('span', { text: 'OVERDUE' }), el('b', { style: overdue ? 'color:#ff3344' : '', text: String(overdue) }))));
+      el('div', { class: 'drugsum' }, el('div', null, el('span', { text: 'MONTHLY EXPENSES' }), el('b', { text: ebs(Math.round(monthly)) })), el('div', null, el('span', { text: 'ACTIVE' }), el('b', { text: String(s.expenses.length) })), el('div', null, el('span', { text: 'OVERDUE' }), el('b', { style: overdue ? 'color:var(--red)' : '', text: String(overdue) }))));
     const assets = pane([el('b', { text: 'ASSET VALUES' }), el('div', { class: 'grow' }), el('span', { class: 'dim', text: 'TOTAL ASSETS ' }), el('b', { style: 'color:var(--p)', text: ebs(onGear + stored + cyI + cyC + cyS + veh + amC + amS) })], 'green',
       el('div', { class: 'rulegrid' }, el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'ON-PERSON GEAR' }), el('b', { text: ebs(onGear) })), el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'IN STORAGE' }), el('b', { text: ebs(stored) })),
         el('div', { class: 'rulebox' }, el('span', { class: 'dim', text: 'CYBERWARE' }), el('b', { text: ebs(cyI + cyC + cyS) }), el('div', { class: 'dbmeta', text: 'Installed: ' + ebs(cyI) + ' | Carried: ' + ebs(cyC) + ' | Stored: ' + ebs(cyS) })),
@@ -6066,7 +6066,7 @@ window.peerReady = new Promise(function (resolve) {
       const m = modal('Updating Night City Table');
       const bar = el('div', { style: 'height:10px;background:var(--cyan);width:0%;box-shadow:0 0 10px var(--cyan);transition:width .2s' });
       const txt = el('p', { class: 'dim', text: 'Downloading the new version…' });
-      m.append(txt, el('div', { style: 'background:#0a0f1c;border:1px solid var(--line);border-radius:4px;overflow:hidden' }, bar),
+      m.append(txt, el('div', { style: 'background:var(--bg);border:1px solid var(--line);border-radius:4px;overflow:hidden' }, bar),
         el('p', { class: 'dim', style: 'font-size:14px', text: 'The app closes, installs the update and opens again by itself. Your games are kept.' }));
       $('#overlay .x').remove();
       window.nctDesktop.installUpdate(p => { bar.style.width = p + '%'; txt.textContent = p >= 100 ? 'Installing… the app will reopen in a moment.' : 'Downloading the new version… ' + p + '%'; })
