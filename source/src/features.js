@@ -50,8 +50,7 @@
   }
   function openSettings(tab) {
     const m = modal('Customization', true); m.classList.add('frame');
-    const tabs = ['Themes', 'Create your own', 'Display', 'Connection']; tab = tab || 'Themes';
-    if (tab === 'Connection') return openRelaySettings();
+    const tabs = ['Themes', 'Create your own', 'Display']; tab = tab || 'Themes';
     m.append(el('div', { class: 'stabs' }, ...tabs.map(t => el('button', { class: t === tab ? 'on' : '', text: t, onclick: () => openSettings(t) }))));
     const set = (patch, followOff) => { Object.assign(settings, patch); if (followOff) settings.followDM = false; saveSettings(); applyTheme(); openSettings(tab); };
     if (tab === 'Themes') {

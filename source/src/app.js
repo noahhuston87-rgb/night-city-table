@@ -409,9 +409,7 @@
       if (S.allowWeb) webBox.append(el('div', { class: 'row' }, el('input', { value: webLink, readonly: true, class: 'grow mono', onclick: e => e.target.select() }), el('button', { class: 'primary', text: 'Copy link', onclick: () => copyText(webLink) })));
     };
     if (role === 'host') { drawWeb(); m.append(webBox);
-      m.append(el('div', { class: 'section-h', style: 'margin-top:16px', text: 'Players having trouble connecting?' }),
-        el('p', { class: 'dim', style: 'font-size:13px', text: hasRelay() ? '✓ Relay server is set. It is included in the links and message above, so players pick it up automatically.' : 'Some home routers and phone networks block direct connections. A free relay server fixes that: set it up once in ⚙ Settings → Connection.' }),
-        el('button', { class: 'small', text: '⚙ Connection settings', onclick: () => openRelaySettings() })); }
+}
     m.append(el('p', { class: 'dim' }, 'Game code: ', el('b', { class: 'mono', text: S.id }), '. Players can also type this code on the home screen. Keep this tab open while you play. If you close it, players wait until you open the game again.'));
   };
   function copyText(t) {
