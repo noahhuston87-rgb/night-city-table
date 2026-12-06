@@ -87,7 +87,7 @@
     return v.slice(0, 20);
   }
   // cyberware that is switched on can raise a stat (e.g. a cyberarm's BODY); capped at +10 total like the CYBER column
-  function cyberStatBonus(sheet, s) { let t = 0; for (const c of sheet.cyberware || []) if (c && c.on !== false && c.bonus && c.bonus.stat === s) t += Number(c.bonus.v) || 0; return t; }
+  function cyberStatBonus(sheet, s) { let t = 0; for (const c of sheet.cyberware || []) if (c && c.on !== false && (!c.state || c.state === 'installed') && c.bonus && c.bonus.stat === s) t += Number(c.bonus.v) || 0; return t; }
   function statVal(sheet, s) { const v = sheet.stats && sheet.stats[s]; if (!v) return 0; const cy = Math.max(-10, Math.min(10, (Number(v.cyber) || 0) + cyberStatBonus(sheet, s))); return (Number(v.base) || 0) + (Number(v.mod) || 0) + cy; }
   function woundInfo(dmg) {
     dmg = Number(dmg) || 0;
@@ -312,14 +312,14 @@
   function cleanArmor(list) {
     return (Array.isArray(list) ? list : []).slice(0, 40).map(a => { const covers = coversToLocs(a.covers); const dmg = {};
       for (const l of covers) if (a.dmg && Number(a.dmg[l]) > 0) dmg[l] = clamp(a.dmg[l], 0, 100);
-      return { name: str(a.name || 'Armor', 80), sp: clamp(a.sp, 0, 100), covers, on: a.on !== false, dmg, cyber: !!a.cyber, notes: str(a.notes || '', 300) }; });
+      return { name: str(a.name || 'Armor', 80), sp: clamp(a.sp, 0, 100), covers, on: a.on !== false, dmg, cyber: !!a.cyber, fromCyber: !!a.fromCyber, notes: str(a.notes || '', 300) }; });
   }
   const DMOD_KEYS = ['run', 'leap', 'lift', 'carry', 'btm', 'save', 'hum', 'emp'];
   const dmod = (sheet, k) => Number(sheet && sheet.dmods && sheet.dmods[k]) || 0; // the player's own adjustment to a derived stat
   function humanityMax(sheet) { const v = (sheet.stats && sheet.stats.EMP) || {}; return Math.max(0, ((Number(v.base) || 0) + (Number(v.mod) || 0)) * 10 + dmod(sheet, 'hum')); }
   function cyberLoss(sheet) { // adds up the HL column; dice like "2d6" still need rolling
     let total = 0; const unrolled = [];
-    for (const c of sheet.cyberware || []) { const h = String(c.hl || '').trim(); if (!h) continue; if (/^\d+(\.\d+)?$/.test(h)) total += Number(h); else if (/d/i.test(h)) unrolled.push(c.name || h); else { const n = parseFloat(h); if (!isNaN(n)) total += n; } }
+    for (const c of sheet.cyberware || []) { if (c.state && c.state !== 'installed') continue; const h = String(c.hl || '').trim(); if (!h) continue; if (/^\d+(\.\d+)?$/.test(h)) total += Number(h); else if (/d/i.test(h)) unrolled.push(c.name || h); else { const n = parseFloat(h); if (!isNaN(n)) total += n; } }
     return { total: Math.round(total * 10) / 10, unrolled };
   }
   function humanityInfo(sheet) {
@@ -449,6 +449,8 @@
       case 'sheet.delete': delete state.sheets[op.id]; for (const mid in state.maps) for (const tid in state.maps[mid].tokens) if (state.maps[mid].tokens[tid].sheetId === op.id) state.maps[mid].tokens[tid].sheetId = null; break;
       case 'init.set': state.init = op.init; break;
       case 'web.allow': state.allowWeb = !!op.on; break;
+      case 'drop.put': state.deadDrop = (state.deadDrop || []).concat([op.item]).slice(-200); break;
+      case 'drop.take': state.deadDrop = (state.deadDrop || []).filter(x => x.id !== op.id); break;
       case 'shop.set': state.shop = op.shop; break;
       case 'shop.vstock': { const v = state.shop && (state.shop.vendors || []).find(x => x.id === op.vid); const e = v && v.stock.find(x => x.itemId === op.itemId); if (e) e.qty = op.qty; break; }
       case 'shop.stock': { const it = state.shop && state.shop.items.find(x => x.id === op.id); if (it) it.stock = op.stock; break; }
@@ -499,15 +501,21 @@
     for (const [k] of LOCS) out.sp[k] = clamp(s.sp && s.sp[k], 0, 100);
     out.weapons = (Array.isArray(s.weapons) ? s.weapons : []).slice(0, 60).map(w => ({ name: str(w.name, 80), type: str(w.type, 40), wa: clamp(w.wa, -10, 10), damage: str(w.damage, 30), rof: str(w.rof, 10), shots: str(w.shots, 10), range: str(w.range, 12), rel: str(w.rel, 6), skill: str(w.skill || weaponSkill(w.type), 40), notes: str(w.notes, 300),
       left: (w.left === undefined || w.left === null || w.left === '') ? (parseInt(w.shots, 10) || 0) : clamp(w.left, 0, 9999), mags: clamp(w.mags || 0, 0, 999) }));
-    out.cyberware = (Array.isArray(s.cyberware) ? s.cyberware : []).slice(0, 100).map(c => ({ name: str(c.name, 80), hl: str(c.hl, 10), notes: str(c.notes, 400),
+    out.cyberware = (Array.isArray(s.cyberware) ? s.cyberware : []).slice(0, 100).map(c => ({ state: ['installed', 'person', 'stored'].includes(c.state) ? c.state : 'installed', where: str(c.where || '', 40), name: str(c.name, 80), hl: str(c.hl, 10), notes: str(c.notes, 400),
       cat: CYBER_CATS.includes(c.cat) ? c.cat : guessCyberCat(c.name), loc: str(c.loc || '', 30), cost: clamp(c.cost, 0, 1e8), on: c.on !== false,
       bonus: c.bonus && STATS.includes(c.bonus.stat) && Number(c.bonus.v) ? { stat: c.bonus.stat, v: clamp(c.bonus.v, -10, 10) } : null }));
-    out.gear = (Array.isArray(s.gear) ? s.gear : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes, 400) }));
+    out.gear = (Array.isArray(s.gear) ? s.gear : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes, 400), qty: clamp(g.qty === undefined ? 1 : g.qty, 1, 9999), cost: clamp(g.cost || 0, 0, 1e9) }));
     out.armor = cleanArmor(s.armor);
     out.vehicles = (Array.isArray(s.vehicles) ? s.vehicles : []).slice(0, 30).map(v => ({ name: str(v.name || 'Vehicle', 60), type: str(v.type || '', 30), mph: clamp(v.mph, 0, 2000), sp: clamp(v.sp, 0, 500), sdp: clamp(v.sdp === undefined ? 0 : v.sdp, 0, 2000), sdpMax: clamp(v.sdpMax || v.sdp || 0, 0, 2000), cost: clamp(v.cost, 0, 1e9), notes: str(v.notes || '', 300) }));
     out.expenses = (Array.isArray(s.expenses) ? s.expenses : []).slice(0, 40).map(x => ({ name: str(x.name || 'Expense', 60), cat: str(x.cat || 'Custom', 20), cost: clamp(x.cost, 0, 1e8), cycle: clamp(x.cycle || 30, 1, 365), paidDay: clamp(x.paidDay || 1, -99999, 99999) }));
-    out.storage = (Array.isArray(s.storage) ? s.storage : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes || '', 300), where: str(g.where || 'Apartment', 40) }));
-    out.supplies = (Array.isArray(s.supplies) ? s.supplies : []).slice(0, 60).map(x => ({ name: str(x.name || 'Item', 60), qty: clamp(x.qty, 0, 99999), notes: str(x.notes || '', 200) }));
+    out.storage = (Array.isArray(s.storage) ? s.storage : []).slice(0, 300).map(g => ({ kind: ['weapon', 'armor', 'gear', 'ammo', 'cyber'].includes(g.kind) ? g.kind : 'gear', where: str(g.where || 'Apartment', 40), data: g.data && typeof g.data === 'object' ? JSON.parse(JSON.stringify(g.data).slice(0, 4000)) : { name: str(g.name || 'Item', 80) } }));
+    out.storageLocs = (Array.isArray(s.storageLocs) && s.storageLocs.length ? s.storageLocs : ['Apartment', 'Vehicle']).slice(0, 20).map(x => str(x, 40));
+    // ammo on person: rounds by type (old "supplies" that look like ammo move here; the rest become gear with a count)
+    let sup = Array.isArray(s.supplies) ? s.supplies : [];
+    out.ammo = (Array.isArray(s.ammo) ? s.ammo : []).slice(0, 40).map(a => ({ name: str(a.name || 'Rounds', 60), rounds: clamp(a.rounds, 0, 99999), cost: clamp(a.cost || 0, 0, 1e6), per: clamp(a.per || 0, 0, 1000) }));
+    for (const x of sup) { if (!x || !x.name) continue; if (/round|shell|ammo|bolt|arrow|pellet|reload|\bmm\b|cal\b|\.\d/i.test(x.name)) out.ammo.push({ name: str(x.name, 60), rounds: clamp(x.qty, 0, 99999), cost: 0, per: 0 }); else out.gear.push({ name: str(x.name, 80), notes: str(x.notes || '', 400), qty: clamp(x.qty || 1, 1, 9999), cost: 0 }); }
+    out.chips = (Array.isArray(s.chips) ? s.chips : []).slice(0, 20).map(c => ({ name: str(c.name || 'Chip', 60), lvl: clamp(c.lvl || 1, 1, 10), stat: str(c.stat || '', 6), type: str(c.type || '', 10), cost: clamp(c.cost || 0, 0, 1e6) }));
+    out.supplies = [];
     out.dmods = {}; for (const k of DMOD_KEYS) { const v = Number(s.dmods && s.dmods[k]) || 0; if (v) out.dmods[k] = clamp(v, -9999, 9999); }
     out.living = (Array.isArray(s.living) ? s.living : []).slice(0, 20).map(x => str(x, 24));
     if (Array.isArray(s.macros)) out.macros = s.macros.slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Macro', 40), formula: str(m.formula, 200), kind: ['hit', 'dmg'].includes(m.kind) ? m.kind : '' }));
@@ -851,6 +859,10 @@
         if (!isGM && s.ownerId !== sender.id) return deny();
         out.ops.push({ type: 'sheet.delete', id: req.id }); return out;
       }
+      case 'drop.put': { const it = req.item || {}; const kind = ['weapon', 'armor', 'gear', 'ammo', 'cyber'].includes(it.kind) ? it.kind : 'gear';
+        out.ops.push({ type: 'drop.put', item: { id: uid(), kind, data: it.data && typeof it.data === 'object' ? JSON.parse(JSON.stringify(it.data).slice(0, 4000)) : { name: 'Item' }, from: str(req.fromName || '', 60), ts: Date.now() } });
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '📦 ' + (req.fromName || 'Someone') + ' left ' + str((it.data && it.data.name) || 'an item', 80) + ' in the dead-drop.' }) }); return out; }
+      case 'drop.take': { const x = (state.deadDrop || []).find(d => d.id === req.id); if (!x) return deny('Someone already took it'); out.ops.push({ type: 'drop.take', id: x.id }); out.taken = x; return out; }
       case 'shop.set': { if (!isGM) return deny('Only the DM can change the shop'); out.ops.push({ type: 'shop.set', shop: req.reset ? defaultShop() : cleanShop(req.shop) }); return out; }
       case 'shop.buy': { // buy an item for a character: eddies come off, the item goes on the sheet
         upgrade(state); const it = state.shop.items.find(x => x.id === req.itemId); if (!it) return deny('That item is gone');
