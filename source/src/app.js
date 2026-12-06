@@ -959,7 +959,7 @@
     renderSheetModal(true);
   }
   function refreshOpenSheet(fresh) {
-    const ov = $('#overlay'); if (!ov || !openSheet) return;
+    const ov = $('#overlay'); if (!ov || !openSheet || document.querySelector('.subov')) return; // a small window (install, mods) is open on top
     if (ov.contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return; // they're typing
     openSheet = N.clone(fresh); renderSheetModal(false);
   }

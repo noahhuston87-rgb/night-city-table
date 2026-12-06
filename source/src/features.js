@@ -2152,8 +2152,15 @@
   // ---------------- CYBERWARE ----------------
   let cyLocFilter = null, cyCustomOpen = false;
   const locKey = loc => { const l = String(loc || '').toLowerCase(); return /head|brain|ear|eye/.test(l) ? 'head' : /arm|hand/.test(l) ? 'arms' : /leg|foot|feet/.test(l) ? 'legs' : 'torso'; };
+  function subModal(title) { // a small window on top of the sheet (the sheet stays open)
+    const ov = el('div', { class: 'overlay subov', onclick: e => { if (e.target === ov) close(); } }); const close = () => ov.remove();
+    const m = el('div', { class: 'modal frame' }, el('button', { class: 'small ghost x', text: '✕', title: 'Close', onclick: close }), el('h2', { text: title }));
+    ov.append(m); document.body.append(ov); return { m, close };
+  }
   function syncCyberArmor(s) { // armored chrome adds its SP only while installed
     s.armor = (s.armor || []).filter(a => !a.fromCyber && !(a.cyber && Object.keys(CYBER_ARMOR).some(n => String(a.name).toLowerCase().includes(n))));
+    const LOCK = { head: ['head'], eyes: ['head'], ears: ['head'], body: ['torso'], torso: ['torso'], internal: ['torso'], arms: ['rArm', 'lArm'], 'both arms': ['rArm', 'lArm'], hands: ['rArm', 'lArm'], 'right arm': ['rArm'], 'left arm': ['lArm'], 'right hand': ['rArm'], 'left hand': ['lArm'], legs: ['rLeg', 'lLeg'], 'both legs': ['rLeg', 'lLeg'], feet: ['rLeg', 'lLeg'], 'right leg': ['rLeg'], 'left leg': ['lLeg'] };
+    for (const c of s.cyberware) { if (c.state && c.state !== 'installed') continue; for (const e of c.effects || []) if (e.k === 'armor' && e.v > 0) s.armor.push({ name: c.name, sp: e.v, covers: (LOCK[String(c.loc || '').toLowerCase()] || ['torso']).slice(), on: true, dmg: {}, cyber: true, fromCyber: true, notes: 'Cyberware armor' }); }
     for (const c of s.cyberware) { if (c.state && c.state !== 'installed') continue; const k = Object.keys(CYBER_ARMOR).find(n => String(c.name).toLowerCase().includes(n)); if (k) s.armor.push({ name: c.name, sp: CYBER_ARMOR[k][1], covers: CYBER_ARMOR[k][0].slice(), on: true, dmg: {}, cyber: true, fromCyber: true, notes: 'Cyberware' }); }
   }
   function cyberTab(s, canEd) {
@@ -2161,7 +2168,11 @@
     const hi = N.humanityInfo(s); const pct = hi.max ? Math.max(0, Math.min(100, hi.now / hi.max * 100)) : 0;
     const humanity = pane([el('b', { text: '◆ HUMANITY' }), el('div', { class: 'grow' }), el('b', { class: 'hum-now', text: (Math.round(hi.now * 10) / 10).toFixed(1) })], 'green',
       el('div', { class: 'dim', style: 'font-size:.72rem', text: 'Base EMP × 10 = ' + hi.max + ' | Current: ' + (Math.round(hi.now * 10) / 10).toFixed(1) + ' | Lost: ' + (Math.round(hi.lost * 10) / 10).toFixed(1) }),
-      el('div', { class: 'hum-bar' }, el('div', { class: 'hum-mark', style: 'left:' + pct + '%' })),
+      el('div', { class: 'hum-bar' }, el('div', { class: 'hum-mark', style: 'left:' + pct + '%' }),
+        canEd ? el('input', { type: 'range', class: 'hum-range', min: 0, max: hi.max, step: 0.5, value: Math.max(0, Math.min(hi.max, hi.now)), title: 'Set automatically from installed cyberware. Drag to change it.',
+          oninput: e => { const v = Number(e.target.value); const bar = e.target.parentElement; bar.querySelector('.hum-mark').style.left = (hi.max ? v / hi.max * 100 : 0) + '%'; const big = bar.closest('.pan').querySelector('.hum-now'); if (big) big.textContent = v.toFixed(1); },
+          onchange: e => { s.humanityOther = Math.round((hi.max - hi.cyber - Number(e.target.value)) * 10) / 10; sheetSaved(); } }) : null),
+      canEd && hi.other ? el('div', { class: 'row', style: 'margin-top:4px' }, el('span', { class: 'dim grow', style: 'font-size:.7rem', text: 'Changed by hand: ' + (hi.other > 0 ? '−' : '+') + Math.abs(hi.other) + ' compared with your cyberware' }), el('button', { class: 'small', text: 'AUTO', title: 'Go back to the value worked out from cyberware', onclick: () => { s.humanityOther = 0; sheetSaved(); } })) : null,
       el('div', { class: 'hum-lab' }, el('span', { style: 'color:var(--red)', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:var(--t)', text: '10-20 UNSTABLE' }), el('span', { style: 'color:var(--p)', text: hi.max + ' - STABLE' })),
       hi.unrolled.length && canEd ? el('div', { class: 'row', style: 'margin-top:6px' }, el('span', { class: 'dim grow', text: 'Not rolled yet: ' + hi.unrolled.join(', ') }), el('button', { class: 'small pink', text: '🎲 Roll HL', onclick: () => { s.cyberware.forEach(c => { const h = String(c.hl || ''); if ((!c.state || c.state === 'installed') && /d/i.test(h)) { try { const r = N.roll(h); request({ type: 'chat', text: '🎲 ' + s.name + ' rolled ' + h + ' Humanity Loss for ' + c.name + ': ' + r.total }); c.hl = String(r.total); } catch (e) { } } }); sheetSaved(); } })) : null);
     const inst = s.cyberware.filter(c => !c.state || c.state === 'installed'), person = s.cyberware.filter(c => c.state === 'person'), stored = (s.storage || []).filter(x => x.kind === 'cyber');
@@ -2177,7 +2188,19 @@
       el('div', { class: 'dim', text: 'Click a body part to filter cyberware by location' + (cyLocFilter ? ' · showing ' + cyLocFilter.toUpperCase() + ' (click again for all)' : '') }),
       el('div', null, 'INSTALLED: ', el('b', { text: String(inst.length) })), el('div', null, 'ON PERSON: ', el('b', { style: 'color:var(--t)', text: String(person.length) })),
       el('div', null, 'IN STORAGE: ', el('b', { style: 'color:var(--s)', text: String(stored.length) })), el('div', null, 'TOTAL HL: ', el('b', { text: totHL.toFixed(1) })))));
-    const install = c => { c.state = 'installed'; syncCyberArmor(s); toast(c.name + ' installed' + (/d/i.test(String(c.hl)) ? ': roll its HL' : '')); sheetSaved(); };
+    const install = c => { const { m, close } = subModal('INSTALL CYBERWARE'); const dice = /d/i.test(String(c.hl || '')); let hl = dice ? 0 : Number(c.hl) || 0;
+      const after = el('b'), num = el('input', { type: 'number', step: 0.5, min: 0, value: hl, style: 'width:80px' }), go = el('button', { class: 'primary' });
+      const upd = () => { after.textContent = (hi.now - hl).toFixed(1); go.textContent = 'INSTALL (' + hl + ' HL)'; num.value = hl; [...chips.children].forEach(b => b.classList.toggle('on', Number(b.dataset.v) === hl)); };
+      const chips = el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, ...[0, 0.5, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12].map(v => el('button', { class: 'small', 'data-v': v, text: String(v), onclick: () => { hl = v; upd(); } })));
+      num.oninput = () => { hl = Math.max(0, Number(num.value) || 0); upd(); };
+      m.append(...[el('b', { text: c.name }), el('div', { class: 'dbmeta', text: (c.loc || '') + (c.surg ? ' | Surgery: ' + c.surg : '') }),
+        el('div', { class: 'pan-h', style: 'margin-top:10px' }, 'HUMANITY LOSS'),
+        el('div', { class: 'dim', style: 'font-size:.75rem', text: 'Default HL: ' + (c.hl || 0) + (dice ? ' (dice: roll it or pick the number you rolled)' : '') }),
+        dice ? el('button', { class: 'small pink', style: 'margin:6px 0', text: '🎲 Roll ' + c.hl, onclick: () => { try { const r = N.roll(c.hl); hl = r.total; request({ type: 'chat', text: '🎲 ' + s.name + ' rolled ' + c.hl + ' Humanity Loss for ' + c.name + ': ' + r.total }); upd(); } catch (e) { } } }) : null,
+        el('label', { text: 'HL to deduct' }), chips, num,
+        el('div', { class: 'row', style: 'margin-top:8px;gap:16px' }, el('span', null, 'Current Humanity: ', el('b', { text: hi.now.toFixed(1) })), el('span', null, 'After Install: ', after)),
+        el('div', { class: 'row', style: 'margin-top:10px' }, el('button', { text: 'CANCEL', onclick: () => close() }), el('div', { class: 'grow' }), go)].filter(Boolean));
+      go.onclick = () => { c.hl = String(hl); c.state = 'installed'; syncCyberArmor(s); close(); toast(c.name + ' installed (' + hl + ' HL)'); sheetSaved(); }; upd(); };
     const storeCy = c => { s.cyberware.splice(s.cyberware.indexOf(c), 1); (s.storage = s.storage || []).push({ kind: 'cyber', where: storeTo(s), data: Object.assign({}, c, { state: 'stored' }) }); syncCyberArmor(s); sheetSaved(); };
     const onPerson = pane('◆ ON PERSON (' + person.length + ')', 'amber', person.filter(fl).length ? el('div', { class: 'dblist' }, ...person.filter(fl).map(c => el('div', { class: 'invrow' },
       el('div', { class: 'grow' }, el('b', { text: c.name }), el('div', { class: 'dbmeta', text: (c.cat || '') + ' | HL: ' + (c.hl || 0) + ' | ' + (c.loc || '') + ' | ' + ebs(c.cost) })),
@@ -2187,8 +2210,22 @@
     const addCy = it => { s.cyberware.push({ name: it.name, cat: CAT_MAP[it.cat] || 'Other', loc: LOC_MAP[it.loc] || 'Internal', hl: String(it.hl), cost: it.cost, on: true, state: 'person',
       bonus: /^MBL$/.test(it.code) ? { stat: 'BODY', v: 2 } : /^AMBL(\d)$/.test(it.code) ? { stat: 'BODY', v: Number(it.code.slice(4)) } : null, notes: it.desc + ' · Surgery ' + it.surg + ' · ' + it.code }); toast(it.name + ' added to On Person'); sheetSaved(); };
     let custom = null;
-    if (cyCustomOpen && canEd) { const n = el('input', { class: 'grow', placeholder: 'Name' }), c = el('input', { type: 'number', placeholder: 'Cost', style: 'width:80px' }), h = el('input', { placeholder: 'HL (e.g. 2 or 2d6)', style: 'width:110px' }), l = el('select', null, ...Object.keys(LOC_MAP).map(k => el('option', { value: k, text: k })));
-      custom = el('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:6px' }, n, c, h, l, el('button', { class: 'small primary', text: 'ADD', onclick: () => { if (!n.value.trim()) return; s.cyberware.push({ name: n.value.trim(), cat: N.guessCyberCat(n.value), loc: LOC_MAP[l.value], hl: h.value || '0', cost: Number(c.value) || 0, on: true, state: 'person', bonus: null, notes: 'Custom' }); cyCustomOpen = false; sheetSaved(); } })); }
+    if (cyCustomOpen && canEd) { const f = {}; const fld = (lab, e) => el('label', { class: 'cfld' }, el('span', { text: lab }), e); const effs = [];
+      f.name = el('input', { placeholder: 'Name' }); f.cost = el('input', { type: 'number', placeholder: '0' }); f.cat = el('select', null, el('option', { value: '', text: '-- Select --' }), ...Object.keys(CAT_MAP).map(k => el('option', { value: k, text: k.toUpperCase() })));
+      f.code = el('input', { placeholder: 'e.g. CYB' }); f.hl = el('input', { placeholder: '2 or 1d6' }); f.surg = el('select', null, ...[['N', 'N (None)'], ['M', 'M (Minor)'], ['MA', 'MA (Major)'], ['CR', 'CR (Critical)']].map(([v, t]) => el('option', { value: v, text: t })));
+      f.loc = el('select', null, ...['Head', 'Eyes', 'Ears', 'Body', 'Torso', 'Arms', 'Hands', 'Legs', 'Feet'].map(k => el('option', { text: k }))); f.desc = el('textarea', { rows: 2, placeholder: 'Effect description...' }); f.notes = el('textarea', { rows: 2, placeholder: 'Additional notes...' });
+      const effBox = el('div', { class: 'col', style: 'gap:4px' });
+      const addEff = () => { const e = { k: el('select', null, ...[['boost', 'Boosts'], ['reduce', 'Reduces'], ['armor', 'Armors'], ['set', 'Sets']].map(([v, t]) => el('option', { value: v, text: t }))), stat: el('select', null, ...['BODY', 'REF', 'MA', 'COOL', 'INT', 'TECH', 'EMP', 'ATTR', 'LUCK', 'Initiative', 'Death Save', 'Skill...'].map(k => el('option', { text: k }))), v: el('input', { type: 'number', value: 1, style: 'width:60px' }) };
+        const row = el('div', { class: 'row', style: 'gap:4px' }, e.k, e.stat, e.v, el('button', { class: 'small xbtn', text: '×', onclick: () => { effs.splice(effs.indexOf(e), 1); row.remove(); } })); effs.push(e); effBox.append(row); };
+      custom = el('div', { class: 'cyform' }, el('div', { class: 'pan-h' }, 'CREATE CUSTOM CYBERWARE'),
+        el('div', { class: 'cfgrid' }, fld('NAME *', f.name), fld('COST (eb) *', f.cost), fld('CATEGORY *', f.cat), fld('CODE', f.code), fld('HL *', f.hl), fld('SURGERY', f.surg), fld('LOCATION', f.loc)),
+        fld('DESCRIPTION', f.desc), el('div', { class: 'row' }, el('span', { class: 'dim grow', text: 'STAT EFFECTS' }), el('button', { class: 'small', text: '+ ADD EFFECT', onclick: addEff })), effBox, fld('NOTES', f.notes),
+        el('div', { class: 'row', style: 'margin-top:6px' }, el('button', { class: 'small', text: 'CANCEL', onclick: () => { cyCustomOpen = false; renderSheetModal(false); } }), el('div', { class: 'grow' }),
+          el('button', { class: 'small primary', text: 'CREATE ITEM', onclick: () => { if (!f.name.value.trim() || !f.cat.value || f.hl.value === '') return toast('Fill in name, category and HL', true);
+            const effects = effs.map(e => ({ k: e.k.value, stat: e.stat.value, v: Number(e.v.value) || 0 }));
+            s.cyberware.push({ name: f.name.value.trim(), cat: CAT_MAP[f.cat.value] || 'Other', loc: f.loc.value, hl: f.hl.value, cost: Number(f.cost.value) || 0, on: true, state: 'person', bonus: null, code: f.code.value, surg: f.surg.value, desc: f.desc.value, effects,
+              notes: [f.desc.value, effects.map(e => e.k + ' ' + e.stat + ' ' + e.v).join(', '), f.notes.value, 'Custom'].filter(Boolean).join(' · ') });
+            cyCustomOpen = false; toast('Created ' + f.name.value + ' (On Person)'); sheetSaved(); } }))); }
     const cyDB = pane([el('b', { text: '◆ CYBERWARE DATABASE' }), el('div', { class: 'grow' }), canEd ? el('button', { class: 'small custbtn', text: '+ CUSTOM', onclick: () => { cyCustomOpen = !cyCustomOpen; renderSheetModal(false); } }) : null], 'green',
       ...dbList('cy', CAT.cyber, it => it.cat, it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('span', { class: 'dim', text: ' (' + it.code + ')' }), el('div', { class: 'dbdesc', text: it.desc }),
         el('div', { class: 'dbmeta', text: 'Cost: ' + ebs(it.cost) + ' | HL: ' + Number(it.hl).toFixed(1) + ' | Surgery: ' + it.surg + ' | ' + it.loc + (it.ev ? ' | EV: ' + it.ev : '') })), addB(canEd, () => addCy(it))), custom));
@@ -2216,12 +2253,27 @@
   const storeTo = s => LS.get('nct-store-to', '') && (s.storageLocs || []).includes(LS.get('nct-store-to', '')) ? LS.get('nct-store-to', '') : ((s.storageLocs || ['Apartment'])[0]);
   const wSkill = t => /grenade/i.test(t) ? 'Athletics' : /explosive/i.test(t) ? 'Heavy Weapons' : /bow/i.test(t) ? 'Archery' : N.weaponSkill(t);
   function catCost(name) { const n = String(name).toLowerCase().replace(/\s*\(sp.*$/, ''); const it = CAT.gear.find(c => c.name.toLowerCase() === n) || CAT.weapons.find(c => c.name.toLowerCase() === n); return it ? it.cost : 0; }
+  const WEAPON_MODS = [['Smartgun Link', 'SGL', '+2 to hit (requires interface plugs)', 400, 2, 0], ['Laser Sight', 'LSR', '+1 to hit', 200, 1, 0], ['Extended Magazine', 'EXT', '+50% ammo capacity', 50, 0, 0.5], ['Suppressor/Silencer', 'SUP', '-4 to Awareness checks to hear shot', 100, 0, 0], ['Holster', 'HOL', 'Carry weapon concealed', 20, 0, 0]];
   function gearTab(s, canEd) {
     s.ammo = s.ammo || []; s.storage = s.storage || []; s.storageLocs = s.storageLocs && s.storageLocs.length ? s.storageLocs : ['Apartment', 'Vehicle'];
     const items = [].concat(s.weapons.map((w, i) => ({ kind: /grenade|explosive/i.test(w.type) ? 'GRENADES' : 'WEAPONS', list: 'weapons', i, name: w.name, cost: w.cost || catCost(w.name), qty: 1, obj: w })),
       (s.armor || []).filter(a => !a.fromCyber && !a.cyber).map(a => ({ kind: 'ARMOR', list: 'armor', i: s.armor.indexOf(a), name: a.name + ' (SP:' + a.sp + ')', cost: catCost(a.name), qty: 1, obj: a })),
       s.gear.map((g, i) => ({ kind: /grenade/i.test(g.name) ? 'GRENADES' : 'OTHER', list: 'gear', i, name: g.name, cost: g.cost || catCost(g.name), qty: g.qty || 1, obj: g })));
     const kindOf = { weapons: 'weapon', armor: 'armor', gear: 'gear' };
+    const setHand = (w, h) => { if (w.hand === h) w.hand = ''; else { s.weapons.forEach(x => { if (x.hand === h) x.hand = ''; }); w.hand = h; } sheetSaved(); };
+    const openMods = w => { const { m, close } = subModal('MODIFY ITEM'); w.mods = w.mods || [];
+      const draw = () => { m.querySelectorAll('.moddyn').forEach(x => x.remove());
+        m.append(el('div', { class: 'moddyn' }, el('div', { class: 'dim', text: w.name }), el('div', { class: 'pan-h', style: 'margin-top:8px' }, 'INSTALLED MODIFICATIONS (' + w.mods.length + '/4 slots)'),
+          w.mods.length ? el('div', null, ...w.mods.map(md => el('div', { class: 'invrow' }, el('div', { class: 'grow' }, el('b', { text: md.name }), el('div', { class: 'dbmeta', text: md.desc })),
+            el('button', { class: 'small xbtn', text: 'REMOVE', onclick: () => { w.mods.splice(w.mods.indexOf(md), 1); w.wa = (Number(w.wa) || 0) - (md.wa || 0); if (md.prevShots) { w.shots = md.prevShots; w.left = Math.min(w.left || 0, parseInt(w.shots, 10) || 0); } sheetSaved(); draw(); } })))) : el('div', { class: 'pan-empty', text: 'No modifications installed' }),
+          el('div', { class: 'pan-h', style: 'margin-top:8px' }, 'AVAILABLE MODIFICATIONS'),
+          el('div', null, ...WEAPON_MODS.filter(x => !w.mods.some(md => md.name === x[0])).map(([name, code, desc, cost, wa, mag]) => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: name + ' (' + code + ')' }), el('div', { class: 'dbmeta', text: desc }), el('b', { style: 'color:var(--t)', text: ebs(cost) })),
+            el('button', { class: 'small primary', text: 'INSTALL', onclick: () => { if (w.mods.length >= 4) return toast('All 4 slots are full', true); const md = { name, desc, wa: wa || 0, prevShots: '' };
+              if (mag) { const n = parseInt(w.shots, 10) || 0; md.prevShots = String(w.shots || ''); w.shots = String(Math.round(n * (1 + mag))); }
+              w.wa = (Number(w.wa) || 0) + (wa || 0); w.mods.push(md); sheetSaved(); draw(); } })))),
+          el('div', { class: 'dim', style: 'font-size:.7rem;margin-top:8px', text: 'Note: Item modifications do not cost Humanity. BattleGloves can accept cyberarm options except Hydraulic Rams.' }),
+          el('div', { class: 'row', style: 'margin-top:8px' }, el('div', { class: 'grow' }), el('button', { text: 'CLOSE', onclick: close })))); };
+      draw(); };
     const store = it => { s[it.list].splice(s[it.list].indexOf(it.obj), 1); s.storage.push({ kind: kindOf[it.list], where: storeTo(s), data: it.obj }); sheetSaved(); };
     const dropShare = it => { s[it.list].splice(s[it.list].indexOf(it.obj), 1); request({ type: 'drop.put', item: { kind: kindOf[it.list], data: it.obj }, fromName: s.name }); sheetSaved(); };
     const custom = el('input', { placeholder: 'Add custom item...', class: 'grow', onkeydown: e => { if (e.key === 'Enter' && e.target.value.trim()) { s.gear.push({ name: e.target.value.trim(), notes: '', qty: 1, cost: 0 }); sheetSaved(); } } });
@@ -2230,10 +2282,14 @@
       el('div', { class: 'dbchips' }, ...['ALL', 'WEAPONS', 'ARMOR', 'GRENADES', 'OTHER'].map(f => el('button', { class: 'small' + (invFilter === f ? ' on' : ''), text: f, onclick: () => { invFilter = f; renderSheetModal(false); } }))),
       canEd ? el('div', { class: 'row' }, custom) : null,
       canEd ? el('div', { class: 'row', style: 'font-size:.7rem;margin-top:4px' }, el('span', { class: 'dim', text: 'STORE sends to:' }), el('select', { onchange: e => { LS.set('nct-store-to', e.target.value); } }, ...s.storageLocs.map(l => el('option', { value: l, text: l, selected: l === storeTo(s) })))) : null,
-      shown.length ? el('div', { class: 'dblist' }, ...shown.map(it => el('div', { class: 'invrow' }, el('div', { class: 'grow', text: it.name + (it.cost ? ' - ' + it.cost : '') }),
-        canEd && it.list === 'gear' ? el('button', { class: 'small minus', text: '-', onclick: () => { if (it.obj.qty > 1) it.obj.qty--; else s.gear.splice(s.gear.indexOf(it.obj), 1); sheetSaved(); } }) : null,
-        it.list === 'gear' ? el('span', { class: 'qty', text: 'x' + it.qty }) : el('span', { class: 'qty', text: 'x1' }),
-        canEd && it.list === 'gear' ? el('button', { class: 'small plus', text: '+', onclick: () => { it.obj.qty = (it.obj.qty || 1) + 1; sheetSaved(); } }) : null,
+      shown.length ? el('div', { class: 'dblist' }, ...shown.map(it => el('div', { class: 'invrow', style: 'flex-wrap:wrap' }, el('div', { class: 'grow' }, el('div', { text: it.name + (it.cost ? ' - ' + it.cost : '') }),
+          it.obj.hand ? el('div', { class: 'handtag', text: it.obj.hand === 'L' ? 'LEFT HAND' : 'RIGHT HAND' }) : null, ...(it.obj.mods || []).map(m => el('div', { class: 'modtag', text: '+' + m.name }))),
+        canEd ? el('button', { class: 'small minus', text: '-', onclick: () => { if (it.list === 'gear' && it.obj.qty > 1) it.obj.qty--; else s[it.list].splice(s[it.list].indexOf(it.obj), 1); if (it.list === 'armor') syncCyberArmor(s); sheetSaved(); } }) : null,
+        el('span', { class: 'qty', text: 'x' + it.qty }),
+        canEd ? el('button', { class: 'small plus', text: '+', onclick: () => { if (it.list === 'gear') it.obj.qty = (it.obj.qty || 1) + 1; else { const c = JSON.parse(JSON.stringify(it.obj)); if (it.list === 'weapons') c.hand = ''; if (it.list === 'armor') c.dmg = {}; s[it.list].push(c); } sheetSaved(); } }) : null,
+        canEd && it.list === 'weapons' ? el('button', { class: 'small' + (it.obj.hand === 'L' ? ' primary' : ''), text: 'L', title: 'Hold in left hand', onclick: () => setHand(it.obj, 'L') }) : null,
+        canEd && it.list === 'weapons' ? el('button', { class: 'small' + (it.obj.hand === 'R' ? ' primary' : ''), text: 'R', title: 'Hold in right hand', onclick: () => setHand(it.obj, 'R') }) : null,
+        canEd && it.list === 'weapons' && it.kind === 'WEAPONS' ? el('button', { class: 'small modbtn', text: 'MOD ' + (it.obj.mods || []).length + '/4', onclick: () => openMods(it.obj) }) : null,
         canEd ? el('button', { class: 'small storebtn', text: 'STORE', onclick: () => store(it) }) : null,
         canEd ? el('button', { class: 'small dropbtn', text: 'DROP', title: 'Leave it in the dead-drop for anyone to take', onclick: () => dropShare(it) }) : null,
         canEd ? el('button', { class: 'small xbtn', text: 'X', onclick: () => { s[it.list].splice(s[it.list].indexOf(it.obj), 1); sheetSaved(); } }) : null))) : el('div', { class: 'pan-empty', text: 'No items equipped' }),
@@ -2241,7 +2297,7 @@
       ...s.ammo.map((a, i) => el('div', { class: 'ammorow' }, el('div', { class: 'row' }, el('b', { class: 'grow', text: a.name }),
         canEd ? el('button', { class: 'small storebtn', text: 'STORE', onclick: () => { s.ammo.splice(i, 1); s.storage.push({ kind: 'ammo', where: storeTo(s), data: a }); sheetSaved(); } }) : null,
         canEd ? el('button', { class: 'small xbtn', text: 'X', onclick: () => { s.ammo.splice(i, 1); sheetSaved(); } }) : null),
-        el('div', { class: 'row' }, el('input', { type: 'range', min: 0, max: Math.max(a.rounds, a.per || 0, 1), value: a.rounds, disabled: !canEd, class: 'grow', oninput: e => { e.target.nextSibling.textContent = e.target.value; }, onchange: e => { a.rounds = Number(e.target.value); if (!a.rounds) s.ammo.splice(i, 1); sheetSaved(); } }), el('b', { class: 'ammoct', text: String(a.rounds) })))));
+        el('div', { class: 'row' }, el('input', { type: 'range', min: 0, max: Math.max(a.rounds, (a.per || 50) * 4, 1), value: a.rounds, disabled: !canEd, class: 'grow', oninput: e => { e.target.nextSibling.textContent = e.target.value; }, onchange: e => { a.rounds = Number(e.target.value); if (!a.rounds) s.ammo.splice(i, 1); sheetSaved(); } }), el('b', { class: 'ammoct', text: String(a.rounds) })))));
     // databases
     const addW = it => { if (it.type === 'Mod') s.gear.push({ name: it.name, notes: it.desc, qty: 1, cost: it.cost });
       else s.weapons.push({ name: it.name, type: it.type, wa: it.wa, damage: it.dmg, rof: it.rof, shots: it.shots, range: it.range, rel: 'ST', skill: wSkill(it.type), cost: it.cost, notes: [it.ammo, it.desc].filter(Boolean).join(' · '), left: parseInt(it.shots, 10) || 0, mags: 0 });
@@ -2251,7 +2307,7 @@
     const wDB = pane([el('b', { text: 'WEAPONS DATABASE' }), el('div', { class: 'grow' }), canEd ? el('button', { class: 'small custbtn', text: '+ CUSTOM', onclick: () => { wCustomOpen = !wCustomOpen; renderSheetModal(false); } }) : null], 'red',
       ...dbList('wpn', CAT.weapons, it => /Pistol/.test(it.type) && !/^V\./.test(it.type) ? 'Pistols' : /SMG/.test(it.type) && !/^V\./.test(it.type) ? 'SMGs' : /Shotgun/.test(it.type) && !/^V\./.test(it.type) ? 'Shotguns' : /Assault|Rifle/.test(it.type) && !/^V\./.test(it.type) ? 'Rifles' : /^V\./.test(it.type) ? 'Vintage' : it.type === 'Mod' ? 'Mods' : /Grenade|Explosive/.test(it.type) ? 'Grenades' : it.type,
         it => el('div', { class: 'dbrow' }, el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.type + ' | DMG: ' + (it.dmg || '-') + ' | WA: ' + (it.wa >= 0 ? '+' : '') + it.wa }),
-          el('div', { class: 'dbmeta', text: it.shots || it.ammo ? [it.ammo || '-', (it.shots || 0) + ' shots', 'ROF: ' + it.rof, 'Range: ' + (it.range || '0') + 'm', it.cost].join(' | ') : 'Range: ' + (it.range || '0') + 'm | ' + it.cost }), it.desc ? el('div', { class: 'dbdesc', text: it.desc }) : null), addB(canEd, () => addW(it))), wCust));
+          el('div', { class: 'dbmeta', text: it.shots || it.ammo ? [it.ammo || '-', (it.shots || 0) + ' shots', 'ROF: ' + it.rof, 'Range: ' + (it.range || '0') + 'm', it.cost].join(' | ') : 'Range: ' + (it.range || '0') + 'm | ' + it.cost }), it.desc ? el('div', { class: 'dbdesc', text: it.desc }) : null), (/battleglove/i.test(it.name) && canEd ? el('div', { class: 'col', style: 'gap:3px' }, ...['L', 'R'].map(h => el('button', { class: 'small addbtn', text: '+ ' + h, title: 'Put it on your ' + (h === 'L' ? 'left' : 'right') + ' hand', onclick: () => { addW(it); const w = s.weapons[s.weapons.length - 1]; if (w) { s.weapons.forEach(x => { if (x.hand === h) x.hand = ''; }); w.hand = h; sheetSaved(); } } }))) : addB(canEd, () => addW(it)))), wCust));
     const addG = it => { if (it.sp && it.covers.length) { (s.armor = s.armor || []).push({ name: it.name, sp: it.sp, covers: it.covers.slice(), on: true, dmg: {}, notes: it.ev ? 'EV ' + it.ev : '' }); }
       else { const ex = s.gear.find(g => g.name === it.name); if (ex) ex.qty = (ex.qty || 1) + 1; else s.gear.push({ name: it.name, notes: [it.where, it.desc].filter(Boolean).join(' · '), qty: 1, cost: it.cost }); }
       toast(it.name + ' added'); sheetSaved(); };
@@ -2271,10 +2327,15 @@
         return el('details', { class: 'storeloc', open: true }, el('summary', null, el('b', { text: loc }), el('span', { class: 'dim', text: ' (' + here.length + ')' }),
           canEd && !here.length && s.storageLocs.length > 1 ? el('button', { class: 'small xbtn', style: 'float:right', text: 'X', title: 'Remove this location', onclick: e => { e.preventDefault(); s.storageLocs = s.storageLocs.filter(l => l !== loc); sheetSaved(); } }) : null),
           here.length ? el('div', null, ...here.map(x => el('div', { class: 'invrow' }, el('span', { class: 'tag', text: x.kind.toUpperCase() }), el('div', { class: 'grow', text: (x.data && x.data.name) + (x.kind === 'ammo' ? ' · ' + x.data.rounds + ' rds' : '') }),
+            canEd && s.storageLocs.length > 1 ? el('select', { class: 'small', title: 'Move to another place', onchange: e => { if (e.target.value) { x.where = e.target.value; sheetSaved(); } } }, el('option', { value: '', text: 'MOVE TO' }), ...s.storageLocs.filter(l => l !== loc).map(l => el('option', { value: l, text: l }))) : null,
             canEd ? el('button', { class: 'small primary', text: 'TAKE', onclick: () => take(x) }) : null, canEd ? el('button', { class: 'small xbtn', text: 'X', onclick: () => { s.storage.splice(s.storage.indexOf(x), 1); sheetSaved(); } }) : null))) : el('div', { class: 'pan-empty', text: 'Empty - use STORE buttons to move items here' })); })));
     const dd = (S.deadDrop || []);
     const deadDrop = pane([el('b', { text: '▼ DEAD-DROP' }), el('div', { class: 'grow' }), el('span', { class: 'tag', text: dd.length + ' items' })], 'orange',
       el('div', { class: 'dim', style: 'font-size:.7rem', text: 'Shared storage · All players can access. Use DROP on an On-Person item to leave it here.' }),
+      canEd && (items.length || s.cyberware.some(c => c.state === 'person')) ? el('div', { class: 'dropshare' }, el('div', { class: 'pan-h' }, 'DROP ITEMS TO SHARE'),
+        items.length ? el('div', { class: 'dim', style: 'font-size:.7rem', text: 'On-Person Gear:' }) : null, el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, ...items.map(it => el('button', { class: 'small', text: it.name, onclick: () => dropShare(it) }))),
+        s.cyberware.some(c => c.state === 'person') ? el('div', { class: 'dim', style: 'font-size:.7rem', text: 'Cyberware Carried:' }) : null,
+        el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, ...s.cyberware.filter(c => c.state === 'person').map(c => el('button', { class: 'small', text: c.name, onclick: () => { s.cyberware.splice(s.cyberware.indexOf(c), 1); request({ type: 'drop.put', item: { kind: 'cyber', data: c }, fromName: s.name }); sheetSaved(); } })))) : null,
       dd.length ? el('div', null, ...dd.map(x => el('div', { class: 'invrow' }, el('span', { class: 'tag', text: x.kind.toUpperCase() }), el('div', { class: 'grow' }, el('b', { text: (x.data && x.data.name) || 'Item' }), el('div', { class: 'dbmeta', text: 'left by ' + (x.from || '?') })),
         canEd ? el('button', { class: 'small primary', text: 'TAKE', onclick: () => { take({ kind: x.kind, data: x.data }); request({ type: 'drop.take', id: x.id }); } }) : null))) : el('div', { class: 'pan-empty', text: 'Dead-drop is empty. Items dropped here are visible to all players.' }));
     return [el('div', { class: 'full sitepage' }, cols2(wDB, onPerson), cols2(gDB, aDB), storage, deadDrop)];
@@ -2290,8 +2351,8 @@
     const own = it => ({ name: it.name, type: it.type, mph: it.mph, sp: it.sp, sdp: it.sdp, sdpMax: it.sdp, cost: it.cost, acc: it.acc, man: it.man, cargo: it.cargo, crew: it.crew, pass: it.pass, notes: it.desc });
     let vc = null; if (vCustomOpen && canEd) { const f = {}; const inp2 = (k, ph, w) => (f[k] = el('input', { type: k === 'name' || k === 'acc' || k === 'desc' ? 'text' : 'number', placeholder: ph, style: 'width:' + (w || 70) + 'px' }));
       const t = el('select', null, ...['Motorcycle', 'Car', 'Truck', 'Aerodyne', 'Helicopter', 'Boat', 'APC', 'Military', 'Tank'].map(k => el('option', { text: k })));
-      vc = el('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:6px' }, inp2('name', 'Name', 140), t, inp2('mph', 'mph'), inp2('acc', 'Acc/Dec', 70), inp2('man', 'Man', 55), inp2('sdp', 'SDP', 60), inp2('sp', 'SP', 55), inp2('cargo', 'Cargo kg', 80), inp2('crew', 'Crew', 55), inp2('pass', 'Pass.', 55), inp2('cost', 'Cost', 90),
-        el('button', { class: 'small primary', text: 'CREATE', onclick: () => { if (!f.name.value.trim()) return; const n = k => Number(f[k].value) || 0; s.vehicles.push({ name: f.name.value.trim(), type: t.value, mph: n('mph'), sp: n('sp'), sdp: n('sdp') || 20, sdpMax: n('sdp') || 20, cost: n('cost'), acc: f.acc.value, man: n('man'), cargo: n('cargo'), crew: n('crew') || 1, pass: n('pass'), notes: 'Custom' }); vCustomOpen = false; sheetSaved(); } })); }
+      vc = el('div', { class: 'row', style: 'flex-wrap:wrap;margin-bottom:6px' }, inp2('name', 'Name', 140), t, inp2('mph', 'mph'), inp2('acc', 'Acc/Dec', 70), inp2('man', 'Man', 55), inp2('sdp', 'SDP', 60), inp2('sp', 'SP', 55), inp2('cargo', 'Cargo kg', 80), inp2('crew', 'Crew', 55), inp2('pass', 'Pass.', 55), inp2('cost', 'Cost', 90), inp2('desc', 'Notes', 200),
+        el('button', { class: 'small primary', text: 'CREATE', onclick: () => { if (!f.name.value.trim()) return; const n = k => Number(f[k].value) || 0; s.vehicles.push({ name: f.name.value.trim(), type: t.value, mph: n('mph'), sp: n('sp'), sdp: n('sdp') || 20, sdpMax: n('sdp') || 20, cost: n('cost'), acc: f.acc.value, man: n('man'), cargo: n('cargo'), crew: n('crew') || 1, pass: n('pass'), notes: f.desc.value || 'Custom' }); vCustomOpen = false; sheetSaved(); } })); }
     const db = pane([el('b', { text: 'VEHICLE DATABASE' }), el('div', { class: 'grow' }), canEd ? el('button', { class: 'small custbtn', text: '+ CREATE CUSTOM', onclick: () => { vCustomOpen = !vCustomOpen; renderSheetModal(false); } }) : null], 'green',
       ...dbList('veh', CAT.vehicles, it => VCAT[it.type] || 'MILITARY', it => el('div', { class: 'dbrow' + (vSel === it.name ? ' sel' : ''), style: 'cursor:pointer', onclick: () => { vSel = it.name; renderSheetModal(false); } },
         el('div', { class: 'grow' }, el('b', { text: it.name }), el('div', { class: 'dbmeta', text: it.type + ' | ' + it.mph + 'mph | SP' + it.sp })),

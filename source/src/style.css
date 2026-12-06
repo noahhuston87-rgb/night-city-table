@@ -737,3 +737,9 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 
 .vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vstats>div{border:1px solid color-mix(in srgb,var(--p) 30%,transparent);padding:6px;text-align:center}.vstats span{display:block;font-size:.58rem;color:var(--dim);letter-spacing:.1em}.vstats b{font-family:var(--display);font-size:1.05rem;color:var(--p)}
 .vrow{align-items:flex-start}
+
+.subov{z-index:400}
+.hum-bar{overflow:visible}.hum-range{position:absolute;inset:-6px 0;width:100%;height:28px;margin:0;opacity:0;cursor:ew-resize}
+.cyform{border:1px solid var(--line);padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.cfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.cfld{display:flex;flex-direction:column;gap:2px;font-size:.65rem}.cfld input,.cfld select,.cfld textarea{font-size:.8rem}
+.handtag{font-size:.62rem;color:var(--t);letter-spacing:.12em}.modtag{font-size:.65rem;color:var(--s)}.dropshare{border:1px dashed var(--line);padding:6px;margin:6px 0;display:flex;flex-direction:column;gap:4px}

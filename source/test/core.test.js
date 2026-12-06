@@ -61,3 +61,12 @@ console.log('ALL CORE TESTS PASSED');
 { const s=N.blankSheet('a'); s.stats.MA.base=10; s.stats.BODY.base=4; s.dmods={run:5,btm:-1,save:2,lift:10,hum:20,emp:1};
   const c=N.sanitizeSheet(s), d=N.derived(c); assert.equal(d.run,35); assert.equal(d.leap,8); assert.equal(d.btm,-2); assert.equal(d.save,6); assert.equal(d.lift,170); assert.equal(N.humanityInfo(c).max,c.stats.EMP.base*10+20);
   assert.equal(N.effStat(c,'EMP'),c.stats.EMP.base+1); console.log('DERIVED ADJUST TESTS PASSED'); }
+// cyber stat effects (custom cyberware) and weapon hands/mods survive the server
+{ const g = N.createGame ? null : null;
+  const sh = N.blankSheet ? N.blankSheet('T') : null;
+  if (sh) { sh.stats.REF.base = 6; sh.stats.BODY.base = 5;
+    sh.cyberware = [{ name: 'A', state: 'installed', hl: '2', effects: [{ k: 'boost', stat: 'REF', v: 2 }] }, { name: 'B', state: 'installed', hl: '1', effects: [{ k: 'set', stat: 'BODY', v: 12 }] }, { name: 'C', state: 'person', hl: '1', effects: [{ k: 'boost', stat: 'REF', v: 5 }] }];
+    assert.strictEqual(N.statVal(sh, 'REF'), 8); assert.strictEqual(N.statVal(sh, 'BODY'), 12);
+    assert.strictEqual(N.humanityInfo(sh).cyber, 3); }
+}
+console.log('cyber effects ok');

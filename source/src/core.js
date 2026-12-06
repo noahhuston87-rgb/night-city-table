@@ -87,8 +87,10 @@
     return v.slice(0, 20);
   }
   // cyberware that is switched on can raise a stat (e.g. a cyberarm's BODY); capped at +10 total like the CYBER column
-  function cyberStatBonus(sheet, s) { let t = 0; for (const c of sheet.cyberware || []) if (c && c.on !== false && (!c.state || c.state === 'installed') && c.bonus && c.bonus.stat === s) t += Number(c.bonus.v) || 0; return t; }
-  function statVal(sheet, s) { const v = sheet.stats && sheet.stats[s]; if (!v) return 0; const cy = Math.max(-10, Math.min(10, (Number(v.cyber) || 0) + cyberStatBonus(sheet, s))); return (Number(v.base) || 0) + (Number(v.mod) || 0) + cy; }
+  function cyberStatBonus(sheet, s) { let t = 0; for (const c of sheet.cyberware || []) { if (!c || c.on === false || (c.state && c.state !== 'installed')) continue; if (c.bonus && c.bonus.stat === s) t += Number(c.bonus.v) || 0;
+    for (const e of c.effects || []) if (e.stat === s) { if (e.k === 'boost') t += Number(e.v) || 0; else if (e.k === 'reduce') t -= Number(e.v) || 0; } } return t; }
+  function cyberSet(sheet, s) { let v = null; for (const c of sheet.cyberware || []) { if (!c || c.on === false || (c.state && c.state !== 'installed')) continue; for (const e of c.effects || []) if (e.k === 'set' && e.stat === s) v = Number(e.v) || 0; } return v; }
+  function statVal(sheet, s) { const v = sheet.stats && sheet.stats[s]; if (!v) return 0; const set = cyberSet(sheet, s); if (set !== null) return set; const cy = Math.max(-10, Math.min(10, (Number(v.cyber) || 0) + cyberStatBonus(sheet, s))); return (Number(v.base) || 0) + (Number(v.mod) || 0) + cy; }
   function woundInfo(dmg) {
     dmg = Number(dmg) || 0;
     if (dmg <= 0) return { label: 'Uninjured', level: -1 };
@@ -500,10 +502,14 @@
     if (Array.isArray(s.skills)) out.skills = s.skills.slice(0, 300).map(k => ({ name: str(k.name, 60), stat: STATS.includes(k.stat) ? k.stat : '', value: clamp(k.value, 0, 20) }));
     for (const [k] of LOCS) out.sp[k] = clamp(s.sp && s.sp[k], 0, 100);
     out.weapons = (Array.isArray(s.weapons) ? s.weapons : []).slice(0, 60).map(w => ({ name: str(w.name, 80), type: str(w.type, 40), wa: clamp(w.wa, -10, 10), damage: str(w.damage, 30), rof: str(w.rof, 10), shots: str(w.shots, 10), range: str(w.range, 12), rel: str(w.rel, 6), skill: str(w.skill || weaponSkill(w.type), 40), notes: str(w.notes, 300),
-      left: (w.left === undefined || w.left === null || w.left === '') ? (parseInt(w.shots, 10) || 0) : clamp(w.left, 0, 9999), mags: clamp(w.mags || 0, 0, 999) }));
+      left: (w.left === undefined || w.left === null || w.left === '') ? (parseInt(w.shots, 10) || 0) : clamp(w.left, 0, 9999), mags: clamp(w.mags || 0, 0, 999),
+      hand: ['L', 'R'].includes(w.hand) ? w.hand : '', cost: clamp(w.cost || 0, 0, 1e8),
+      mods: (Array.isArray(w.mods) ? w.mods : []).slice(0, 4).map(m => ({ name: str(m.name, 40), desc: str(m.desc || '', 80), wa: clamp(m.wa || 0, -5, 5), prevShots: str(m.prevShots || '', 10) })) }));
     out.cyberware = (Array.isArray(s.cyberware) ? s.cyberware : []).slice(0, 100).map(c => ({ state: ['installed', 'person', 'stored'].includes(c.state) ? c.state : 'installed', where: str(c.where || '', 40), name: str(c.name, 80), hl: str(c.hl, 10), notes: str(c.notes, 400),
       cat: CYBER_CATS.includes(c.cat) ? c.cat : guessCyberCat(c.name), loc: str(c.loc || '', 30), cost: clamp(c.cost, 0, 1e8), on: c.on !== false,
-      bonus: c.bonus && STATS.includes(c.bonus.stat) && Number(c.bonus.v) ? { stat: c.bonus.stat, v: clamp(c.bonus.v, -10, 10) } : null }));
+      bonus: c.bonus && STATS.includes(c.bonus.stat) && Number(c.bonus.v) ? { stat: c.bonus.stat, v: clamp(c.bonus.v, -10, 10) } : null,
+      code: str(c.code || '', 12), surg: ['N', 'M', 'MA', 'CR'].includes(c.surg) ? c.surg : '', desc: str(c.desc || '', 300),
+      effects: (Array.isArray(c.effects) ? c.effects : []).slice(0, 8).filter(e => e && ['boost', 'reduce', 'armor', 'set'].includes(e.k)).map(e => ({ k: e.k, stat: str(e.stat || '', 20), v: clamp(e.v, -100, 100) })) }));
     out.gear = (Array.isArray(s.gear) ? s.gear : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes, 400), qty: clamp(g.qty === undefined ? 1 : g.qty, 1, 9999), cost: clamp(g.cost || 0, 0, 1e9) }));
     out.armor = cleanArmor(s.armor);
     out.vehicles = (Array.isArray(s.vehicles) ? s.vehicles : []).slice(0, 30).map(v => ({ name: str(v.name || 'Vehicle', 60), type: str(v.type || '', 30), mph: clamp(v.mph, 0, 2000), sp: clamp(v.sp, 0, 500), sdp: clamp(v.sdp === undefined ? 0 : v.sdp, 0, 2000), sdpMax: clamp(v.sdpMax || v.sdp || 0, 0, 2000), cost: clamp(v.cost, 0, 1e9), notes: str(v.notes || '', 300), acc: str(v.acc || '', 12), man: clamp(v.man || 0, -10, 10), cargo: clamp(v.cargo || 0, 0, 1e6), crew: clamp(v.crew || 0, 0, 50), pass: clamp(v.pass || 0, 0, 100) }));
