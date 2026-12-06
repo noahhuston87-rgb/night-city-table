@@ -65,8 +65,9 @@
   const activeMap = () => S && S.activeMapId ? S.maps[S.activeMapId] : null;
   const playerName = id => (S && S.players[id] && S.players[id].name) || 'Someone';
   const playerColor = id => (S && S.players[id] && S.players[id].color) || '#8aa0c2';
-  const canEditSheet = s => isGM() || (s && s.ownerId === me.id);
-  const canMoveToken = t => isGM() || (t && t.ownerId === me.id);
+  // any player can use and edit any player character; NPCs (no owner) are the DM's
+  const canEditSheet = s => isGM() || !!(s && s.ownerId);
+  const canMoveToken = t => isGM() || !!(t && t.ownerId);
 
   function setNet(kind, text) { $('#netDot').className = 'dot ' + kind; $('#netText').textContent = text; }
 
@@ -834,7 +835,7 @@
     const box = $('#initPane'); box.textContent = '';
     const init = N.upgrade(S).init;
     const set = (list, turn, extra) => request(Object.assign({ type: 'init.set', init: { list, turn: turn === undefined ? init.turn : turn } }, extra || {}));
-    const mine = Object.values(S.sheets).filter(s => s.ownerId === me.id || (isGM() && !s.ownerId));
+    const mine = Object.values(S.sheets).filter(s => s.ownerId || isGM());
     if (mine.length) box.append(el('div', { class: 'row', style: 'flex-wrap:wrap' }, ...mine.map(s => el('button', { class: 'small primary', text: '🎲 ' + s.name, title: 'Roll initiative (1d10! + REF' + (s.role === 'solo' ? ' + Combat Sense' : '') + ')', onclick: () => rollInit(s) }))));
     if (!init.list.length) { box.append(el('div', { class: 'dim', text: 'Nobody has rolled initiative yet. Roll from the buttons above or from a character sheet. Once someone is on the list, combat movement rules switch on.' })); }
     else box.append(el('div', { class: 'row' }, el('span', { class: 'section-h grow', style: 'margin:0', text: 'Round ' + init.round }),
@@ -955,8 +956,8 @@
         inp(s.name, v => { s.name = v; }, { class: 'dname', placeholder: 'Name' }),
         el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Handle' }), inp(s.handle, v => { s.handle = v; }, { class: 'grow', style: 'min-width:120px' }), el('label', { text: 'Role' }), roleSel),
         el('div', { class: 'row', style: 'flex-wrap:wrap' },
-          isGM() && ed ? el('label', { text: 'Owner' }) : null,
-          isGM() && ed ? el('select', { onchange: e => { s.ownerId = e.target.value || null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: '', text: 'NPC (DM only)' }), ...Object.values(S.players).map(p => el('option', { value: p.id, text: p.name, selected: p.id === s.ownerId }))) : el('span', { class: 'dim', text: 'Player: ' + (s.ownerId ? playerName(s.ownerId) : 'NPC') }),
+          isGM() && ed ? el('label', { text: 'Type' }) : null,
+          isGM() && ed ? el('select', { title: 'Player characters can be used and edited by every player', onchange: e => { s.ownerId = e.target.value === 'pc' ? (s.ownerId || me.id) : null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: 'pc', text: 'Player character (any player can use)', selected: !!s.ownerId }), el('option', { value: 'npc', text: 'NPC (DM only)', selected: !s.ownerId })) : el('span', { class: 'dim', text: 'Player character · any player can use it' }),
           s.source ? el('span', { class: 'dim', style: 'font-size:.75rem', text: 'Imported from ' + s.source.site + ' ' + ago(s.source.importedAt) }) : null)),
       el('div', { class: 'wallets' },
         wallet('Eddies €$', inp(s.eddies, v => { s.eddies = v; }, { type: 'number', class: 'wv' }), 'var(--green)'),

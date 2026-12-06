@@ -20,8 +20,11 @@ apply(N.handleRequest(st,{type:'token.add',mapId:st.activeMapId,token:{x:10,y:10
 const tid=Object.keys(st.maps[st.activeMapId].tokens)[0];
 apply(N.handleRequest(st,{type:'token.update',mapId:st.activeMapId,id:tid,patch:{x:99,hidden:true}},{id:'p1'}));
 assert.equal(st.maps[st.activeMapId].tokens[tid].x,99); assert.equal(st.maps[st.activeMapId].tokens[tid].hidden,false);
-st.players.p2={id:'p2'}; assert(N.handleRequest(st,{type:'token.update',mapId:st.activeMapId,id:tid,patch:{x:1}},{id:'p2'}).error);
-assert(N.handleRequest(st,{type:'sheet.upsert',sheet:Object.assign({},st.sheets[sid],{name:'hax'})},{id:'p2'}).error);
+// any player can move and edit any player character (but not NPCs)
+st.players.p2={id:'p2'}; assert(!N.handleRequest(st,{type:'token.update',mapId:st.activeMapId,id:tid,patch:{x:1}},{id:'p2'}).error);
+{ const r=N.handleRequest(st,{type:'sheet.upsert',sheet:Object.assign({},st.sheets[sid],{name:'Shared'})},{id:'p2'}); assert(!r.error); assert.equal(r.ops[0].sheet.ownerId,'p1','creator stays on the sheet'); }
+{ const npc=N.blankSheet(null); npc.name='Goon'; const r=N.handleRequest(st,{type:'sheet.upsert',sheet:npc},{id:'gm',isGM:true}); const nid=r.ops[0].sheet.id; apply(r);
+  assert(N.handleRequest(st,{type:'sheet.upsert',sheet:Object.assign({},st.sheets[nid],{name:'hax'})},{id:'p2'}).error,'players cannot edit NPCs'); }
 // chat + private roll
 apply(N.handleRequest(st,{type:'chat',text:'/gr 1d10! sneaky'},{id:'p1'}));
 apply(N.handleRequest(st,{type:'chat',text:'hello <b>'},{id:'p2'}));

@@ -524,7 +524,7 @@
     if (!at || !tt) return { error: 'Pick a target on the map first' };
     if (at.id === tt.id) return { error: "You can't target yourself" };
     const ash = at.sheetId && state.sheets[at.sheetId]; if (!ash) return { error: 'Your token needs to be linked to your character' };
-    if (!sender.isGM && ash.ownerId !== sender.id) return { error: "That's not your character" };
+    if (!sender.isGM && !ash.ownerId) return { error: 'Only the DM can attack with NPCs' };
     const tsh = tt.sheetId && state.sheets[tt.sheetId];
     const attacker = clone(ash), target = tsh ? clone(tsh) : null;
     const tName = (target && target.name) || tt.name || 'the target';
@@ -727,14 +727,14 @@
         const t = req.token || {};
         let ownerId = null;
         if (t.sheetId && state.sheets[t.sheetId]) ownerId = state.sheets[t.sheetId].ownerId || null;
-        if (!isGM) { if (!t.sheetId || !state.sheets[t.sheetId] || state.sheets[t.sheetId].ownerId !== sender.id) return deny('You can only place your own character'); if (req.mapId !== state.activeMapId) return deny(); }
+        if (!isGM) { if (!t.sheetId || !state.sheets[t.sheetId] || !state.sheets[t.sheetId].ownerId) return deny('You can only place player characters'); if (req.mapId !== state.activeMapId) return deny(); }
         const tok = sanitizeToken(Object.assign({}, t, { id: uid() }), ownerId);
         if (!isGM) tok.hidden = false;
         out.ops.push({ type: 'token.add', mapId: req.mapId, token: tok }); return out;
       }
       case 'token.update': {
         const m = state.maps[req.mapId]; const t = m && m.tokens[req.id]; if (!t) return deny();
-        const owner = t.ownerId === sender.id;
+        const owner = !!t.ownerId; // any player can move any player character's token
         if (!isGM && !owner) return deny();
         const q = req.patch || {}; const p = {};
         if (q.x !== undefined) p.x = clamp(q.x, -100000, 100000); if (q.y !== undefined) p.y = clamp(q.y, -100000, 100000);
@@ -766,15 +766,15 @@
       }
       case 'token.delete': {
         const m = state.maps[req.mapId]; const t = m && m.tokens[req.id]; if (!t) return out;
-        if (!isGM && t.ownerId !== sender.id) return deny();
+        if (!isGM && !t.ownerId) return deny();
         out.ops.push({ type: 'token.delete', mapId: req.mapId, id: req.id }); return out;
       }
       case 'sheet.upsert': {
         const s = req.sheet || {}; const existing = s.id && state.sheets[s.id];
-        if (existing && !isGM && existing.ownerId !== sender.id) return deny('Not your character');
+        if (existing && !isGM && !existing.ownerId) return deny('Only the DM can edit NPCs'); // player characters can be edited by anyone
         const clean = sanitizeSheet(s);
         if (!existing) clean.id = isGM && /^[\w-]{6,20}$/.test(String(s.id || '')) ? String(s.id) : uid(); // the DM may pick the id (NPC library places tokens linked to it)
-        if (!isGM) clean.ownerId = sender.id;
+        if (!isGM) clean.ownerId = existing ? existing.ownerId : sender.id;
         else if (s.ownerId !== undefined) clean.ownerId = s.ownerId && state.players[s.ownerId] ? s.ownerId : null;
         else if (existing) clean.ownerId = existing.ownerId;
         out.ops.push({ type: 'sheet.upsert', sheet: clean });
@@ -791,7 +791,7 @@
       case 'shop.buy': { // buy an item for a character: eddies come off, the item goes on the sheet
         upgrade(state); const it = state.shop.items.find(x => x.id === req.itemId); if (!it) return deny('That item is gone');
         if (!isGM && (!state.shop.open || it.hidden)) return deny('The shop is closed');
-        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('You can only buy for your own characters');
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can buy for NPCs');
         const qty = Math.max(1, Math.min(99, Math.round(Number(req.qty) || 1)));
         if (it.stock >= 0 && it.stock < qty) return deny(it.stock ? 'Only ' + it.stock + ' left' : 'Sold out');
         const total = it.cost * qty, free = isGM && req.free;
@@ -807,7 +807,7 @@
       case 'shop.vbuy': { // buy from a black-market vendor: cheaper, but risky
         upgrade(state); const v = (state.shop.vendors || []).find(x => x.id === req.vid); if (!v || (!v.online && !isGM)) return deny('That vendor is offline');
         const e = v.stock.find(x => x.itemId === req.itemId), it = state.shop.items.find(x => x.id === req.itemId); if (!e || !it) return deny('Not in stock'); if (e.qty < 1) return deny('Sold out');
-        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('You can only buy for your own characters');
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can buy for NPCs');
         const price = Math.max(0, Math.round(it.cost * (1 - v.discount / 100))); if ((Number(sh.eddies) || 0) < price) return deny('Not enough eddies: ' + (sh.name || '') + ' has ' + (Number(sh.eddies) || 0) + ' eb, this costs ' + price + ' eb');
         const ns = clone(sh); ns.eddies = (Number(ns.eddies) || 0) - price; const who = sh.name || 'Someone';
         out.ops.push({ type: 'shop.vstock', vid: v.id, itemId: it.id, qty: e.qty - 1 });
@@ -823,7 +823,7 @@
       case 'shop.restock': { if (!isGM) return deny(); upgrade(state); const sh = clone(state.shop); for (const v of sh.vendors) if (!req.vid || v.id === req.vid) v.stock = vendorStock(v, sh.items); out.ops.push({ type: 'shop.set', shop: cleanShop(sh) });
         out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 The black market has restocked.' }) }); return out; }
       case 'shop.sell': { // fence an item from a sheet
-        upgrade(state); const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('Not your character');
+        upgrade(state); const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can do that for NPCs');
         const list = req.list === 'weapons' ? 'weapons' : req.list === 'cyberware' ? 'cyberware' : 'gear'; const x = (sh[list] || [])[req.index]; if (!x) return deny('That item is gone');
         const base = String(x.name || '').replace(/\s*\(SP \d+\)$/, '').toLowerCase(); const it = state.shop.items.find(i => i.name.toLowerCase() === base) || state.shop.items.find(i => base && i.name.toLowerCase().startsWith(base));
         let value = it ? it.cost : (Number(x.cost) || 0); if (!value) return deny('The fence does not know what that is worth. Ask the DM.');
@@ -834,11 +834,11 @@
       case 'shop.order': { // special order: player asks, DM prices it, player pays
         upgrade(state); const sh = clone(state.shop); const o = req.order || {};
         if (o.id) { const cur = sh.orders.find(x => x.id === o.id); if (!cur) return deny('Order gone');
-          if (o.status === 'paid') { const ch = state.sheets[cur.sheetId]; if (!ch || (!isGM && ch.ownerId !== sender.id)) return deny('Not your order'); if (cur.status !== 'ready') return deny('Not ready yet');
+          if (o.status === 'paid') { const ch = state.sheets[cur.sheetId]; if (!ch || (!isGM && !ch.ownerId)) return deny('Only the DM can pay for NPCs'); if (cur.status !== 'ready') return deny('Not ready yet');
             if ((Number(ch.eddies) || 0) < cur.price) return deny('Not enough eddies'); const ns = clone(ch); ns.eddies -= cur.price; ns.gear.push({ name: cur.text.slice(0, 80), notes: 'Special order' }); const clean = sanitizeSheet(ns); clean.id = ch.id; clean.ownerId = ch.ownerId;
             out.ops.push({ type: 'sheet.upsert', sheet: clean }); cur.status = 'done'; out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + (ch.name || '') + ' picked up a special order: ' + cur.text + ' (' + cur.price.toLocaleString() + ' eb).' }) }); }
           else { if (!isGM) return deny('Only the DM can price orders'); if (o.status) cur.status = o.status; if (o.price !== undefined) cur.price = Number(o.price) || 0; }
-        } else { const ch = state.sheets[o.sheetId]; if (!ch || (!isGM && ch.ownerId !== sender.id)) return deny('Pick your character'); if (!String(o.text || '').trim()) return deny('Say what you want');
+        } else { const ch = state.sheets[o.sheetId]; if (!ch || (!isGM && !ch.ownerId)) return deny('Pick a player character'); if (!String(o.text || '').trim()) return deny('Say what you want');
           sh.orders.push({ id: uid(), sheetId: ch.id, by: sender.id, text: o.text, offer: Number(o.offer) || 0, price: 0, status: 'open', ts: Date.now() }); }
         out.ops.push({ type: 'shop.set', shop: cleanShop(sh) }); return out;
       }
@@ -852,7 +852,7 @@
         out.ops.push({ type: 'chat', msg: chatMsg({ text: '🚓 Bounty on ' + r.name + ' paid to ' + (ch.name || '') + ': ' + r.bounty.toLocaleString() + ' eb.' }) }); return out;
       }
       case 'shop.living': { // choose a character's monthly costs
-        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('Not your character');
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can do that for NPCs');
         const ns = clone(sh); ns.living = (Array.isArray(req.ids) ? req.ids : []).slice(0, 20).map(x => str(x, 24)); const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId;
         out.ops.push({ type: 'sheet.upsert', sheet: clean }); return out;
       }
@@ -915,7 +915,7 @@
       case 'init.pass': { // end the current turn: the DM, or whoever owns the character that is up
         upgrade(state); const init = state.init; if (!init.list.length) return deny('No combat right now');
         const cur = init.list[init.turn]; const sh = cur && cur.sheetId && state.sheets[cur.sheetId];
-        if (!isGM && !(sh && sh.ownerId === sender.id)) return deny("It's not your turn");
+        if (!isGM && !(sh && sh.ownerId)) return deny("Only the DM can end an NPC's turn");
         if (req.back) { if (!isGM) return deny(); const t = init.turn > 0 ? init.turn - 1 : init.list.length - 1; out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: init.turn > 0 ? init.round : Math.max(1, init.round - 1) }) }); return out; }
         const t = (init.turn + 1) % init.list.length, wrap = t === 0;
         out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: wrap ? init.round + 1 : init.round, moved: wrap ? {} : init.moved }) });

@@ -8,7 +8,7 @@ const arm = S.shop.items.find(i => i.name.startsWith('Cyberarm')), lace = S.shop
 run({ type: 'shop.buy', itemId: arm.id, sheetId: cid }, ann);
 assert.equal(S.sheets[cid].eddies, 2000); assert.equal(S.sheets[cid].cyberware[0].hl, '2d6'); assert.equal(S.sheets[cid].cyberware[0].cat, 'Cyberlimbs');
 assert.ok(N.handleRequest(S, { type: 'shop.buy', itemId: arm.id, sheetId: cid }, ann).error.includes('Not enough eddies'));
-assert.ok(N.handleRequest(S, { type: 'shop.buy', itemId: gun.id, sheetId: cid }, bob).error, 'Bob cannot spend Ann\'s money');
+assert.ok(!N.handleRequest(S, { type: 'shop.buy', itemId: S.shop.items.find(i => i.cost === 0 || i.name === 'Flashlight').id, sheetId: cid }, bob).error, 'any player can use any player character');
 run({ type: 'shop.buy', itemId: lace.id, sheetId: cid, free: true }, gm); assert.equal(S.sheets[cid].eddies, 2000, 'DM gift is free'); assert.equal(N.statVal(S.sheets[cid], 'BODY'), N.blankSheet('a').stats.BODY.base + 2, 'lace adds BODY');
 run({ type: 'shop.buy', itemId: jacket.id, sheetId: cid }, ann); assert.equal(S.sheets[cid].sp.torso, 14); assert.equal(S.sheets[cid].sp.rArm, 14); assert.equal(S.sheets[cid].eddies, 1850);
 run({ type: 'shop.buy', itemId: gun.id, sheetId: cid }, ann); assert.equal(S.sheets[cid].weapons[0].damage, '3d6');
@@ -58,7 +58,7 @@ console.log('SHOP / LIVING / NCPD TESTS PASSED');
 // ---- combat bar: pass turn ----
 { const pc = Object.values(S.sheets).find(s => s.ownerId === 'a');
   S.init.list = [{ id: 'i1', name: pc.name, value: 20, sheetId: pc.id }, { id: 'i2', name: 'Goon', value: 10, sheetId: null }]; S.init.turn = 0; S.init.round = 1;
-  assert.ok(N.handleRequest(S, { type: 'init.pass' }, bob).error, 'Bob cannot end Ann\'s turn');
+  assert.ok(!N.handleRequest(S, { type: 'init.pass' }, bob).error, 'any player can end a player character\'s turn');
   run({ type: 'init.pass' }, ann); assert.equal(S.init.turn, 1);
   assert.ok(N.handleRequest(S, { type: 'init.pass' }, ann).error, 'Ann cannot end the NPC turn');
   run({ type: 'init.pass' }, gm); assert.equal(S.init.turn, 0); assert.equal(S.init.round, 2, 'new round');

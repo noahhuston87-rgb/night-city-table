@@ -1477,7 +1477,7 @@ function nctSiteHelper() {
     if (!at || !tt) return { error: 'Pick a target on the map first' };
     if (at.id === tt.id) return { error: "You can't target yourself" };
     const ash = at.sheetId && state.sheets[at.sheetId]; if (!ash) return { error: 'Your token needs to be linked to your character' };
-    if (!sender.isGM && ash.ownerId !== sender.id) return { error: "That's not your character" };
+    if (!sender.isGM && !ash.ownerId) return { error: 'Only the DM can attack with NPCs' };
     const tsh = tt.sheetId && state.sheets[tt.sheetId];
     const attacker = clone(ash), target = tsh ? clone(tsh) : null;
     const tName = (target && target.name) || tt.name || 'the target';
@@ -1680,14 +1680,14 @@ function nctSiteHelper() {
         const t = req.token || {};
         let ownerId = null;
         if (t.sheetId && state.sheets[t.sheetId]) ownerId = state.sheets[t.sheetId].ownerId || null;
-        if (!isGM) { if (!t.sheetId || !state.sheets[t.sheetId] || state.sheets[t.sheetId].ownerId !== sender.id) return deny('You can only place your own character'); if (req.mapId !== state.activeMapId) return deny(); }
+        if (!isGM) { if (!t.sheetId || !state.sheets[t.sheetId] || !state.sheets[t.sheetId].ownerId) return deny('You can only place player characters'); if (req.mapId !== state.activeMapId) return deny(); }
         const tok = sanitizeToken(Object.assign({}, t, { id: uid() }), ownerId);
         if (!isGM) tok.hidden = false;
         out.ops.push({ type: 'token.add', mapId: req.mapId, token: tok }); return out;
       }
       case 'token.update': {
         const m = state.maps[req.mapId]; const t = m && m.tokens[req.id]; if (!t) return deny();
-        const owner = t.ownerId === sender.id;
+        const owner = !!t.ownerId; // any player can move any player character's token
         if (!isGM && !owner) return deny();
         const q = req.patch || {}; const p = {};
         if (q.x !== undefined) p.x = clamp(q.x, -100000, 100000); if (q.y !== undefined) p.y = clamp(q.y, -100000, 100000);
@@ -1719,15 +1719,15 @@ function nctSiteHelper() {
       }
       case 'token.delete': {
         const m = state.maps[req.mapId]; const t = m && m.tokens[req.id]; if (!t) return out;
-        if (!isGM && t.ownerId !== sender.id) return deny();
+        if (!isGM && !t.ownerId) return deny();
         out.ops.push({ type: 'token.delete', mapId: req.mapId, id: req.id }); return out;
       }
       case 'sheet.upsert': {
         const s = req.sheet || {}; const existing = s.id && state.sheets[s.id];
-        if (existing && !isGM && existing.ownerId !== sender.id) return deny('Not your character');
+        if (existing && !isGM && !existing.ownerId) return deny('Only the DM can edit NPCs'); // player characters can be edited by anyone
         const clean = sanitizeSheet(s);
         if (!existing) clean.id = isGM && /^[\w-]{6,20}$/.test(String(s.id || '')) ? String(s.id) : uid(); // the DM may pick the id (NPC library places tokens linked to it)
-        if (!isGM) clean.ownerId = sender.id;
+        if (!isGM) clean.ownerId = existing ? existing.ownerId : sender.id;
         else if (s.ownerId !== undefined) clean.ownerId = s.ownerId && state.players[s.ownerId] ? s.ownerId : null;
         else if (existing) clean.ownerId = existing.ownerId;
         out.ops.push({ type: 'sheet.upsert', sheet: clean });
@@ -1744,7 +1744,7 @@ function nctSiteHelper() {
       case 'shop.buy': { // buy an item for a character: eddies come off, the item goes on the sheet
         upgrade(state); const it = state.shop.items.find(x => x.id === req.itemId); if (!it) return deny('That item is gone');
         if (!isGM && (!state.shop.open || it.hidden)) return deny('The shop is closed');
-        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('You can only buy for your own characters');
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can buy for NPCs');
         const qty = Math.max(1, Math.min(99, Math.round(Number(req.qty) || 1)));
         if (it.stock >= 0 && it.stock < qty) return deny(it.stock ? 'Only ' + it.stock + ' left' : 'Sold out');
         const total = it.cost * qty, free = isGM && req.free;
@@ -1760,7 +1760,7 @@ function nctSiteHelper() {
       case 'shop.vbuy': { // buy from a black-market vendor: cheaper, but risky
         upgrade(state); const v = (state.shop.vendors || []).find(x => x.id === req.vid); if (!v || (!v.online && !isGM)) return deny('That vendor is offline');
         const e = v.stock.find(x => x.itemId === req.itemId), it = state.shop.items.find(x => x.id === req.itemId); if (!e || !it) return deny('Not in stock'); if (e.qty < 1) return deny('Sold out');
-        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('You can only buy for your own characters');
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can buy for NPCs');
         const price = Math.max(0, Math.round(it.cost * (1 - v.discount / 100))); if ((Number(sh.eddies) || 0) < price) return deny('Not enough eddies: ' + (sh.name || '') + ' has ' + (Number(sh.eddies) || 0) + ' eb, this costs ' + price + ' eb');
         const ns = clone(sh); ns.eddies = (Number(ns.eddies) || 0) - price; const who = sh.name || 'Someone';
         out.ops.push({ type: 'shop.vstock', vid: v.id, itemId: it.id, qty: e.qty - 1 });
@@ -1776,7 +1776,7 @@ function nctSiteHelper() {
       case 'shop.restock': { if (!isGM) return deny(); upgrade(state); const sh = clone(state.shop); for (const v of sh.vendors) if (!req.vid || v.id === req.vid) v.stock = vendorStock(v, sh.items); out.ops.push({ type: 'shop.set', shop: cleanShop(sh) });
         out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 The black market has restocked.' }) }); return out; }
       case 'shop.sell': { // fence an item from a sheet
-        upgrade(state); const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('Not your character');
+        upgrade(state); const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can do that for NPCs');
         const list = req.list === 'weapons' ? 'weapons' : req.list === 'cyberware' ? 'cyberware' : 'gear'; const x = (sh[list] || [])[req.index]; if (!x) return deny('That item is gone');
         const base = String(x.name || '').replace(/\s*\(SP \d+\)$/, '').toLowerCase(); const it = state.shop.items.find(i => i.name.toLowerCase() === base) || state.shop.items.find(i => base && i.name.toLowerCase().startsWith(base));
         let value = it ? it.cost : (Number(x.cost) || 0); if (!value) return deny('The fence does not know what that is worth. Ask the DM.');
@@ -1787,11 +1787,11 @@ function nctSiteHelper() {
       case 'shop.order': { // special order: player asks, DM prices it, player pays
         upgrade(state); const sh = clone(state.shop); const o = req.order || {};
         if (o.id) { const cur = sh.orders.find(x => x.id === o.id); if (!cur) return deny('Order gone');
-          if (o.status === 'paid') { const ch = state.sheets[cur.sheetId]; if (!ch || (!isGM && ch.ownerId !== sender.id)) return deny('Not your order'); if (cur.status !== 'ready') return deny('Not ready yet');
+          if (o.status === 'paid') { const ch = state.sheets[cur.sheetId]; if (!ch || (!isGM && !ch.ownerId)) return deny('Only the DM can pay for NPCs'); if (cur.status !== 'ready') return deny('Not ready yet');
             if ((Number(ch.eddies) || 0) < cur.price) return deny('Not enough eddies'); const ns = clone(ch); ns.eddies -= cur.price; ns.gear.push({ name: cur.text.slice(0, 80), notes: 'Special order' }); const clean = sanitizeSheet(ns); clean.id = ch.id; clean.ownerId = ch.ownerId;
             out.ops.push({ type: 'sheet.upsert', sheet: clean }); cur.status = 'done'; out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 ' + (ch.name || '') + ' picked up a special order: ' + cur.text + ' (' + cur.price.toLocaleString() + ' eb).' }) }); }
           else { if (!isGM) return deny('Only the DM can price orders'); if (o.status) cur.status = o.status; if (o.price !== undefined) cur.price = Number(o.price) || 0; }
-        } else { const ch = state.sheets[o.sheetId]; if (!ch || (!isGM && ch.ownerId !== sender.id)) return deny('Pick your character'); if (!String(o.text || '').trim()) return deny('Say what you want');
+        } else { const ch = state.sheets[o.sheetId]; if (!ch || (!isGM && !ch.ownerId)) return deny('Pick a player character'); if (!String(o.text || '').trim()) return deny('Say what you want');
           sh.orders.push({ id: uid(), sheetId: ch.id, by: sender.id, text: o.text, offer: Number(o.offer) || 0, price: 0, status: 'open', ts: Date.now() }); }
         out.ops.push({ type: 'shop.set', shop: cleanShop(sh) }); return out;
       }
@@ -1805,7 +1805,7 @@ function nctSiteHelper() {
         out.ops.push({ type: 'chat', msg: chatMsg({ text: '🚓 Bounty on ' + r.name + ' paid to ' + (ch.name || '') + ': ' + r.bounty.toLocaleString() + ' eb.' }) }); return out;
       }
       case 'shop.living': { // choose a character's monthly costs
-        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && sh.ownerId !== sender.id) return deny('Not your character');
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can do that for NPCs');
         const ns = clone(sh); ns.living = (Array.isArray(req.ids) ? req.ids : []).slice(0, 20).map(x => str(x, 24)); const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId;
         out.ops.push({ type: 'sheet.upsert', sheet: clean }); return out;
       }
@@ -1868,7 +1868,7 @@ function nctSiteHelper() {
       case 'init.pass': { // end the current turn: the DM, or whoever owns the character that is up
         upgrade(state); const init = state.init; if (!init.list.length) return deny('No combat right now');
         const cur = init.list[init.turn]; const sh = cur && cur.sheetId && state.sheets[cur.sheetId];
-        if (!isGM && !(sh && sh.ownerId === sender.id)) return deny("It's not your turn");
+        if (!isGM && !(sh && sh.ownerId)) return deny("Only the DM can end an NPC's turn");
         if (req.back) { if (!isGM) return deny(); const t = init.turn > 0 ? init.turn - 1 : init.list.length - 1; out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: init.turn > 0 ? init.round : Math.max(1, init.round - 1) }) }); return out; }
         const t = (init.turn + 1) % init.list.length, wrap = t === 0;
         out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: wrap ? init.round + 1 : init.round, moved: wrap ? {} : init.moved }) });
@@ -2156,8 +2156,9 @@ window.peerReady = new Promise(function (resolve) {
   const activeMap = () => S && S.activeMapId ? S.maps[S.activeMapId] : null;
   const playerName = id => (S && S.players[id] && S.players[id].name) || 'Someone';
   const playerColor = id => (S && S.players[id] && S.players[id].color) || '#8aa0c2';
-  const canEditSheet = s => isGM() || (s && s.ownerId === me.id);
-  const canMoveToken = t => isGM() || (t && t.ownerId === me.id);
+  // any player can use and edit any player character; NPCs (no owner) are the DM's
+  const canEditSheet = s => isGM() || !!(s && s.ownerId);
+  const canMoveToken = t => isGM() || !!(t && t.ownerId);
 
   function setNet(kind, text) { $('#netDot').className = 'dot ' + kind; $('#netText').textContent = text; }
 
@@ -2925,7 +2926,7 @@ window.peerReady = new Promise(function (resolve) {
     const box = $('#initPane'); box.textContent = '';
     const init = N.upgrade(S).init;
     const set = (list, turn, extra) => request(Object.assign({ type: 'init.set', init: { list, turn: turn === undefined ? init.turn : turn } }, extra || {}));
-    const mine = Object.values(S.sheets).filter(s => s.ownerId === me.id || (isGM() && !s.ownerId));
+    const mine = Object.values(S.sheets).filter(s => s.ownerId || isGM());
     if (mine.length) box.append(el('div', { class: 'row', style: 'flex-wrap:wrap' }, ...mine.map(s => el('button', { class: 'small primary', text: '🎲 ' + s.name, title: 'Roll initiative (1d10! + REF' + (s.role === 'solo' ? ' + Combat Sense' : '') + ')', onclick: () => rollInit(s) }))));
     if (!init.list.length) { box.append(el('div', { class: 'dim', text: 'Nobody has rolled initiative yet. Roll from the buttons above or from a character sheet. Once someone is on the list, combat movement rules switch on.' })); }
     else box.append(el('div', { class: 'row' }, el('span', { class: 'section-h grow', style: 'margin:0', text: 'Round ' + init.round }),
@@ -3046,8 +3047,8 @@ window.peerReady = new Promise(function (resolve) {
         inp(s.name, v => { s.name = v; }, { class: 'dname', placeholder: 'Name' }),
         el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Handle' }), inp(s.handle, v => { s.handle = v; }, { class: 'grow', style: 'min-width:120px' }), el('label', { text: 'Role' }), roleSel),
         el('div', { class: 'row', style: 'flex-wrap:wrap' },
-          isGM() && ed ? el('label', { text: 'Owner' }) : null,
-          isGM() && ed ? el('select', { onchange: e => { s.ownerId = e.target.value || null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: '', text: 'NPC (DM only)' }), ...Object.values(S.players).map(p => el('option', { value: p.id, text: p.name, selected: p.id === s.ownerId }))) : el('span', { class: 'dim', text: 'Player: ' + (s.ownerId ? playerName(s.ownerId) : 'NPC') }),
+          isGM() && ed ? el('label', { text: 'Type' }) : null,
+          isGM() && ed ? el('select', { title: 'Player characters can be used and edited by every player', onchange: e => { s.ownerId = e.target.value === 'pc' ? (s.ownerId || me.id) : null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: 'pc', text: 'Player character (any player can use)', selected: !!s.ownerId }), el('option', { value: 'npc', text: 'NPC (DM only)', selected: !s.ownerId })) : el('span', { class: 'dim', text: 'Player character · any player can use it' }),
           s.source ? el('span', { class: 'dim', style: 'font-size:.75rem', text: 'Imported from ' + s.source.site + ' ' + ago(s.source.importedAt) }) : null)),
       el('div', { class: 'wallets' },
         wallet('Eddies €$', inp(s.eddies, v => { s.eddies = v; }, { type: 'number', class: 'wv' }), 'var(--green)'),
@@ -4929,7 +4930,7 @@ window.peerReady = new Promise(function (resolve) {
   // ================= SHOP & LIVING COSTS =================
   const SHOP_TABS = [['cyberware', '🦾 Cyberware'], ['weapon', '🔫 Weapons'], ['armor', '🛡 Armor'], ['gear', '🎒 Gear'], ['service', '🏥 Services'], ['living', '🏠 Living costs']];
   const eb = n => (Number(n) || 0).toLocaleString() + ' eb';
-  function shopBuyers() { return Object.values(S.sheets).filter(x => isGM() || x.ownerId === me.id).sort((a, b) => (b.ownerId === me.id) - (a.ownerId === me.id) || a.name.localeCompare(b.name)); }
+  function shopBuyers() { return Object.values(S.sheets).filter(x => isGM() || x.ownerId).sort((a, b) => (b.ownerId === me.id) - (a.ownerId === me.id) || a.name.localeCompare(b.name)); }
   function itemDetail(it) {
     if (it.cat === 'cyberware') return [it.sub, it.loc, 'HL ' + (it.hl || '0'), it.bonus ? (it.bonus.v > 0 ? '+' : '') + it.bonus.v + ' ' + it.bonus.stat : ''].filter(Boolean).join(' · ');
     if (it.cat === 'weapon') return [it.w.type, 'WA ' + it.w.wa, it.w.damage, it.w.shots ? it.w.shots + ' rds · ROF ' + it.w.rof : '', it.w.range + ' m', it.w.rel].filter(Boolean).join(' · ');
@@ -5277,7 +5278,7 @@ window.peerReady = new Promise(function (resolve) {
           isGM() && o.status === 'open' ? price : null,
           isGM() && o.status === 'open' ? el('button', { class: 'small primary', text: 'Ready', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'ready', price: Number(price.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
           isGM() && o.status === 'open' ? el('button', { class: 'small ghost', text: 'Decline', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'declined' } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
-          o.status === 'ready' && (isGM() || (ch && ch.ownerId === me.id)) ? el('button', { class: 'small primary', text: 'Pay ' + eb(o.price), onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'paid' } }); setTimeout(() => openBlackMarket('orders'), 300); } }) : null)); }
+          o.status === 'ready' && (isGM() || (ch && ch.ownerId)) ? el('button', { class: 'small primary', text: 'Pay ' + eb(o.price), onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'paid' } }); setTimeout(() => openBlackMarket('orders'), 300); } }) : null)); }
     }
     if (tab === 'bounties') {
       body.append(el('p', { class: 'dim', text: 'Open bounties from the NCPD database. Bring them in and the DM pays out.' }));
@@ -5330,7 +5331,7 @@ window.peerReady = new Promise(function (resolve) {
     if (!bar) { bar = el('div', { id: 'combatbar' }); stage.append(bar); }
     const m = S.maps && S.maps[S.activeMapId];
     const cur = init.list[init.turn]; const curSheet = cur && cur.sheetId && S.sheets[cur.sheetId];
-    const myTurn = isGM() || (curSheet && curSheet.ownerId === me.id);
+    const myTurn = isGM() || !!(curSheet && curSheet.ownerId);
     const key = JSON.stringify([init.list.map(e => [e.id, e.name, e.value]), init.turn, init.round, myTurn, isGM(), m && Object.keys(m.tokens).length]);
     if (bar.dataset.key === key) return; bar.dataset.key = key; bar.textContent = '';
     const look = e => { const t = m && e.sheetId ? Object.values(m.tokens).find(x => x.sheetId === e.sheetId) : null; const sh = e.sheetId && S.sheets[e.sheetId];
@@ -5346,7 +5347,7 @@ window.peerReady = new Promise(function (resolve) {
         L.img ? el('div', { class: 'cb-img', style: 'background-image:url(' + L.img + ')' }) : el('div', { class: 'cb-img cb-init', text: e.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() }),
         el('span', { class: 'cb-val', text: String(e.value) }), el('span', { class: 'cb-name', text: e.name }), k === 0 ? el('span', { class: 'cb-up', text: 'UP NOW' }) : null)); });
     bar.append(cards);
-    bar.append(el('div', { class: 'cb-side' }, myTurn ? el('button', { class: 'cb-end', title: 'End this turn and pass to the next in line', text: isGM() && !(curSheet && curSheet.ownerId === me.id) ? 'NEXT ▶' : 'END TURN ▶', onclick: () => request({ type: 'init.pass' }) })
+    bar.append(el('div', { class: 'cb-side' }, myTurn ? el('button', { class: 'cb-end', title: 'End this turn and pass to the next in line', text: isGM() && !(curSheet && curSheet.ownerId) ? 'NEXT ▶' : 'END TURN ▶', onclick: () => request({ type: 'init.pass' }) })
       : el('div', { class: 'cb-wait', text: (cur ? cur.name : '') + "'s turn" })));
     if (cur && curSheet && curSheet.ownerId === me.id && bar.dataset.turnFor !== cur.id + '|' + init.round) { bar.dataset.turnFor = cur.id + '|' + init.round; toast("⚔ It's your turn, " + cur.name + '!'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); }
   }

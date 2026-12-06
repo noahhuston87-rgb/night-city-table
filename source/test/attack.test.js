@@ -27,8 +27,7 @@ assert(/20 m · Medium .* needs 20/.test(c.lines.join('\n')),'20 m with a 50 m p
 assert.equal(Object.values(st.sheets).find(x=>x.name==='Ann').weapons[0].left,9,'used a round');
 // knife from 20 m away is refused
 assert(/Too far for a melee/.test(atk({weapon:1}).error));
-// someone else's character can't attack
-assert(/not your character/.test(run({type:'attack',mapId:mid,attackerToken:tn.id,targetToken:ta.id,weapon:0},A).error));
+// any player can attack with any player character
 // out of range
 st.maps[mid].tokens[tn.id].x=70*60; assert(/out of range/.test(atk({}).error)); st.maps[mid].tokens[tn.id].x=70*1;
 // many attacks point blank: damage lands, wounds add up, armor wears, never negative

@@ -1625,7 +1625,7 @@
   // ================= SHOP & LIVING COSTS =================
   const SHOP_TABS = [['cyberware', '🦾 Cyberware'], ['weapon', '🔫 Weapons'], ['armor', '🛡 Armor'], ['gear', '🎒 Gear'], ['service', '🏥 Services'], ['living', '🏠 Living costs']];
   const eb = n => (Number(n) || 0).toLocaleString() + ' eb';
-  function shopBuyers() { return Object.values(S.sheets).filter(x => isGM() || x.ownerId === me.id).sort((a, b) => (b.ownerId === me.id) - (a.ownerId === me.id) || a.name.localeCompare(b.name)); }
+  function shopBuyers() { return Object.values(S.sheets).filter(x => isGM() || x.ownerId).sort((a, b) => (b.ownerId === me.id) - (a.ownerId === me.id) || a.name.localeCompare(b.name)); }
   function itemDetail(it) {
     if (it.cat === 'cyberware') return [it.sub, it.loc, 'HL ' + (it.hl || '0'), it.bonus ? (it.bonus.v > 0 ? '+' : '') + it.bonus.v + ' ' + it.bonus.stat : ''].filter(Boolean).join(' · ');
     if (it.cat === 'weapon') return [it.w.type, 'WA ' + it.w.wa, it.w.damage, it.w.shots ? it.w.shots + ' rds · ROF ' + it.w.rof : '', it.w.range + ' m', it.w.rel].filter(Boolean).join(' · ');
@@ -1973,7 +1973,7 @@
           isGM() && o.status === 'open' ? price : null,
           isGM() && o.status === 'open' ? el('button', { class: 'small primary', text: 'Ready', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'ready', price: Number(price.value) || 0 } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
           isGM() && o.status === 'open' ? el('button', { class: 'small ghost', text: 'Decline', onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'declined' } }); setTimeout(() => openBlackMarket('orders'), 250); } }) : null,
-          o.status === 'ready' && (isGM() || (ch && ch.ownerId === me.id)) ? el('button', { class: 'small primary', text: 'Pay ' + eb(o.price), onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'paid' } }); setTimeout(() => openBlackMarket('orders'), 300); } }) : null)); }
+          o.status === 'ready' && (isGM() || (ch && ch.ownerId)) ? el('button', { class: 'small primary', text: 'Pay ' + eb(o.price), onclick: () => { request({ type: 'shop.order', order: { id: o.id, status: 'paid' } }); setTimeout(() => openBlackMarket('orders'), 300); } }) : null)); }
     }
     if (tab === 'bounties') {
       body.append(el('p', { class: 'dim', text: 'Open bounties from the NCPD database. Bring them in and the DM pays out.' }));
@@ -2026,7 +2026,7 @@
     if (!bar) { bar = el('div', { id: 'combatbar' }); stage.append(bar); }
     const m = S.maps && S.maps[S.activeMapId];
     const cur = init.list[init.turn]; const curSheet = cur && cur.sheetId && S.sheets[cur.sheetId];
-    const myTurn = isGM() || (curSheet && curSheet.ownerId === me.id);
+    const myTurn = isGM() || !!(curSheet && curSheet.ownerId);
     const key = JSON.stringify([init.list.map(e => [e.id, e.name, e.value]), init.turn, init.round, myTurn, isGM(), m && Object.keys(m.tokens).length]);
     if (bar.dataset.key === key) return; bar.dataset.key = key; bar.textContent = '';
     const look = e => { const t = m && e.sheetId ? Object.values(m.tokens).find(x => x.sheetId === e.sheetId) : null; const sh = e.sheetId && S.sheets[e.sheetId];
@@ -2042,7 +2042,7 @@
         L.img ? el('div', { class: 'cb-img', style: 'background-image:url(' + L.img + ')' }) : el('div', { class: 'cb-img cb-init', text: e.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() }),
         el('span', { class: 'cb-val', text: String(e.value) }), el('span', { class: 'cb-name', text: e.name }), k === 0 ? el('span', { class: 'cb-up', text: 'UP NOW' }) : null)); });
     bar.append(cards);
-    bar.append(el('div', { class: 'cb-side' }, myTurn ? el('button', { class: 'cb-end', title: 'End this turn and pass to the next in line', text: isGM() && !(curSheet && curSheet.ownerId === me.id) ? 'NEXT ▶' : 'END TURN ▶', onclick: () => request({ type: 'init.pass' }) })
+    bar.append(el('div', { class: 'cb-side' }, myTurn ? el('button', { class: 'cb-end', title: 'End this turn and pass to the next in line', text: isGM() && !(curSheet && curSheet.ownerId) ? 'NEXT ▶' : 'END TURN ▶', onclick: () => request({ type: 'init.pass' }) })
       : el('div', { class: 'cb-wait', text: (cur ? cur.name : '') + "'s turn" })));
     if (cur && curSheet && curSheet.ownerId === me.id && bar.dataset.turnFor !== cur.id + '|' + init.round) { bar.dataset.turnFor = cur.id + '|' + init.round; toast("⚔ It's your turn, " + cur.name + '!'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); }
   }
