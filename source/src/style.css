@@ -734,3 +734,6 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 .craftbtn{border-color:#39ff6a!important;color:#39ff6a!important;background:rgba(57,255,106,.1)!important}
 .drugopt{display:block;cursor:pointer}.drugopt b{font-size:.78rem}
 .walletbtns{gap:4px;margin-top:4px}.walletbtns button{font-size:.6rem;padding:2px 6px}
+
+.vstats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.vstats>div{border:1px solid rgba(57,255,106,.3);padding:6px;text-align:center}.vstats span{display:block;font-size:.58rem;color:var(--dim);letter-spacing:.1em}.vstats b{font-family:var(--display);font-size:1.05rem;color:#39ff6a}
+.vrow{align-items:flex-start}

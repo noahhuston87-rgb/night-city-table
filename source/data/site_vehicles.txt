@@ -1,46 +1,46 @@
-Scooter ¦ Motorcycle ¦ 60 ¦ 0 ¦ 500
-Motorcycle (Basic) ¦ Motorcycle ¦ 120 ¦ 0 ¦ 1500
-Mitsubishi C21 Kenada ¦ Motorcycle ¦ 200 ¦ 0 ¦ 7550
-Mitsuzuki MSX900 ¦ Motorcycle ¦ 192 ¦ 1 ¦ 6600
-Honda R400 Trail ¦ Motorcycle ¦ 120 ¦ 0 ¦ 3000
-Kundalini GSR1200 Tetsuo ¦ Motorcycle ¦ 204 ¦ 10 ¦ 25000
-Kundalini Roadworks Dart ¦ Motorcycle ¦ 120 ¦ 10 ¦ 10000
-Street Bike (Basic) ¦ Motorcycle ¦ 140 ¦ 0 ¦ 2000
-Harley Scorpion ¦ Motorcycle ¦ 160 ¦ 5 ¦ 8000
-Small Subcompact ¦ Car ¦ 70 ¦ 0 ¦ 6000
-Luxury Sedan ¦ Car ¦ 120 ¦ 10 ¦ 40000
-Toyo-Chevrolet Hopper ¦ Car ¦ 50 ¦ 0 ¦ 1625
-VMW Cohort ¦ Car ¦ 80 ¦ 1 ¦ 5500
-GMI Sierra Hatch ¦ Car ¦ 80 ¦ 10 ¦ 13950
-CityCar (Rental) ¦ Car ¦ 40 ¦ 0 ¦ 2000
-Mitsuzuki Bushi ¦ Car ¦ 180 ¦ 20 ¦ 27000
-Medium Sedan ¦ Car ¦ 90 ¦ 5 ¦ 10000
-Toyo-Chevrolet Corpora ¦ Car ¦ 100 ¦ 10 ¦ 41000
-BMW 9018s ¦ Car ¦ 120 ¦ 24 ¦ 100000
-Sports Car ¦ Car ¦ 210 ¦ 5 ¦ 20000
-Mitsuzuki Fuji ¦ Car ¦ 100 ¦ 20 ¦ 35000
-MacLaren/Jaguar XJ220C-P ¦ Car ¦ 200 ¦ 30 ¦ 165000
-Spinelli Spirit ¦ Car ¦ 100 ¦ 40 ¦ 235000
-MAC-Deux Monster ¦ Truck ¦ 100 ¦ 20 ¦ 240000
-Peterbilt 2000 ¦ Truck ¦ 100 ¦ 20 ¦ 110000
-Kundalini Bedouin ¦ Truck ¦ 80 ¦ 20 ¦ 105000
-Texaco DR2100 Landship ¦ Truck ¦ 101 ¦ 40 ¦ 200000
-Imperial Metro Nomad ¦ Truck ¦ 70 ¦ 10 ¦ 45000
-Pickup Truck ¦ Truck ¦ 90 ¦ 5 ¦ 18000
-Cargo Van ¦ Truck ¦ 80 ¦ 5 ¦ 22000
-AV-4 ¦ Aerodyne ¦ 350 ¦ 40 ¦ 600000
-AV-6 Combat ¦ Aerodyne ¦ 495 ¦ 40 ¦ 850000
-AV-7 Personal ¦ Aerodyne ¦ 280 ¦ 25 ¦ 250000
-Bell-Boeing Aircar ¦ Aerodyne ¦ 200 ¦ 25 ¦ 300000
-British Aerospace AV FAB ¦ Aerodyne ¦ 225 ¦ 40 ¦ 840000
-Bell F-152 Aerogyro ¦ Helicopter ¦ 180 ¦ 10 ¦ 75000
-Bell Evil-Eye ¦ Helicopter ¦ 180 ¦ 20 ¦ 555000
-Apache Attack Helicopter ¦ Helicopter ¦ 160 ¦ 40 ¦ 800000
-Speedboat ¦ Boat ¦ 60 ¦ 5 ¦ 15000
-Cabin Cruiser ¦ Boat ¦ 40 ¦ 10 ¦ 50000
-Jet Ski ¦ Boat ¦ 50 ¦ 0 ¦ 3000
-Patrol Boat ¦ Boat ¦ 30 ¦ 40 ¦ 600000
-Paneurope VBL APC ¦ APC ¦ 60 ¦ 20 ¦ 148000
-Paneurope Zobel ¦ APC ¦ 65 ¦ 30 ¦ 180000
-40-Ton 8x8 Truck ¦ Military ¦ 60 ¦ 20 ¦ 185000
-M1 Tank ¦ Tank ¦ 60 ¦ 200 ¦ 9100000
+Scooter ¦ Motorcycle ¦ 60 ¦ 0 ¦ 500 ¦ 10/30 ¦ 2 ¦ 10 ¦ 5 ¦ 1 ¦ 0 ¦ Basic scooter
+Motorcycle (Basic) ¦ Motorcycle ¦ 120 ¦ 0 ¦ 1500 ¦ 20/40 ¦ 2 ¦ 15 ¦ 15 ¦ 1 ¦ 1 ¦ Standard motorcycle
+Mitsubishi C21 Kenada ¦ Motorcycle ¦ 200 ¦ 0 ¦ 7550 ¦ 31/45 ¦ 4 ¦ 20 ¦ 13 ¦ 1 ¦ 0 ¦ Best handling bike, 533mi range
+Mitsuzuki MSX900 ¦ Motorcycle ¦ 192 ¦ 1 ¦ 6600 ¦ 25/45 ¦ 3 ¦ 15 ¦ 20 ¦ 1 ¦ 0 ¦ Open-road bike, not for beginners
+Honda R400 Trail ¦ Motorcycle ¦ 120 ¦ 0 ¦ 3000 ¦ 25/38 ¦ 2 ¦ 15 ¦ 10 ¦ 1 ¦ 0 ¦ Off-road trail bike
+Kundalini GSR1200 Tetsuo ¦ Motorcycle ¦ 204 ¦ 10 ¦ 25000 ¦ 36/45 ¦ 4 ¦ 34 ¦ 45 ¦ 1 ¦ 0 ¦ High-performance racing bike
+Kundalini Roadworks Dart ¦ Motorcycle ¦ 120 ¦ 10 ¦ 10000 ¦ 18/30 ¦ 1 ¦ 25 ¦ 30 ¦ 1 ¦ 1 ¦ Two-seater touring bike
+Street Bike (Basic) ¦ Motorcycle ¦ 140 ¦ 0 ¦ 2000 ¦ 20/40 ¦ 2 ¦ 15 ¦ 15 ¦ 1 ¦ 1 ¦ Standard street motorcycle
+Harley Scorpion ¦ Motorcycle ¦ 160 ¦ 5 ¦ 8000 ¦ 22/40 ¦ 1 ¦ 20 ¦ 25 ¦ 1 ¦ 1 ¦ Classic cruiser style
+Small Subcompact ¦ Car ¦ 70 ¦ 0 ¦ 6000 ¦ 15/35 ¦ 0 ¦ 20 ¦ 100 ¦ 1 ¦ 3 ¦ Economy car
+Luxury Sedan ¦ Car ¦ 120 ¦ 10 ¦ 40000 ¦ 20/40 ¦ 0 ¦ 60 ¦ 600 ¦ 1 ¦ 5 ¦ High-end executive sedan
+Toyo-Chevrolet Hopper ¦ Car ¦ 50 ¦ 0 ¦ 1625 ¦ 15/40 ¦ 0 ¦ 13 ¦ 86 ¦ 1 ¦ 3 ¦ All-plastic economy car
+VMW Cohort ¦ Car ¦ 80 ¦ 1 ¦ 5500 ¦ 21/40 ¦ 0 ¦ 20 ¦ 267 ¦ 1 ¦ 3 ¦ European compact
+GMI Sierra Hatch ¦ Car ¦ 80 ¦ 10 ¦ 13950 ¦ 15/40 ¦ 0 ¦ 34 ¦ 453 ¦ 1 ¦ 3 ¦ Reliable town car
+CityCar (Rental) ¦ Car ¦ 40 ¦ 0 ¦ 2000 ¦ 10/30 ¦ 1 ¦ 10 ¦ 50 ¦ 1 ¦ 1 ¦ Three-wheeler, 4hr charge
+Mitsuzuki Bushi ¦ Car ¦ 180 ¦ 20 ¦ 27000 ¦ 25/40 ¦ 0 ¦ 60 ¦ 800 ¦ 1 ¦ 4 ¦ Mid-range sedan
+Medium Sedan ¦ Car ¦ 90 ¦ 5 ¦ 10000 ¦ 18/40 ¦ 0 ¦ 40 ¦ 400 ¦ 1 ¦ 4 ¦ Standard family car
+Toyo-Chevrolet Corpora ¦ Car ¦ 100 ¦ 10 ¦ 41000 ¦ 20/40 ¦ 0 ¦ 50 ¦ 500 ¦ 1 ¦ 4 ¦ Urban luxury, cybercontrols standard
+BMW 9018s ¦ Car ¦ 120 ¦ 24 ¦ 100000 ¦ 15/40 ¦ 0 ¦ 90 ¦ 1000 ¦ 1 ¦ 5 ¦ Luxury executive sedan
+Sports Car ¦ Car ¦ 210 ¦ 5 ¦ 20000 ¦ 30/50 ¦ 2 ¦ 30 ¦ 100 ¦ 1 ¦ 1 ¦ CHOOH2 powered performance
+Mitsuzuki Fuji ¦ Car ¦ 100 ¦ 20 ¦ 35000 ¦ 18/40 ¦ 0 ¦ 45 ¦ 400 ¦ 1 ¦ 4 ¦ Protection-focused sedan
+MacLaren/Jaguar XJ220C-P ¦ Car ¦ 200 ¦ 30 ¦ 165000 ¦ 25/80 ¦ 1 ¦ 100 ¦ 1330 ¦ 2 ¦ 1 ¦ Police Interceptor, full sensors
+Spinelli Spirit ¦ Car ¦ 100 ¦ 40 ¦ 235000 ¦ 15/40 ¦ 0 ¦ 100 ¦ 166 ¦ 2 ¦ 4 ¦ Diplomatic protection, grenade launcher option
+MAC-Deux Monster ¦ Truck ¦ 100 ¦ 20 ¦ 240000 ¦ 10/30 ¦ 0 ¦ 180 ¦ 36000 ¦ 1 ¦ 4 ¦ Long-haul transport, radar suite
+Peterbilt 2000 ¦ Truck ¦ 100 ¦ 20 ¦ 110000 ¦ 10/30 ¦ -4 ¦ 100 ¦ 36000 ¦ 1 ¦ 1 ¦ Standard tractor-trailer
+Kundalini Bedouin ¦ Truck ¦ 80 ¦ 20 ¦ 105000 ¦ 12/30 ¦ 0 ¦ 85 ¦ 2000 ¦ 2 ¦ 6 ¦ Nomad home, beds for 6, tent annexes
+Texaco DR2100 Landship ¦ Truck ¦ 101 ¦ 40 ¦ 200000 ¦ 10/30 ¦ -4 ¦ 140 ¦ 36000 ¦ 2 ¦ 0 ¦ Multi-fuel long-haul, full sensor suite, 1300mi range
+Imperial Metro Nomad ¦ Truck ¦ 70 ¦ 10 ¦ 45000 ¦ 12/35 ¦ 0 ¦ 60 ¦ 2000 ¦ 1 ¦ 4 ¦ Mobile home/workshop for Nomads or Techies
+Pickup Truck ¦ Truck ¦ 90 ¦ 5 ¦ 18000 ¦ 15/35 ¦ 0 ¦ 40 ¦ 500 ¦ 1 ¦ 2 ¦ Standard cargo bed
+Cargo Van ¦ Truck ¦ 80 ¦ 5 ¦ 22000 ¦ 12/35 ¦ -1 ¦ 45 ¦ 1000 ¦ 1 ¦ 1 ¦ Enclosed cargo area
+AV-4 ¦ Aerodyne ¦ 350 ¦ 40 ¦ 600000 ¦ 50/50 ¦ 0 ¦ 100 ¦ 1300 ¦ 2 ¦ 6 ¦ Urban assault/Trauma Team, 800mi range
+AV-6 Combat ¦ Aerodyne ¦ 495 ¦ 40 ¦ 850000 ¦ 50/50 ¦ 1 ¦ 100 ¦ 1300 ¦ 2 ¦ 10 ¦ Military version, chin turret
+AV-7 Personal ¦ Aerodyne ¦ 280 ¦ 25 ¦ 250000 ¦ 40/40 ¦ 1 ¦ 60 ¦ 400 ¦ 1 ¦ 3 ¦ Executive personal aerodyne
+Bell-Boeing Aircar ¦ Aerodyne ¦ 200 ¦ 25 ¦ 300000 ¦ 35/35 ¦ 0 ¦ 50 ¦ 300 ¦ 1 ¦ 3 ¦ Luxury predecessor to modern AVs
+British Aerospace AV FAB ¦ Aerodyne ¦ 225 ¦ 40 ¦ 840000 ¦ 50/50 ¦ 0 ¦ 250 ¦ 3333 ¦ 2 ¦ 8 ¦ European AV-9 equiv, 1600mi range
+Bell F-152 Aerogyro ¦ Helicopter ¦ 180 ¦ 10 ¦ 75000 ¦ 15/15 ¦ 2 ¦ 40 ¦ 100 ¦ 1 ¦ 1 ¦ Light one-man gyrocopter
+Bell Evil-Eye ¦ Helicopter ¦ 180 ¦ 20 ¦ 555000 ¦ 15/15 ¦ 1 ¦ 65 ¦ 2000 ¦ 2 ¦ 2 ¦ Utility helicopter
+Apache Attack Helicopter ¦ Helicopter ¦ 160 ¦ 40 ¦ 800000 ¦ 15/15 ¦ -2 ¦ 80 ¦ 0 ¦ 2 ¦ 0 ¦ Military gunship
+Speedboat ¦ Boat ¦ 60 ¦ 5 ¦ 15000 ¦ 20/15 ¦ 2 ¦ 30 ¦ 200 ¦ 1 ¦ 4 ¦ Recreational watercraft
+Cabin Cruiser ¦ Boat ¦ 40 ¦ 10 ¦ 50000 ¦ 10/10 ¦ 0 ¦ 60 ¦ 1000 ¦ 1 ¦ 6 ¦ Overnight capable
+Jet Ski ¦ Boat ¦ 50 ¦ 0 ¦ 3000 ¦ 25/20 ¦ 3 ¦ 10 ¦ 10 ¦ 1 ¦ 1 ¦ Personal watercraft
+Patrol Boat ¦ Boat ¦ 30 ¦ 40 ¦ 600000 ¦ 15/10 ¦ 1 ¦ 100 ¦ 1600 ¦ 5 ¦ 1 ¦ Armed riverine patrol
+Paneurope VBL APC ¦ APC ¦ 60 ¦ 20 ¦ 148000 ¦ 15/40 ¦ 0 ¦ 80 ¦ 500 ¦ 2 ¦ 4 ¦ French recon, amphibious
+Paneurope Zobel ¦ APC ¦ 65 ¦ 30 ¦ 180000 ¦ 20/60 ¦ 0 ¦ 80 ¦ 1067 ¦ 2 ¦ 6 ¦ EuroLAV II, heavy sensors
+40-Ton 8x8 Truck ¦ Military ¦ 60 ¦ 20 ¦ 185000 ¦ 10/30 ¦ 0 ¦ 300 ¦ 40000 ¦ 2 ¦ 10 ¦ Heavy military transport
+M1 Tank ¦ Tank ¦ 60 ¦ 200 ¦ 9100000 ¦ 10/50 ¦ 2 ¦ 300 ¦ 0 ¦ 4 ¦ 0 ¦ Main battle tank

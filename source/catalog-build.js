@@ -21,7 +21,7 @@ function build() {
     return { name, cat, sp: sp ? Number(sp) : 0, ev: ev ? Number(ev) : 0, where, covers: sp ? covers(where) : [], desc, cost };
   });
   const ammo = rows('site_ammo.txt').map(([name, per, cost]) => ({ name, per: num(per), cost: num(cost) }));
-  const vehicles = rows('site_vehicles.txt').map(([name, type, mph, sp, cost]) => ({ name, type, mph: num(mph), sp: num(sp), cost: num(cost) }));
+  const vehicles = rows('site_vehicles.txt').map(([name, type, mph, sp, cost, acc, man, sdp, cargo, crew, pass, desc]) => ({ name, type, mph: num(mph), sp: num(sp), cost: num(cost), acc, man: num(man), sdp: num(sdp), cargo: num(cargo), crew: num(crew), pass: num(pass), desc }));
   const crafting = rows('site_crafting.txt').map(([name, head, dc, ing, result, price]) => { const [cat, time] = head.split(' | ');
     return { name, cat: cat.replace(/\b\w/g, c => c).toLowerCase(), time, dc: num(dc), ing: ing.split('; ').map(x => { const i = x.lastIndexOf('='); return { name: x.slice(0, i), cost: num(x.slice(i + 1)) }; }), result, price: num(price) }; });
   const expenses = rows('site_expenses.txt').map(([cat, name, desc, cost, cycle]) => ({ cat, name, desc, cost: num(cost), cycle: num(cycle) }));
