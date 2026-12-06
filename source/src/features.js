@@ -50,7 +50,8 @@
   }
   function openSettings(tab) {
     const m = modal('Customization', true); m.classList.add('frame');
-    const tabs = ['Themes', 'Create your own', 'Display']; tab = tab || 'Themes';
+    const tabs = ['Themes', 'Create your own', 'Display', 'Connection']; tab = tab || 'Themes';
+    if (tab === 'Connection') return openRelaySettings();
     m.append(el('div', { class: 'stabs' }, ...tabs.map(t => el('button', { class: t === tab ? 'on' : '', text: t, onclick: () => openSettings(t) }))));
     const set = (patch, followOff) => { Object.assign(settings, patch); if (followOff) settings.followDM = false; saveSettings(); applyTheme(); openSettings(tab); };
     if (tab === 'Themes') {
@@ -542,14 +543,14 @@
       const sh = S.sheets[tgt.value]; if (!sh) return null;
       let l = loc.value; if (l === 'roll') { if (!rolledLoc) { const r = Math.floor(Math.random() * 10) + 1; rolledLoc = r === 1 ? 'head' : r <= 4 ? 'torso' : r === 5 ? 'rArm' : r === 6 ? 'lArm' : r <= 8 ? 'rLeg' : 'lLeg'; } l = rolledLoc; }
       const lname = N.LOCS.find(x => x[0] === l)[1];
-      let sp = (Number(sh.sp[l]) || 0) + (Number(cover.value) || 0); if (ap.checked) sp = Math.floor(sp / 2);
+      let sp = N.effSP(sh, l) + (Number(cover.value) || 0); if (ap.checked) sp = Math.floor(sp / 2);
       const d = Math.max(0, Number(dmg.value) || 0); let through = Math.max(0, d - sp);
       const lines = ['Damage rolled        ' + d, 'Hit location         ' + lname + (loc.value === 'roll' ? ' (rolled)' : ''), '− Armor SP           ' + sp + (ap.checked ? ' (AP: half)' : '') + (Number(cover.value) ? ' incl. cover ' + cover.value : '')];
       if (through > 0 && l === 'head') { through *= 2; lines.push('× 2 head hit         ' + through); }
       const btm = N.derived(sh).btm; let final = through > 0 ? Math.max(1, through + btm) : 0;
       lines.push('− Body type (BTM ' + btm + ')'); lines.push('= Wounds taken        ' + final);
       const after = Math.min(41, sh.damage + final); lines.push('Wound track          ' + sh.damage + ' → ' + after + ' (' + N.woundInfo(after).label + ')');
-      if (final > 0 && wear.checked && (Number(sh.sp[l]) || 0) > 0) lines.push('Armor at ' + lname + ' wears down: SP ' + sh.sp[l] + ' → ' + (sh.sp[l] - 1));
+      if (final > 0 && wear.checked && N.effSP(sh, l) > 0) lines.push('Armor at ' + lname + ' wears down by 1 (outer layer)');
       if (final > 0 && final >= 8 && l === 'head') lines.push('⚠ 8+ to the head: the target is killed outright (CP2020 rule).');
       if (final > 0 && final >= 8 && l !== 'head' && l !== 'torso') lines.push('⚠ 8+ to a limb: it is severed or crushed. Mortal 0, make a death save.');
       calc.textContent = lines.join('\n');
@@ -563,7 +564,7 @@
       el('div', { class: 'row' }, el('div', { class: 'grow' }), el('button', { class: 'ghost', text: 'Cancel', onclick: closeModal }),
         el('button', { class: 'pink', text: 'Apply damage', onclick: () => {
           const r = compute(); if (!r) return; const sh = N.clone(r.sh);
-          sh.damage = r.after; if (r.final > 0 && wear.checked && (Number(sh.sp[r.l]) || 0) > 0) sh.sp[r.l] -= 1;
+          sh.damage = r.after; if (r.final > 0 && wear.checked) N.ablate(sh, r.l);
           request({ type: 'sheet.upsert', sheet: sh });
           request({ type: 'chat', text: '💥 ' + sh.name + ' takes ' + r.final + ' wound' + (r.final === 1 ? '' : 's') + ' to the ' + r.lname + ' (' + N.woundInfo(r.after).label + ')' });
           closeModal();
@@ -912,7 +913,7 @@
       const tog = modsStr('hit');
       lines.push('Your roll: 1d10! + REF ' + N.effStat(draft, 'REF') + ' + ' + skillName + ' ' + sk + (w && Number(w.wa) ? ' + WA ' + w.wa : '') + (called.value ? ' − 4 called shot' : '') + (tog ? ' ' + tog + ' (toggles)' : '') + (extra.value ? ' ' + extra.value : ''));
       const dt = modsStr('dmg'); lines.push('Damage on a hit: ' + (w ? w.damage : (wv === 'unarmed:kick' ? '1d6' : '1d6 ÷ 2')) + (dt ? ' ' + dt + ' (toggles)' : '') + (Number(cover.value) ? ' · target behind SP ' + cover.value + ' cover' : '') + (ap.checked ? ' · AP (armor halved)' : ''));
-      if (tsh) lines.push(tName + ': SP ' + N.LOCS.map(([k, l]) => l + ' ' + (tsh.sp[k] || 0)).join(', ') + ' · BTM ' + N.derived(tsh).btm);
+      if (tsh) lines.push(tName + ': SP ' + N.LOCS.map(([k, l]) => l + ' ' + N.effSP(tsh, k)).join(', ') + ' · BTM ' + N.derived(tsh).btm);
       else if (tgt.sheetId) lines.push(tName + " is the DM's character: their armor and wounds are worked out by the DM's app.");
       else lines.push(tName + ' has no character sheet, so damage is only reported (not applied).');
       preview.textContent = lines.join('\n');
@@ -1177,7 +1178,7 @@
     const m = modal('Preview: ' + s.name);
     m.append(el('div', { class: 'mono', style: 'white-space:pre-wrap;line-height:1.6', text:
       N.STATS.map(k => k + ' ' + N.statVal(s, k)).join('  ') + '\nBTM ' + d.btm + ' · Save ' + d.save + ' · Run ' + d.run + ' m\n\nSkills: ' + s.skills.filter(k => k.value).map(k => k.name + ' ' + k.value).join(', ') +
-      '\n\nArmor: ' + N.LOCS.map(([k, l]) => l + ' ' + s.sp[k]).join(', ') + '\n\nWeapons:\n' + s.weapons.map(w => '  ' + w.name + ' (' + w.type + ') WA ' + w.wa + ' · ' + w.damage + (w.shots ? ' · ' + w.shots + ' rds · ROF ' + w.rof : '') + ' · ' + w.range + ' m').join('\n') +
+      '\n\nArmor: ' + N.LOCS.map(([k, l]) => l + ' ' + N.effSP(s, k)).join(', ') + '\n\nWeapons:\n' + s.weapons.map(w => '  ' + w.name + ' (' + w.type + ') WA ' + w.wa + ' · ' + w.damage + (w.shots ? ' · ' + w.shots + ' rds · ROF ' + w.rof : '') + ' · ' + w.range + ' m').join('\n') +
       (s.cyberware.length ? '\n\nCyberware:\n' + s.cyberware.map(c => '  ' + c.name).join('\n') : '') + '\n\n' + s.notes }));
   }
 
@@ -1868,7 +1869,7 @@
       ['LORE.dat: lore timeline', 'LORE', 'clock', '#ffd400', () => openTimeline(), true],
       ['notepad.txt: my private notes', 'NOTES', 'note', '#cfd8dc', () => openNotepad()],
       ['LIBRARY: my saved characters & tokens', 'LIB', 'folder', '#ffb000', () => openLibrary()],
-      ['TOKEN_MKR.exe: token maker', 'TOKEN', 'face', '#00e5ff', () => openTokenMaker()],
+      ['TOKEN_MKR.exe: token maker', 'TOKEN', 'face', '#00e5ff', () => openTokenMaker(tokenMakerDone)],
       ['CALC.exe: calculator', 'CALC', 'calc', '#7dff3b', () => openCalc()]
     ].filter(a => !a[5] || gm);
   }
@@ -1956,10 +1957,10 @@
       if (isGM()) body.append(el('div', { class: 'row' }, el('span', { class: 'dim', text: 'Fence pays' }), el('input', { type: 'number', value: S.shop.fence, min: 0, max: 100, style: 'width:70px', onchange: e => { const sh = N.clone(S.shop); sh.fence = Number(e.target.value); request({ type: 'shop.set', shop: sh }); } }), el('span', { class: 'dim', text: '% of the price' })));
       if (!b) return body.append(el('p', { text: 'Pick a character above.' }));
       const rows = [];
-      for (const list of ['weapons', 'gear', 'cyberware']) (b[list] || []).forEach((x, i) => { const base = String(x.name).replace(/\s*\(SP \d+\)$/, '').toLowerCase(); const it = S.shop.items.find(t => t.name.toLowerCase() === base) || S.shop.items.find(t => base && t.name.toLowerCase().startsWith(base));
+      for (const list of ['weapons', 'armor', 'gear', 'cyberware']) (b[list] || []).forEach((x, i) => { const base = String(x.name).replace(/\s*\(SP \d+\)$/, '').toLowerCase(); const it = S.shop.items.find(t => t.name.toLowerCase() === base) || S.shop.items.find(t => base && t.name.toLowerCase().startsWith(base));
         let val = it ? it.cost : (Number(x.cost) || 0); if (/DEFECTIVE|counterfeit/i.test(x.notes || '')) val /= 2; rows.push([list, i, x, Math.round(val * S.shop.fence / 100)]); });
       if (!rows.length) body.append(el('p', { class: 'dim', text: b.name + ' has nothing to sell.' }));
-      for (const [list, i, x, pay] of rows) body.append(el('div', { class: 'shoprow' }, el('span', { class: 'tag', text: list === 'cyberware' ? 'CHROME' : list === 'weapons' ? 'WEAPON' : 'GEAR' }), el('div', { class: 'grow' }, el('b', { text: x.name }), x.notes ? el('div', { class: 'dim', style: 'font-size:.75rem', text: x.notes }) : null),
+      for (const [list, i, x, pay] of rows) body.append(el('div', { class: 'shoprow' }, el('span', { class: 'tag', text: list === 'cyberware' ? 'CHROME' : list === 'weapons' ? 'WEAPON' : list === 'armor' ? 'ARMOR' : 'GEAR' }), el('div', { class: 'grow' }, el('b', { text: x.name }), x.notes ? el('div', { class: 'dim', style: 'font-size:.75rem', text: x.notes }) : null),
         el('b', { class: 'price', text: pay ? eb(pay) : '?' }), el('button', { class: 'small primary', text: 'Sell', disabled: !pay, title: pay ? '' : 'The fence does not know this item. Ask the DM.', onclick: () => askConfirm('Sell ' + x.name + ' for ' + eb(pay) + '?', 'It is removed from ' + b.name + "'s sheet.", 'Sell', () => { request({ type: 'shop.sell', sheetId: b.id, list, index: i }); setTimeout(() => openBlackMarket('fence'), 300); }) })));
     }
     if (tab === 'orders') {
@@ -2047,3 +2048,53 @@
     if (cur && curSheet && curSheet.ownerId === me.id && bar.dataset.turnFor !== cur.id + '|' + init.round) { bar.dataset.turnFor = cur.id + '|' + init.round; toast("⚔ It's your turn, " + cur.name + '!'); if (navigator.vibrate) navigator.vibrate([30, 40, 30]); }
   }
   setInterval(() => { try { renderCombatBar(); } catch (e) { } }, 400);
+
+  // ================= CONNECTION: relay (TURN) server =================
+  function openRelaySettings() {
+    const m = modal('Connection settings', true);
+    const cur = LS.get('nct-relay', '');
+    const ta = el('textarea', { style: 'width:100%;min-height:90px', placeholder: 'https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=…\n\nor the ICE servers array:  [{"urls":"turn:…","username":"…","credential":"…"}, …]', value: cur });
+    const out = el('div', { class: 'notice', style: 'display:none' });
+    const say = (t, bad) => { out.style.display = ''; out.style.borderColor = bad ? 'var(--red)' : 'var(--green, #39ff6a)'; out.textContent = t; };
+    const test = async () => {
+      const v = ta.value.trim(); const old = LS.get('nct-relay', ''); LS.set('nct-relay', v); iceCache = null;
+      say('Testing… (up to 10 seconds)');
+      try {
+        const list = await iceServers(); const turn = list.filter(x => /^turns?:/.test([].concat(x.urls)[0] || ''));
+        if (!turn.length) { say(v ? "Couldn't read any relay servers from that. Check you copied the whole link or list." : 'No relay set. Paste one above first.', true); LS.set('nct-relay', old); iceCache = null; return; }
+        const pc = new RTCPeerConnection({ iceServers: turn, iceTransportPolicy: 'relay' }); pc.createDataChannel('t');
+        const ok = await new Promise(res => { const tm = setTimeout(() => res(false), 10000); pc.onicecandidate = e => { if (e.candidate && / relay /.test(e.candidate.candidate)) { clearTimeout(tm); res(true); } }; pc.createOffer().then(o => pc.setLocalDescription(o)); });
+        pc.close(); LS.set('nct-relay', old); iceCache = null;
+        say(ok ? '✓ The relay server works. Press Save.' : "✗ The relay server didn't answer. The key may be wrong, or the free monthly allowance is used up.", !ok);
+      } catch (e) { LS.set('nct-relay', old); iceCache = null; say('✗ ' + e.message, true); }
+    };
+    m.append(el('p', { text: 'If a player sits on "Connecting…" or keeps dropping, their network (a strict router, school or work Wi-Fi, or phone data) is blocking direct connections. A relay server passes the game traffic through instead.' }),
+      el('div', { class: 'section-h', text: 'Set up a free relay (once, about 2 minutes)' }),
+      el('ol', { style: 'line-height:1.7;padding-left:20px' },
+        el('li', null, 'Make a free account at ', el('b', { class: 'mono', text: 'metered.ca/stun-turn' }), ' (Open Relay: 20 GB a month free, far more than a tabletop game uses).'),
+        el('li', null, 'In their dashboard, open the TURN server page and create a credential.'),
+        el('li', null, 'Copy either the credentials API link (it ends in ', el('span', { class: 'mono', text: '?apiKey=…' }), ') or the ICE servers array, and paste it below.'),
+        el('li', null, 'Press Test, then Save. Your invite links and messages then carry it, so players pick it up when they join.')),
+      ta, el('div', { class: 'row', style: 'margin-top:8px' }, el('button', { class: 'ghost', text: 'Remove relay', onclick: () => { LS.del('nct-relay'); iceCache = null; ta.value = ''; say('Relay removed.'); } }), el('div', { class: 'grow' }),
+        el('button', { text: 'Test', onclick: test }),
+        el('button', { class: 'primary', text: '✓ Save', onclick: () => { const v = ta.value.trim(); if (v) LS.set('nct-relay', v); else LS.del('nct-relay'); iceCache = null;
+          say(v ? 'Saved. ' + (role === 'host' ? 'Players who join from your new invite get it automatically. Restarting the connection…' : 'Rejoin the game to use it.') : 'No relay saved.');
+          if (role === 'host' && net.peer) { try { net.peer.destroy(); } catch (e) { } startHostPeer(); } } })),
+      out,
+      el('p', { class: 'dim', style: 'font-size:.75rem;margin-top:10px', text: 'Players: if your DM sent a link or message with a relay in it, it is picked up automatically. You can also paste one here. Status right now: ' + (cur ? 'relay set' : 'no relay (direct connections only)') + '.' }));
+  }
+
+  // what to do with a token made from the left bar
+  function tokenMakerDone(url) {
+    const mp = activeMap(); const sel = mp && selected && mp.tokens[selected];
+    const mine = mp ? Object.values(mp.tokens).filter(t => isGM() || t.ownerId) : [];
+    const m = modal('Use this token');
+    m.append(el('div', { style: 'text-align:center' }, el('img', { src: url, style: 'width:120px;height:120px' })));
+    const btn = (t, f, cls) => el('button', { class: cls || '', style: 'width:100%;margin:3px 0', text: t, onclick: () => { closeModal(); f(); } });
+    if (sel && (isGM() || sel.ownerId)) m.append(btn('Put it on the selected token (' + (sel.name || 'token') + ')', () => request({ type: 'token.update', mapId: mp.id, id: sel.id, patch: { img: url } }), 'primary'));
+    if (mine.length) m.append(el('div', { class: 'section-h', text: 'Or put it on a token on this map' }), ...mine.slice(0, 12).map(t => btn(t.name || 'Token', () => request({ type: 'token.update', mapId: mp.id, id: t.id, patch: { img: url } }))));
+    const pcs = Object.values(S.sheets).filter(x => isGM() || x.ownerId);
+    if (pcs.length) m.append(el('div', { class: 'section-h', text: 'Use as a character picture' }), el('div', { class: 'row', style: 'flex-wrap:wrap;gap:4px' }, ...pcs.slice(0, 12).map(x => el('button', { class: 'small', text: x.name, onclick: () => { closeModal(); const c = N.clone(x); c.portrait = url; request({ type: 'sheet.upsert', sheet: c }); toast(x.name + "'s picture changed"); } }))));
+    m.append(el('div', { class: 'section-h', text: 'Keep it' }), btn('📦 Save to my library', () => saveTokenToLibrary({ name: 'Token', img: url, size: 1, faces: [] })),
+      isGM() && mp ? btn('Place it on the map as a new token', () => placeToken({ name: 'Token', color: '#ff2a6d', img: url })) : null);
+  }

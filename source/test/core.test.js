@@ -42,6 +42,19 @@ const site={id:'1794545210419',name:'Cillian',role:'medtech',attributes:{INT:8,R
 const imp=N.fromCP2020Site(site,{playerId:'1794545210419'});
 assert.equal(imp.role,'medtech'); assert.equal(imp.stats.REF.base,6); assert.equal(imp.stats.REF.mod,1);
 assert.equal(imp.skills.find(s=>s.name==='First Aid').value,4); assert.equal(imp.skills.find(s=>s.name==='Know Language: Irish').stat,'INT');
-assert.equal(imp.weapons[0].skill,'Handgun'); assert.equal(imp.sp.torso,14); assert.equal(imp.sp.lArm,14); assert.equal(imp.sp.head,0);
+assert.equal(imp.weapons[0].skill,'Handgun'); assert.equal(N.effSP(imp,'torso'),14); assert.equal(N.effSP(imp,'lArm'),14); assert.equal(N.effSP(imp,'head'),0);
+// armor: the site's armor list fills in SP + coverage from just a name, layers stack, cyberware armor counts, tempSP adds
+{ const st2=Object.assign({},site,{inventory:['Kevlar Vest',{name:'Light Armor Jacket'},{name:'Steel Helmet'}],cyberware:[{name:'Skin Weave',hl:2}],tempSP:{head:2}});
+  const a=N.fromCP2020Site(st2,{}); const c=N.sanitizeSheet(a);
+  assert.equal(c.armor.length,4,'3 pieces + skin weave');
+  assert.equal(N.effSP(c,'torso'),14+4+5-0+0 > 0 ? N.layerSP([14,10,12]) : 0); assert.equal(N.layerSP([14,10,12]),14+5+5,'diff 4 → +5 each');
+  assert.equal(N.layerSP([20,12,2,2]),20+4+2,'only 3 layers count'); assert.equal(N.layerSP([30,1]),30);
+  assert.equal(N.effSP(c,'head'),N.layerSP([20,12,2]),'helmet + skin weave + temp');
+  assert.deepEqual(c.armor.find(x=>x.name==='Light Armor Jacket').covers,['torso','rArm','lArm']);
+  // taking the jacket off drops its SP
+  c.armor.find(x=>x.name==='Light Armor Jacket').on=false; assert.equal(N.effSP(c,'rArm'),12);
+  // wear-down hits the strongest layer at that spot only
+  const before=N.effSP(c,'head'); N.ablate(c,'head'); assert.equal(c.armor.find(x=>x.name==='Steel Helmet').dmg.head,1); assert.ok(N.effSP(c,'head')<=before);
+  console.log('ARMOR TESTS PASSED'); }
 const cleaned=N.sanitizeSheet(imp); assert.equal(cleaned.name,'Cillian');
 console.log('ALL CORE TESTS PASSED');

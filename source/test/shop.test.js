@@ -10,7 +10,7 @@ assert.equal(S.sheets[cid].eddies, 2000); assert.equal(S.sheets[cid].cyberware[0
 assert.ok(N.handleRequest(S, { type: 'shop.buy', itemId: arm.id, sheetId: cid }, ann).error.includes('Not enough eddies'));
 assert.ok(!N.handleRequest(S, { type: 'shop.buy', itemId: S.shop.items.find(i => i.cost === 0 || i.name === 'Flashlight').id, sheetId: cid }, bob).error, 'any player can use any player character');
 run({ type: 'shop.buy', itemId: lace.id, sheetId: cid, free: true }, gm); assert.equal(S.sheets[cid].eddies, 2000, 'DM gift is free'); assert.equal(N.statVal(S.sheets[cid], 'BODY'), N.blankSheet('a').stats.BODY.base + 2, 'lace adds BODY');
-run({ type: 'shop.buy', itemId: jacket.id, sheetId: cid }, ann); assert.equal(S.sheets[cid].sp.torso, 14); assert.equal(S.sheets[cid].sp.rArm, 14); assert.equal(S.sheets[cid].eddies, 1850);
+run({ type: 'shop.buy', itemId: jacket.id, sheetId: cid }, ann); assert.equal(N.effSP(S.sheets[cid], 'torso'), 14); assert.equal(N.effSP(S.sheets[cid], 'rArm'), 14); assert.ok(S.sheets[cid].armor[0].on, 'bought armor is worn'); assert.equal(S.sheets[cid].eddies, 1850);
 run({ type: 'shop.buy', itemId: gun.id, sheetId: cid }, ann); assert.equal(S.sheets[cid].weapons[0].damage, '3d6');
 // stock
 const shop = N.clone(S.shop); shop.items.find(i => i.id === gun.id).stock = 1; run({ type: 'shop.set', shop }, gm);

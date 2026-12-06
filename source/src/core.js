@@ -232,8 +232,7 @@
     for (let n = 0; n < qty; n++) {
       if (it.cat === 'cyberware') sheet.cyberware.push({ name: it.name, cat: it.sub, loc: it.loc || '', hl: it.hl || '', cost: it.cost, on: true, bonus: it.bonus ? clone(it.bonus) : null, notes: it.notes || '' });
       else if (it.cat === 'weapon') sheet.weapons.push(Object.assign({ name: it.name, skill: weaponSkill(it.w.type), notes: it.notes || '', left: parseInt(it.w.shots, 10) || 0, mags: 0 }, clone(it.w)));
-      else if (it.cat === 'armor') { sheet.gear.push({ name: it.name + ' (SP ' + it.sp + ')', notes: 'Covers ' + it.covers.split(',').map(k => (LOCS.find(L => L[0] === k) || [k, k])[1]).join(', ') });
-        if (n === 0) for (const k of it.covers.split(',')) if ((Number(sheet.sp[k]) || 0) < it.sp) { sheet.sp[k] = it.sp; note.push(k); } }
+      else if (it.cat === 'armor') { sheet.armor = sheet.armor || []; sheet.armor.push({ name: it.name, sp: it.sp, covers: it.covers.split(','), on: n === 0, dmg: {}, notes: it.notes || '' }); if (n === 0) note.push('worn'); }
       else sheet.gear.push({ name: it.name, notes: it.notes || '' });
     }
     return note;
@@ -279,6 +278,39 @@
       dmNotes: str(r.dmNotes || '', 3000), img: isImg(r.img) && String(r.img).length <= 300000 ? r.img : '', public: !!r.public, sheetId: r.sheetId ? str(r.sheetId, 24) : null };
   }
 
+  // ---------- ARMOR: worn pieces layer up per body part (Cyberpunk 2020 layering) ----------
+  // the armor list used by cyberpunk2020character.com, so imported items get the same SP and coverage
+  const ARMOR_CATALOG = [['Heavy Leather Jacket', 4, 'Torso, Arms'], ['Heavy Leather Pants', 4, 'Legs'], ['Kevlar T-Shirt', 10, 'Torso'], ['Kevlar Vest', 10, 'Torso'], ['Light Armor Jacket', 14, 'Torso, Arms'],
+    ['Nylon Helmet', 14, 'Head'], ['Medium Armor Jacket', 18, 'Torso, Arms'], ['Steel Helmet', 20, 'Head'], ['Flak Vest', 20, 'Torso'], ['Flak Pants', 20, 'Legs'], ['Heavy Armor Jacket', 20, 'Torso, Arms'],
+    ['Door Gunner Vest', 25, 'Torso'], ['Metal Gear', 25, 'Whole Body'], ['Metalgear Helmet', 25, 'Head'], ['Dragonskin Vest', 30, 'Torso'], ['Armored Trenchcoat', 16, 'Torso, Arms'], ['Militech Protective Headgear Insert', 4, 'Head']];
+  const ALL_LOCS = ['head', 'torso', 'rArm', 'lArm', 'rLeg', 'lLeg'];
+  function coversToLocs(c) {
+    if (Array.isArray(c)) return c.filter(l => ALL_LOCS.includes(l));
+    const t = String(c || '').toLowerCase(); if (/whole|full|all\b|entire/.test(t)) return ALL_LOCS.slice();
+    const out = []; if (/head|helmet|face/.test(t)) out.push('head'); if (/torso|chest|body|vest/.test(t)) out.push('torso');
+    if (/right arm|r\.? ?arm|rarm/.test(t)) out.push('rArm'); if (/left arm|l\.? ?arm|larm/.test(t)) out.push('lArm'); if (/\barms?\b/.test(t) && !/right|left|r\.|l\./.test(t)) out.push('rArm', 'lArm');
+    if (/right leg|r\.? ?leg|rleg/.test(t)) out.push('rLeg'); if (/left leg|l\.? ?leg|lleg/.test(t)) out.push('lLeg'); if (/\blegs?\b|pants/.test(t) && !/right|left|r\.|l\./.test(t)) out.push('rLeg', 'lLeg');
+    return [...new Set(out)];
+  }
+  const layerBonus = d => d <= 4 ? 5 : d <= 8 ? 4 : d <= 14 ? 3 : d <= 20 ? 2 : d <= 26 ? 1 : 0;
+  function layerSP(sps) { const l = sps.filter(x => x > 0).sort((a, b) => b - a); if (!l.length) return 0; let t = l[0]; for (let i = 1; i < Math.min(l.length, 3); i++) t += layerBonus(l[0] - l[i]); return t; }
+  function armorLayers(sheet, loc) { // [{name, sp, i}] worn pieces at one body part, plus the sheet's own extra SP there
+    const out = []; (sheet.armor || []).forEach((a, i) => { if (a.on && a.covers.includes(loc)) { const sp = Math.max(0, a.sp - ((a.dmg && a.dmg[loc]) || 0)); if (sp > 0) out.push({ name: a.name, sp, i }); } });
+    const base = Number(sheet.sp && sheet.sp[loc]) || 0; if (base > 0) out.push({ name: 'Other SP', sp: base, i: -1 });
+    return out.sort((a, b) => b.sp - a.sp);
+  }
+  function effSP(sheet, loc) { return layerSP(armorLayers(sheet, loc).map(x => x.sp)); }
+  function ablate(sheet, loc) { // a hit that gets through wears the outer (strongest) layer down by 1
+    const top = armorLayers(sheet, loc)[0]; if (!top) return false;
+    if (top.i < 0) sheet.sp[loc] = Math.max(0, sheet.sp[loc] - 1);
+    else { const a = sheet.armor[top.i]; a.dmg = a.dmg || {}; a.dmg[loc] = (a.dmg[loc] || 0) + 1; }
+    return true;
+  }
+  function cleanArmor(list) {
+    return (Array.isArray(list) ? list : []).slice(0, 40).map(a => { const covers = coversToLocs(a.covers); const dmg = {};
+      for (const l of covers) if (a.dmg && Number(a.dmg[l]) > 0) dmg[l] = clamp(a.dmg[l], 0, 100);
+      return { name: str(a.name || 'Armor', 80), sp: clamp(a.sp, 0, 100), covers, on: a.on !== false, dmg, cyber: !!a.cyber, notes: str(a.notes || '', 300) }; });
+  }
   function humanityMax(sheet) { const v = (sheet.stats && sheet.stats.EMP) || {}; return Math.max(0, ((Number(v.base) || 0) + (Number(v.mod) || 0)) * 10); }
   function cyberLoss(sheet) { // adds up the HL column; dice like "2d6" still need rolling
     let total = 0; const unrolled = [];
@@ -464,6 +496,7 @@
       cat: CYBER_CATS.includes(c.cat) ? c.cat : guessCyberCat(c.name), loc: str(c.loc || '', 30), cost: clamp(c.cost, 0, 1e8), on: c.on !== false,
       bonus: c.bonus && STATS.includes(c.bonus.stat) && Number(c.bonus.v) ? { stat: c.bonus.stat, v: clamp(c.bonus.v, -10, 10) } : null }));
     out.gear = (Array.isArray(s.gear) ? s.gear : []).slice(0, 200).map(g => ({ name: str(g.name, 80), notes: str(g.notes, 400) }));
+    out.armor = cleanArmor(s.armor);
     out.living = (Array.isArray(s.living) ? s.living : []).slice(0, 20).map(x => str(x, 24));
     if (Array.isArray(s.macros)) out.macros = s.macros.slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Macro', 40), formula: str(m.formula, 200), kind: ['hit', 'dmg'].includes(m.kind) ? m.kind : '' }));
     // Humanity is worked out automatically: EMP × 10, minus every cyberware's Humanity Loss, minus any other loss
@@ -596,13 +629,13 @@
       let dmg = dmgRoll.total; if (unarmed && unarmed.half) dmg = Math.max(1, Math.ceil(dmg / 2));
       const d = { loc, rolled: dmg, text: rollToText(dmgRoll) + (unarmed && unarmed.half ? ' ÷ 2 = ' + dmg : '') };
       if (target) {
-        let sp = (Number(target.sp[loc]) || 0) + cover; if (ap) sp = Math.floor(sp / 2);
+        let sp = effSP(target, loc) + cover; if (ap) sp = Math.floor(sp / 2);
         let through = Math.max(0, dmg - sp);
         const btm = derived(target).btm;
         const undoubled = through > 0 ? Math.max(1, through + btm) : 0; // what the hit does before the head doubling
         if (through > 0 && loc === 'head') through *= 2;
         const wounds = through > 0 ? Math.max(1, through + btm) : 0;
-        if (wounds > 0 && (Number(target.sp[loc]) || 0) > 0) { target.sp[loc] -= 1; d.wear = true; }
+        if (wounds > 0 && ablate(target, loc)) d.wear = true;
         target.damage = Math.min(41, target.damage + wounds); totalWounds += wounds;
         Object.assign(d, { sp, through, btm, wounds });
         // 2020: a head hit doing 8+ (before doubling) kills; a limb taking more than 8 in one hit is lost (death save at Mortal 0)
@@ -824,7 +857,7 @@
         out.ops.push({ type: 'chat', msg: chatMsg({ text: '🕶 The black market has restocked.' }) }); return out; }
       case 'shop.sell': { // fence an item from a sheet
         upgrade(state); const sh = state.sheets[req.sheetId]; if (!sh) return deny('Pick a character'); if (!isGM && !sh.ownerId) return deny('Only the DM can do that for NPCs');
-        const list = req.list === 'weapons' ? 'weapons' : req.list === 'cyberware' ? 'cyberware' : 'gear'; const x = (sh[list] || [])[req.index]; if (!x) return deny('That item is gone');
+        const list = ['weapons', 'cyberware', 'armor'].includes(req.list) ? req.list : 'gear'; const x = (sh[list] || [])[req.index]; if (!x) return deny('That item is gone');
         const base = String(x.name || '').replace(/\s*\(SP \d+\)$/, '').toLowerCase(); const it = state.shop.items.find(i => i.name.toLowerCase() === base) || state.shop.items.find(i => base && i.name.toLowerCase().startsWith(base));
         let value = it ? it.cost : (Number(x.cost) || 0); if (!value) return deny('The fence does not know what that is worth. Ask the DM.');
         if (/DEFECTIVE|counterfeit/i.test(x.notes || '')) value = value / 2; const pay = Math.round(value * state.shop.fence / 100);
@@ -1083,23 +1116,35 @@
       if (/leg/.test(t)) out.push('rLeg', 'lLeg');
       return out;
     };
+    // armor: the site's own list gives SP and coverage (its inventory is what the character has equipped)
+    s.armor = [];
+    const armorOf = it => { const nm = String(typeof it === 'string' ? it : (it.name || it.item || '')).toLowerCase(); const cat = ARMOR_CATALOG.filter(a => nm.includes(a[0].toLowerCase())).sort((a, b) => b[0].length - a[0].length)[0];
+      const sp = typeof it === 'object' && num(it.sp, 0) > 0 ? num(it.sp, 0) : cat ? cat[1] : 0; const cov = coversToLocs((typeof it === 'object' && it.covers) || (cat && cat[2]) || '');
+      return sp > 0 && cov.length ? { sp, covers: cov } : null; };
     const items = [].concat(Array.isArray(c.inventory) ? c.inventory : [], Array.isArray(c.weapons) ? c.weapons : [], Array.isArray(c.gear) ? c.gear : []);
     items.forEach(it => {
       if (!it) return;
-      if (typeof it === 'string') { s.gear.push({ name: it, notes: '' }); return; }
+      if (typeof it === 'string') { const a = armorOf(it); if (a) s.armor.push({ name: str(it, 80), sp: a.sp, covers: a.covers, on: true, dmg: {}, notes: '' }); else s.gear.push({ name: it, notes: '' }); return; }
       const name = str(it.name || it.item || 'Item', 80);
       const qty = it.quantity || it.qty;
       if (it.damage) {
         s.weapons.push({ name, type: str(it.type || it.category, 40), wa: num(it.wa ?? it.accuracy, 0), damage: str(it.damage, 30), rof: str(it.rof ?? '', 10), shots: str(it.shots ?? '', 10), range: str(it.range ?? '', 12), rel: str(it.rel ?? it.reliability ?? '', 6), skill: weaponSkill(it.type || it.category), notes: str([it.ammo, it.con && ('Conc ' + it.con)].filter(Boolean).join(', '), 300) });
-      } else if (num(it.sp, 0) > 0) {
-        const worn = it.equipped !== false && it.worn !== false && !it.storage && !it.location;
-        const locs = spLoc(it.covers || it.type);
-        if (worn) locs.forEach(l => { s.sp[l] = Math.max(s.sp[l], num(it.sp, 0)); });
-        s.gear.push({ name: name + ' (SP ' + num(it.sp, 0) + (it.covers ? ', ' + it.covers : '') + ')', notes: str(it.notes || '', 400) });
+      } else if (armorOf(it)) {
+        const a = armorOf(it); s.armor.push({ name, sp: a.sp, covers: a.covers, on: it.equipped !== false && it.worn !== false, dmg: {}, notes: str(it.notes || '', 300) });
       } else {
         s.gear.push({ name: name + (qty > 1 ? ' ×' + qty : ''), notes: str(it.notes || it.desc || '', 400) });
       }
     });
+    (Array.isArray(c.cyberware) ? c.cyberware : []).forEach(cw => {
+      if (!cw || !cw.name) return; const n = String(cw.name).toLowerCase(), L = String(cw.location || ''); const add = (covers, sp, nm) => s.armor.push({ name: nm, sp, covers, on: true, dmg: {}, cyber: true, notes: 'Cyberware' });
+      if (n.includes('cowl')) add(['head'], 25, 'Cowl'); if (n.includes('faceplate')) add(['head'], 25, 'Faceplate'); if (n.includes('torso plate')) add(['torso'], 25, 'Torso Plate');
+      if (n.includes('subdermal armor')) add(['torso'], 18, 'Subdermal Armor'); if (n.includes('skin weave') || n.includes('skinweave')) add(ALL_LOCS.slice(), 12, 'Skin Weave');
+      if (/arm|leg/.test(L)) { const locs = [].concat(L === 'right_arm' || L === 'arms' ? ['rArm'] : [], L === 'left_arm' || L === 'arms' ? ['lArm'] : [], L === 'right_leg' || L === 'legs' ? ['rLeg'] : [], L === 'left_leg' || L === 'legs' ? ['lLeg'] : []);
+        if (locs.length) { if (n.includes('armor')) add(locs, 20, 'Cyberlimb Armor'); if (n.includes('thickened myomar')) add(locs, 25, 'Thickened Myomar'); if (n.includes('hydraulic ram')) add(locs, 30, 'Hydraulic Rams'); if (n.includes('reinforced joint')) add(locs, 5, 'Reinforced Joints'); } }
+      (Array.isArray(cw.effects) ? cw.effects : []).filter(e => e && e.verb === 'armors').forEach(e => add(e.target === 'all' ? ALL_LOCS.slice() : coversToLocs(e.target === 'rArm' || e.target === 'lArm' || e.target === 'rLeg' || e.target === 'lLeg' ? [e.target] : e.target), num(e.value, 0), cw.name));
+    });
+    (Array.isArray(c.inventory) ? c.inventory : []).forEach(it => { if (!it || typeof it !== 'object' || !Array.isArray(it.mods) || !it.arm) return; const loc = it.arm === 'right' ? 'rArm' : it.arm === 'left' ? 'lArm' : null; if (!loc) return;
+      it.mods.forEach(m => { const d = String(m).toLowerCase(); if (d.includes('armor')) s.armor.push({ name: 'BattleGlove Armor', sp: 20, covers: [loc], on: true, dmg: {}, cyber: true, notes: '' }); if (d.includes('thickened myomar')) s.armor.push({ name: 'BattleGlove Myomar', sp: 25, covers: [loc], on: true, dmg: {}, cyber: true, notes: '' }); if (d.includes('reinforced joint')) s.armor.push({ name: 'BattleGlove Joints', sp: 5, covers: [loc], on: true, dmg: {}, cyber: true, notes: '' }); }); });
     if (c.tempSP && typeof c.tempSP === 'object') {
       const map = { head: 'head', torso: 'torso', rarm: 'rArm', larm: 'lArm', rleg: 'rLeg', lleg: 'lLeg', right_arm: 'rArm', left_arm: 'lArm', right_leg: 'rLeg', left_leg: 'lLeg' };
       for (const k in c.tempSP) { const l = map[String(k).toLowerCase()]; if (l) s.sp[l] += num(c.tempSP[k], 0); }
@@ -1115,5 +1160,5 @@
   }
 
   root.NCT = { uid, code, clone, roll, rollToText, STATS, SKILLS_BY_STAT, SKILL_STAT, ROLES, LOCS, weaponSkill, blankSheet, statVal, effStat, derived, woundInfo, skillTotal,
-    DEFAULT_MODS, CONDITIONS, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
+    DEFAULT_MODS, CONDITIONS, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
 })(typeof window !== 'undefined' ? window : globalThis);

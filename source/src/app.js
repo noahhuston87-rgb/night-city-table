@@ -83,13 +83,33 @@
     showTable();
     startHostPeer();
   }
+  // ---- connection helpers: STUN + optional TURN relay (fixes players behind strict routers or mobile data) ----
+  const STUN = [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }];
+  const relayToken = v => { try { return btoa(unescape(encodeURIComponent(v))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); } catch (e) { return ''; } };
+  const relayFromToken = t => { try { return decodeURIComponent(escape(atob(String(t).replace(/-/g, '+').replace(/_/g, '/')))); } catch (e) { return ''; } };
+  function takeRelayFrom(text) { const m = String(text || '').match(/(?:[#&?]r=|Relay(?: key)?:\s*)([A-Za-z0-9_-]{16,})/); if (m) { const v = relayFromToken(m[1]); if (v && (/^https:\/\//.test(v) || /^\s*[\[{]/.test(v))) { LS.set('nct-relay', v); iceCache = null; return true; } } return false; }
+  let iceCache = null;
+  async function iceServers() {
+    if (iceCache && Date.now() - iceCache.at < 30 * 60e3) return iceCache.list;
+    let extra = []; const relay = LS.get('nct-relay', '');
+    try {
+      if (/^https:\/\//.test(relay)) { const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 6000); const r = await fetch(relay, { signal: ctl.signal }); clearTimeout(tm); const j = await r.json(); extra = Array.isArray(j) ? j : (j.iceServers || []); }
+      else if (relay) { const j = JSON.parse(relay); extra = Array.isArray(j) ? j : (j.iceServers || [j]); }
+    } catch (e) { console.warn('relay', e); }
+    extra = extra.filter(x => x && x.urls);
+    iceCache = { at: Date.now(), list: STUN.concat(extra), relay: extra.length > 0 };
+    return iceCache.list;
+  }
+  const hasRelay = () => !!LS.get('nct-relay', '');
+  async function peerOpts() { return { debug: 0, config: { iceServers: await iceServers(), sdpSemantics: 'unified-plan' } }; }
   async function startHostPeer() {
     clearTimeout(net.retry);
     setNet('warn', 'Starting…');
     const ok = await window.peerReady;
     if (role !== 'host') return;
     if (!ok) { setNet('off', 'Offline (no internet), solo only'); return; }
-    const peer = new window.Peer(PEER_PREFIX + S.id, { debug: 0 });
+    const peer = new window.Peer(PEER_PREFIX + S.id, await peerOpts());
+    if (role !== 'host') { peer.destroy(); return; }
     net.peer = peer;
     peer.on('open', () => { updateHostStatus(); });
     peer.on('connection', conn => hostAccept(conn));
@@ -105,7 +125,8 @@
     setNet('on', 'Hosting · ' + n + ' player' + (n === 1 ? '' : 's') + ' connected');
   }
   function hostAccept(conn) {
-    conn.on('data', d => hostRecv(conn, d));
+    conn.lastHeard = Date.now();
+    conn.on('data', d => { conn.lastHeard = Date.now(); if (d && d.t === 'hb') { conn.hb = true; try { conn.send({ t: 'hb' }); } catch (e) { } return; } hostRecv(conn, d); });
     const gone = () => { net.conns.delete(conn.peer); broadcastPresence(); updateHostStatus(); };
     conn.on('close', gone); conn.on('error', gone);
   }
@@ -168,7 +189,8 @@
     const ok = await window.peerReady;
     if (role !== 'client') return;
     if (!ok) { setNet('off', 'No internet connection service'); hint('Could not load the connection service. Check your internet connection and reload.'); return; }
-    const peer = new window.Peer({ debug: 0 });
+    const peer = new window.Peer(await peerOpts());
+    if (role !== 'client') { peer.destroy(); return; }
     net.peer = peer;
     peer.on('open', () => clientConnect());
     peer.on('error', e => {
@@ -194,8 +216,8 @@
     // some networks need a relay and take a while to connect, so wait up to 30 s before trying again
     const slow = setTimeout(() => { if (!conn.open && net.conn === conn) setNet('warn', 'Still connecting… (some networks take up to 30 seconds)'); }, 8000);
     const t = setTimeout(() => { if (!conn.open && net.conn === conn) { setNet('off', "Can't reach the DM. Check the code, and that the DM's game is open. Retrying…"); if (!S) hint("Can't reach the DM's game yet.\nCheck the game code (" + joinCode + ") is right, and that the DM has the game open.\nThis keeps trying by itself."); scheduleRejoin(); } }, 30000);
-    conn.on('open', () => { clearTimeout(t); clearTimeout(slow); conn.send({ t: 'hello', id: me.id, name: me.name, color: me.color, web: !DESKTOP }); });
-    conn.on('data', clientRecv);
+    conn.on('open', () => { clearTimeout(t); clearTimeout(slow); net.lastHeard = Date.now(); conn.send({ t: 'hello', id: me.id, name: me.name, color: me.color, web: !DESKTOP }); });
+    conn.on('data', d => { net.lastHeard = Date.now(); if (d && d.t === 'hb') return; clientRecv(d); });
     conn.on('close', () => { if (net.conn !== conn || net.closing) return; setNet('warn', 'Lost the DM, reconnecting…'); scheduleRejoin(); });
   }
   function clientRecv(d) {
@@ -211,6 +233,14 @@
     else if (d.t === 'err') { toast(d.msg || 'Not allowed', true); if (d.fatal) leave(); }
   }
 
+  // heartbeat: notice a connection that died without saying so, and reconnect
+  setInterval(() => {
+    if (role === 'client' && net.conn && net.conn.open) {
+      try { net.conn.send({ t: 'hb' }); } catch (e) { }
+      if (net.lastHeard && Date.now() - net.lastHeard > 25000) { net.lastHeard = 0; setNet('warn', 'Connection went quiet, reconnecting…'); const c = net.conn; net.conn = null; try { c.close(); } catch (e) { } scheduleRejoin(); }
+    }
+    if (role === 'host') for (const [k, c] of net.conns) if (c.hb && Date.now() - c.lastHeard > 45000) { try { c.close(); } catch (e) { } net.conns.delete(k); broadcastPresence(); updateHostStatus(); }
+  }, 8000);
   // one function for every action, host or player
   function request(req) {
     if (!S) return;
@@ -285,7 +315,7 @@
     try { for (let i = 0; i < 5 && await DB.get(g.id); i++) g.id = N.code(6); } catch (e) { }
     hostGame(g);
   };
-  $('#joinBtn').onclick = () => { if (!needName()) joinGame(parseJoin($('#joinCode').value)); };
+  $('#joinBtn').onclick = () => { if (!needName()) { if (takeRelayFrom($('#joinCode').value)) toast('Relay server picked up from the invite'); joinGame(parseJoin($('#joinCode').value)); } };
   $('#joinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#joinBtn').click(); });
   $('#importGameBtn').onclick = () => $('#importGameFile').click();
   $('#importGameFile').onchange = async e => {
@@ -355,11 +385,12 @@
   }
   $('#webBtn').onclick = () => { if (role === 'host' && S) setAllowWeb(!S.allowWeb); };
   $('#inviteBtn').onclick = () => {
-    const link = APP_URL ? APP_URL + '#join=' + S.id : '';
+    const rt = hasRelay() ? relayToken(LS.get('nct-relay', '')) : '';
+    const link = APP_URL ? APP_URL + '#join=' + S.id + (rt ? '&r=' + rt : '') : '';
     const m = modal('Invite players');
     if (DESKTOP) {
       const dl = window.nctDesktop.downloadUrl;
-      const msg = 'Join my Cyberpunk game on Night City Table!\nGame code: ' + S.id + (dl ? '\nGet the app (free): ' + dl : '') + '\nOpen the app, type your name, paste the code under "Join a game" and press Join.';
+      const msg = 'Join my Cyberpunk game on Night City Table!\nGame code: ' + S.id + (dl ? '\nGet the app (free): ' + dl : '') + '\nOpen the app, type your name, paste this whole message under "Join a game" and press Join.' + (rt ? '\nRelay: ' + rt : '');
       m.append(el('p', { text: 'For players with the Night City Table app, copy this message and send it to them (Discord, text, anything). For players without it, use the web link below.' }),
         el('textarea', { readonly: true, style: 'width:100%;height:110px', value: msg }),
         el('div', { class: 'row', style: 'margin:6px 0 12px' }, el('div', { class: 'grow' }), el('button', { class: 'primary', text: 'Copy message', onclick: () => copyText(msg) })),
@@ -367,7 +398,7 @@
     } else if (!ONLINE) {
       m.append(el('p', { class: 'notice', text: "This copy is running from a file on your computer, so there's no link to share yet. Put it online first (see 'How does this work?' on the home screen). Until then players can't join over the internet." }));
     }
-    const webLink = (ONLINE ? APP_URL : WEB_URL) + '#join=' + S.id;
+    const webLink = (ONLINE ? APP_URL : WEB_URL) + '#join=' + S.id + (rt ? '&r=' + rt : '');
     const webBox = el('div');
     const drawWeb = () => {
       webBox.textContent = '';
@@ -377,7 +408,10 @@
         el('p', { class: 'dim', style: 'font-size:13px', text: S.allowWeb ? 'On: anyone with this link can join from Chrome, Edge, Safari or a phone. Switch it off and web players are disconnected.' : 'Off: players must use the app. Switch on to let people join from a web browser with a link.' }));
       if (S.allowWeb) webBox.append(el('div', { class: 'row' }, el('input', { value: webLink, readonly: true, class: 'grow mono', onclick: e => e.target.select() }), el('button', { class: 'primary', text: 'Copy link', onclick: () => copyText(webLink) })));
     };
-    if (role === 'host') { drawWeb(); m.append(webBox); }
+    if (role === 'host') { drawWeb(); m.append(webBox);
+      m.append(el('div', { class: 'section-h', style: 'margin-top:16px', text: 'Players having trouble connecting?' }),
+        el('p', { class: 'dim', style: 'font-size:13px', text: hasRelay() ? '✓ Relay server is set. It is included in the links and message above, so players pick it up automatically.' : 'Some home routers and phone networks block direct connections. A free relay server fixes that: set it up once in ⚙ Settings → Connection.' }),
+        el('button', { class: 'small', text: '⚙ Connection settings', onclick: () => openRelaySettings() })); }
     m.append(el('p', { class: 'dim' }, 'Game code: ', el('b', { class: 'mono', text: S.id }), '. Players can also type this code on the home screen. Keep this tab open while you play. If you close it, players wait until you open the game again.'));
   };
   function copyText(t) {
@@ -926,7 +960,39 @@
     if (ov.contains(document.activeElement) && document.activeElement.matches('input,textarea,select')) return; // they're typing
     openSheet = N.clone(fresh); renderSheetModal(false);
   }
-  function saveSheetSoon() { clearTimeout(sheetSaveTimer); const snap = N.clone(openSheet); sheetSaveTimer = setTimeout(() => request({ type: 'sheet.upsert', sheet: snap }), 400); }
+  // worn armor: pieces add SP to the body parts they cover, layering per Cyberpunk 2020
+  const LOC_SHORT = { head: 'H', torso: 'T', rArm: 'RA', lArm: 'LA', rLeg: 'RL', lLeg: 'LL' };
+  function armorBox(s, ed, inp) {
+    s.armor = s.armor || [];
+    const redo = () => { saveSheetSoon(); renderSheetModal(false); };
+    const grid = el('div', { class: 'spgrid armgrid' }, ...N.LOCS.map(([k, lab, rollN]) => { const layers = N.armorLayers(s, k); const tot = N.effSP(s, k);
+      return el('div', { class: 'armloc' + (tot ? '' : ' none'), title: layers.length ? layers.map(x => x.name + ' SP ' + x.sp).join('\n') + (layers.length > 1 ? '\nLayered total: ' + tot : '') : 'No armor here' },
+        el('div', { class: 'dim', text: lab + ' ' + rollN }), el('b', { class: 'armtot', text: String(tot) }),
+        el('div', { class: 'armlayers', text: layers.length ? layers.slice(0, 3).map(x => x.name.split(' ')[0] + ' ' + x.sp).join(' + ') : '—' }),
+        ed ? el('label', { class: 'armextra', title: 'Extra SP here that is not a listed piece (temporary cover, a GM bonus…). It counts as one more layer.' }, '+', inp(s.sp[k], v => { s.sp[k] = v; }, { type: 'number', min: 0 })) : (s.sp[k] ? el('div', { class: 'dim', style: 'font-size:.6rem', text: '+' + s.sp[k] + ' extra' }) : null)); }));
+    const list = el('div', { class: 'armlist' });
+    s.armor.forEach((a, i) => {
+      const worn = Object.entries(a.dmg || {}).filter(([, n]) => n > 0);
+      list.append(el('div', { class: 'armrow' + (a.on ? ' on' : '') },
+        el('label', { class: 'armwear', title: a.on ? 'Worn: adds its SP. Click to take it off.' : 'Not worn. Click to put it on.' }, el('input', { type: 'checkbox', checked: a.on, disabled: !canEditSheet(s), onchange: e => { a.on = e.target.checked; redo(); } }), el('span', { text: a.on ? 'WORN' : 'OFF' })),
+        ed ? el('input', { class: 'grow', value: a.name, onchange: e => { a.name = e.target.value; saveSheetSoon(); } }) : el('b', { class: 'grow', text: a.name + (a.cyber ? ' (cyber)' : '') }),
+        el('span', { class: 'dim', text: 'SP' }), ed ? el('input', { type: 'number', min: 0, max: 100, value: a.sp, style: 'width:56px', onchange: e => { a.sp = Number(e.target.value) || 0; redo(); } }) : el('b', { class: 'armsp', text: String(a.sp) }),
+        el('div', { class: 'armcov' }, ...N.LOCS.map(([k, lab]) => el('button', { class: 'small' + (a.covers.includes(k) ? ' on' : ''), title: lab + (ed ? ' (click to change)' : ''), text: LOC_SHORT[k], disabled: !ed, onclick: () => { a.covers = a.covers.includes(k) ? a.covers.filter(x => x !== k) : a.covers.concat(k); redo(); } }))),
+        worn.length ? el('button', { class: 'small ghost', title: 'Worn down by hits: ' + worn.map(([l, n]) => l + ' −' + n).join(', ') + '. Click to repair.', text: '−' + worn.reduce((x, [, n]) => x + n, 0) + ' ↺', disabled: !canEditSheet(s), onclick: () => { a.dmg = {}; redo(); } }) : null,
+        ed ? el('button', { class: 'small ghost danger', text: '✕', title: 'Remove', onclick: () => { s.armor.splice(i, 1); redo(); } }) : null));
+    });
+    if (!s.armor.length) list.append(el('div', { class: 'dim', style: 'font-size:.8rem', text: 'No armor pieces yet.' + (ed ? ' Add one below.' : '') }));
+    let add = null;
+    if (ed) {
+      const presets = [].concat((S.shop ? S.shop.items.filter(x => x.cat === 'armor').map(x => [x.name, x.sp, x.covers.split(',')]) : []), N.ARMOR_CATALOG.map(([n, sp, c]) => [n, sp, N.coversToLocs(c)]));
+      const seen = new Set(); const opts = presets.filter(p => !seen.has(p[0].toLowerCase()) && seen.add(p[0].toLowerCase()));
+      const sel = el('select', { class: 'grow' }, el('option', { value: '', text: '+ Add armor…' }), el('option', { value: 'custom', text: 'Custom piece (you set SP and coverage)' }), ...opts.map((p, i) => el('option', { value: String(i), text: p[0] + ' · SP ' + p[1] + ' · ' + p[2].map(l => LOC_SHORT[l]).join(' ') })));
+      sel.onchange = () => { if (!sel.value) return; const p = sel.value === 'custom' ? ['New armor', 10, ['torso']] : opts[Number(sel.value)]; s.armor.push({ name: p[0], sp: p[1], covers: p[2].slice(), on: true, dmg: {}, notes: '' }); redo(); };
+      add = el('div', { class: 'row', style: 'margin-top:6px' }, sel);
+    }
+    return el('div', null, grid, list, add, el('p', { class: 'dim', style: 'font-size:.7rem;margin:4px 0 0', text: 'Worn pieces stack: the best SP counts, plus a bonus for each extra layer (up to 3). Hits that get through wear the outer layer down by 1.' }));
+  }
+  function saveSheetSoon() { if (!openSheet || !openSheet.id) return; clearTimeout(sheetSaveTimer); const snap = N.clone(openSheet); sheetSaveTimer = setTimeout(() => request({ type: 'sheet.upsert', sheet: snap }), 400); }
   let sheetTab = 'stats';
   const STAT_DESC = { INT: 'Intelligence: problem solving, memory', REF: 'Reflexes: speed, aim, reactions', TECH: 'Technical ability: building, fixing', COOL: 'Cool: calm under pressure', ATTR: 'Attractiveness: looks, charisma', LUCK: 'Luck: fortune when it counts', MA: 'Movement: running speed', BODY: 'Body: strength, toughness', EMP: 'Empathy: relating to people' };
   function renderSheetModal(first) {
@@ -949,7 +1015,7 @@
     const roleSel = el('select', { disabled: !ed, onchange: change(v => { s.role = v; }) }, ...Object.entries(N.ROLES).map(([k, r]) => el('option', { value: k, text: r.label, selected: k === s.role })), N.ROLES[s.role] ? null : el('option', { value: s.role, text: s.role, selected: true }));
     const wound = N.woundInfo(s.damage);
     const wallet = (label, body, color, sub) => el('div', { class: 'wallet', style: '--wc:' + color }, el('div', { class: 'wl', text: label }), body, sub ? el('div', { class: 'ws', text: sub }) : null);
-    const portraitBox = canEd ? el('div', { class: 'col', style: 'gap:4px;align-items:center' }, portrait, el('button', { class: 'small ghost', text: '📦 Save to library', title: 'Keep a copy in your library to use in other games', onclick: () => saveSheetToLibrary(S.sheets[s.id] || s) }), !ed ? null : el('button', { class: 'small ghost', text: '🪙 Token maker', title: 'Make a round token picture for this character', onclick: () => openTokenMaker(u => { s.portrait = u; saveSheetSoon(); renderSheetModal(false); }, { src: s.portrait || '' }) })) : portrait;
+    const portraitBox = canEd ? el('div', { class: 'col', style: 'gap:4px;align-items:center' }, portrait, el('button', { class: 'small ghost', text: '📦 Save to library', title: 'Keep a copy in your library to use in other games', onclick: () => saveSheetToLibrary(S.sheets[s.id] || s) }), !ed ? null : el('button', { class: 'small ghost', text: '🪙 Token maker', title: 'Make a round token picture for this character', onclick: () => { const sid = s.id; openTokenMaker(u => { openSheetModal(sid, true); if (openSheet && openSheet.id === sid) { openSheet.portrait = u; saveSheetSoon(); renderSheetModal(false); } }, { src: s.portrait || '' }); } })) : portrait;
     const head = el('div', { class: 'dossier full' }, portraitBox,
       el('div', { class: 'col grow', style: 'min-width:240px' },
         el('div', { class: 'dlabel', text: '▮▮ CHARACTER DOSSIER ▮▮' }),
@@ -1012,7 +1078,7 @@
         el('div', { class: 'wl', text: lab }),
         el('div', { class: 'wb' }, ...[0, 1, 2, 3].map(j => { const i = gi * 4 + j; return el('div', { class: 'wbox' + (s.damage > i ? ' f' : ''), title: 'Damage ' + (i + 1), onclick: () => { if (!ed) return; s.damage = s.damage === i + 1 ? i : i + 1; saveSheetSoon(); renderSheetModal(false); } }); }))))),
       el('h3', { text: 'ARMOR (SP)', style: 'margin-top:10px' }),
-      el('div', { class: 'spgrid' }, ...N.LOCS.map(([k, lab, rollN]) => el('div', null, el('div', { class: 'dim', text: lab + ' ' + rollN }), inp(s.sp[k], v => { s.sp[k] = v; }, { type: 'number' })))),
+      armorBox(s, ed, inp),
       el('div', { class: 'row', style: 'margin-top:6px' }, el('button', { class: 'small', text: 'Roll hit location', onclick: () => rollReq('1d10', s.name + ': hit location (1 Head, 2-4 Torso, 5 R.Arm, 6 L.Arm, 7-8 R.Leg, 9-10 L.Leg)') })));
 
     // skills
@@ -1287,6 +1353,7 @@
     updateInstallBar();
     const h = location.hash;
     if (h.startsWith('#import')) return runImportReceiver();
+    takeRelayFrom(h);
     showHome();
     const j = h.match(/join=([A-Za-z0-9]+)/), ho = h.match(/host=([A-Za-z0-9]+)/);
     if (j) { $('#joinCode').value = j[1]; if (me.name) joinGame(j[1]); else { $('#home').classList.add('invited'); toast("Type your name, then press 'Join game'"); $('#myName').focus(); } }
