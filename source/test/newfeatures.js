@@ -26,6 +26,10 @@ await pl.click('.sheettabs button:has-text("Notes")'); await sleep(200);
 await pl.click('button:has-text("ROLL LIFEPATH")'); await sleep(200); await pl.fill('.subov input','22'); await pl.click('.subov button:has-text("OK")'); await sleep(700);
 const lp=await pl.$eval('.box:has-text("LIFEPATH") textarea',e=>e.value); check(/LIFE EVENTS/.test(lp) && /Age 22/.test(lp),'lifepath rolled with events to age 22'); console.log(lp.split('\n').slice(0,6).join('\n'));
 check(await pl.$$eval('.sheettabs',e=>e.length)===1,'sheet still open after the small window');
+// a second character to act as the medic (you can't stabilize yourself)
+await pl.keyboard.press('Escape'); await sleep(200); await pl.click('text=+ New character'); await sleep(900); await pl.keyboard.press('Escape'); await sleep(200);
+await gm.evaluate(pid=>{ for(const x of Object.values(window.__nctTest.state().sheets)) if(x.ownerId && x.id!==pid){ const s=JSON.parse(JSON.stringify(x)); s.name='Doc'; s.role='medtech'; s.specialAbility=8; s.stats.TECH.base=10; window.__nctTest.req({type:'sheet.upsert',sheet:s}); } },pid); await sleep(500);
+await pl.click('#sheetsPane .item:has-text("Ann") >> text=Open'); await sleep(500);
 // medical box
 await gm.evaluate(id=>{ const s=JSON.parse(JSON.stringify(window.__nctTest.state().sheets[id])); s.damage=22; s.role='medtech'; s.specialAbility=7; s.stats.TECH.base=8; window.__nctTest.req({type:'sheet.upsert',sheet:s}); },pid); await sleep(500);
 await pl.click('.sheettabs button:has-text("Combat")'); await sleep(300);

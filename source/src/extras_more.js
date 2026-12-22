@@ -25,20 +25,29 @@
   function medicalBox(s, canEd) {
     const wi = N.woundInfo(s.damage), d = N.derived(s); const dead = s.damage >= 41; const dying = wi.mortal != null && !dead;
     const medics = Object.values(S.sheets).filter(canEditSheet).sort((a, b) => Math.max(skv(b, 'Medical Tech'), skv(b, 'First Aid')) - Math.max(skv(a, 'Medical Tech'), skv(a, 'First Aid')));
-    let medicId = (medics.find(x => x.id !== s.id && Math.max(skv(x, 'Medical Tech'), skv(x, 'First Aid')) > 0) || medics[0] || {}).id;
-    const msel = el('select', { onchange: e => { medicId = e.target.value; } }, ...medics.map(x => el('option', { value: x.id, selected: x.id === medicId, text: x.name + ' (Med Tech ' + skv(x, 'Medical Tech') + ', First Aid ' + skv(x, 'First Aid') + ')' })));
+    let medicId = (medics.find(x => x.id !== s.id && Math.max(skv(x, 'Medical Tech'), skv(x, 'First Aid')) > 0) || medics.find(x => x.id !== s.id) || medics[0] || {}).id;
+    const msel = el('select', { onchange: e => { medicId = e.target.value; } }, ...medics.map(x => el('option', { value: x.id, selected: x.id === medicId, text: x.name + (x.id === s.id ? ' (self)' : '') + ' · TECH ' + N.effStat(x, 'TECH') + ', Med Tech ' + skv(x, 'Medical Tech') + ', First Aid ' + skv(x, 'First Aid') })));
     const heal = (act, extra) => request(Object.assign({ type: 'heal', act, patientId: s.id, medicId }, extra || {}));
-    const dv = [10, 15, 20, 25][Math.min(3, Math.max(0, wi.level))];
-    const status = dead ? '☠ DEAD' : !s.damage ? 'Unhurt' : wi.label + (dying ? (s.stable ? ' · STABLE' : ' · DYING') : '') + (s.treated ? ' · treated (' + (s.treated === 'medtech' ? 'Med Tech' : 'First Aid') + ')' : ' · untreated');
+    const rate = N.healRate(s);
+    const status = dead ? '☠ DEAD' : !s.damage ? 'Unhurt' : wi.label + (dying ? (s.stable ? ' · STABLE' : ' · DYING') : '') + (s.treated ? ' · healing ' + rate + '/day' : ' · UNTREATED');
+    const place = el('select', { disabled: !canEd, title: 'Bonus to stabilization rolls', onchange: e => heal('place', { place: e.target.value }) }, ...N.MED_PLACES.map(([k, l, b]) => el('option', { value: k, selected: (s.medPlace || '') === k, text: l + (b ? ' (+' + b + ')' : '') })));
     const jammed = (s.weapons || []).map((w, i) => [w, i]).filter(([w]) => w.jammed || w.dropped);
+    const wl = !s.damage || dead ? '' : wi.mortal != null ? 'Mortal' : wi.label.split(' ')[0];
+    const advice = !s.damage ? 'Nothing to treat.' : dying && !s.stable ? 'DYING: stabilize first. Roll TECH + First Aid or Medical Tech + 1d10, equal to or more than their total damage (' + s.damage + '). Anyone but the patient can try.'
+      : !s.treated ? 'UNTREATED: they get 2 points worse every day (infection and shock). Treat them: TECH + First Aid or Medical Tech + 1d10, MORE than their damage (' + s.damage + '). A failed check can be tried again the next day.'
+      : 'Recovering ' + rate + ' point' + (rate === 1 ? '' : 's') + ' a day (' + N.healWhy(s) + '). Use REST to pass the days.';
     const box = el('div', { class: 'box medbox' }, el('h3', { text: '🩺 MEDICAL' }),
-      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:10px' }, el('div', { class: 'medstat' + (dying && !s.stable ? ' dying' : '') }, el('b', { text: status }), el('div', { class: 'dim', text: 'Damage ' + s.damage + '/40' + (dying && !s.stable ? ' · death save ' + d.deathTarget + ' or less each turn' : '') })),
-        el('div', { class: 'dim grow', style: 'font-size:.75rem', text: !s.damage ? 'Nothing to treat.' : dying && !s.stable ? 'Dying: STABILIZE first (beat their total damage, ' + s.damage + ', on 1d10 + TECH + First Aid or Med Tech).' : 'Treat with First Aid or Medical Tech (needs ' + dv + ' for ' + wi.label + ' wounds), then rest to heal: Med Tech 1 a day, First Aid ½ a day, untreated ¼ a day.' })),
+      el('div', { class: 'row', style: 'flex-wrap:wrap;gap:10px' }, el('div', { class: 'medstat' + ((dying && !s.stable) || (s.damage && !s.treated && !dead) ? ' dying' : '') }, el('b', { text: status }), el('div', { class: 'dim', text: 'Damage ' + s.damage + '/40' + (dying && !s.stable ? ' · death save ' + d.deathTarget + ' or less each turn' : '') + (s.speedheal ? ' · Speed Heal (REF −' + s.speedheal.ref + ', ' + s.speedheal.days + ' days)' : '') + (s.nano ? ' · nanosurgeons' : '') })),
+        el('div', { class: 'grow', style: 'font-size:.75rem' }, el('div', { text: advice }), wl ? el('div', { class: 'dim', style: 'margin-top:3px', text: 'Being patient · ' + N.PATIENT[wl] }) : null)),
       !dead && s.damage ? el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:8px' }, el('label', { text: 'Medic' }), msel,
         dying && !s.stable ? el('button', { class: 'small pink', text: '🩺 STABILIZE', onclick: () => heal('stabilize') }) : null,
-        el('button', { class: 'small', text: '🩹 FIRST AID', onclick: () => heal('firstaid') }), el('button', { class: 'small', text: '💉 MEDICAL TECH', onclick: () => heal('medtech') }),
-        canEd ? el('button', { class: 'small', text: '🛏 REST', title: 'Heal over days of rest', onclick: () => subAsk('Days of rest for ' + s.name, [{ label: 'Days', type: 'number', value: 1 }], v => heal('rest', { days: Number(v) || 1 })) }) : null,
-        canEd ? el('button', { class: 'small', text: '🚑 TRAUMA TEAM', title: 'Call Trauma Team: stabilized and treated, for a price (free with a Trauma Team card in Gear)', onclick: () => subAsk('Trauma Team for ' + s.name, [{ label: 'Cost in eb (free if they carry a Trauma Team card)', type: 'number', value: 1000 }], v => heal('trauma', { cost: Number(v) || 0 })) }) : null) : null,
+        s.treated !== 'medtech' ? el('button', { class: 'small' + (!s.treated ? ' primary' : ''), text: '🩹 FIRST AID', title: 'Success: heals ½ point a day', onclick: () => heal('firstaid') }) : null,
+        el('button', { class: 'small' + (!s.treated ? ' primary' : ''), text: '💉 MEDICAL TECH', title: 'Success: heals 1 point a day (replaces First Aid). Not on yourself.', onclick: () => heal('medtech') })) : null,
+      !dead && s.damage ? el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:6px' }, el('label', { text: 'Where' }), place,
+        canEd ? el('button', { class: 'small', text: '🛏 REST', title: 'Pass days: treated patients heal, untreated ones get worse, dying ones roll death saves', onclick: () => subAsk('Days of rest for ' + s.name, [{ label: 'Days', type: 'number', value: 1 }], v => heal('rest', { days: Number(v) || 1 })) }) : null,
+        canEd && !s.speedheal ? el('button', { class: 'small', text: '💊 SPEED HEAL', title: '1,650 eb: +1 point a day, REF −1d6/3 for a week', onclick: () => heal('speedheal') }) : null,
+        canEd && !s.nano ? el('button', { class: 'small', text: '🔬 NANOTECH', title: '1,500 eb: +1 point a day (only 1 hospital in 10 has it)', onclick: () => heal('nanotech') }) : null,
+        canEd ? el('button', { class: 'small', text: '🚑 TRAUMA TEAM', title: '100 eb a minute; stabilizing in their ambulance gets +3', onclick: () => subAsk('Trauma Team for ' + s.name, [{ label: 'Minutes of service (100 eb a minute)', type: 'number', value: 10 }], v => heal('trauma', { minutes: Number(v) || 10 })) }) : null) : null,
       jammed.length ? el('div', { class: 'row', style: 'flex-wrap:wrap;gap:6px;margin-top:8px' }, el('span', { class: 'tag warn', text: 'WEAPON TROUBLE' }), ...jammed.map(([w, i]) => el('button', { class: 'small', text: '🔧 ' + (w.jammed ? 'Unjam ' : 'Pick up ') + (w.name || 'weapon'), disabled: !canEd, onclick: () => request({ type: 'weapon.unjam', sheetId: s.id, wi: i }) }))) : null);
     return box;
   }

@@ -528,6 +528,9 @@
     out.chips = (Array.isArray(s.chips) ? s.chips : []).slice(0, 20).map(c => ({ name: str(c.name || 'Chip', 60), lvl: clamp(c.lvl || 1, 1, 10), stat: str(c.stat || '', 6), type: str(c.type || '', 10), cost: clamp(c.cost || 0, 0, 1e6) }));
     out.supplies = [];
     out.stable = !!s.stable && woundInfo(out.damage).mortal != null; out.treated = ['medtech', 'firstaid'].includes(s.treated) && out.damage > 0 ? s.treated : ''; out.healPool = clamp(s.healPool || 0, 0, 1);
+    out.medPlace = MED_PLACES.some(x => x[0] === s.medPlace) ? s.medPlace : ''; out.nano = !!s.nano && out.damage > 0;
+    out.speedheal = s.speedheal && typeof s.speedheal === 'object' ? { ref: clamp(s.speedheal.ref || 0, 0, 3), days: clamp(s.speedheal.days || 0, 0, 7) } : null;
+    out.medTry = {}; for (const k of ['firstaid', 'medtech']) if (s.medTry && s.medTry[k] !== undefined) out.medTry[k] = clamp(s.medTry[k], -9999, 99999);
     out.ip = clamp(s.ip || 0, 0, 1e6); out.ipLog = (Array.isArray(s.ipLog) ? s.ipLog : []).slice(-60).map(x => ({ t: clamp(x.t || 0, 0, 1e14), n: clamp(x.n, -1e6, 1e6), why: str(x.why || '', 120) }));
     out.lifepath = str(s.lifepath || '', 8000);
     out.dmods = {}; for (const k of DMOD_KEYS) { const v = Number(s.dmods && s.dmods[k]) || 0; if (v) out.dmods[k] = clamp(v, -9999, 9999); }
@@ -686,7 +689,7 @@
         const wounds = through > 0 ? Math.max(1, through + btm) : 0;
         const spBefore = effSP(target, loc);
         if (through > 0 && ablate(target, loc)) d.wear = true; // armor that gets punched through loses 1 SP there
-        target.damage = Math.min(41, target.damage + wounds); totalWounds += wounds; if (wounds > 0) target.stable = false;
+        target.damage = Math.min(41, target.damage + wounds); totalWounds += wounds; if (wounds > 0) { target.stable = false; target.treated = ''; }
         Object.assign(d, { sp, through, btm, wounds, spAfter: effSP(target, loc) });
         // 2020: more than 8 damage to the head in one hit kills; to a limb, it is severed (death save at Mortal 0)
         if (wounds > 8 && loc === 'head') { d.note = 'More than 8 to the head: killed outright'; target.damage = 41; }
@@ -755,7 +758,7 @@
     let through = Math.max(0, dmg - sp); if (through > 0 && loc === 'head') through *= 2;
     const btm = derived(target).btm; const wounds = through > 0 ? Math.max(1, through + btm) : 0;
     if (through > 0) ablate(target, loc);
-    target.damage = Math.min(41, (Number(target.damage) || 0) + wounds); if (wounds > 0) target.stable = false;
+    target.damage = Math.min(41, (Number(target.damage) || 0) + wounds); if (wounds > 0) { target.stable = false; target.treated = ''; }
     let note = ''; if (wounds > 8 && loc === 'head') { note = 'killed outright (more than 8 to the head)'; target.damage = 41; } else if (wounds > 8 && loc !== 'torso') note = 'limb severed or crushed';
     return { loc, dmg, sp, wounds, note, text: rollToText(r) + ' − SP ' + sp + (ap ? ' (AP)' : '') + (loc === 'head' && through > 0 ? ' ×2 head' : '') + ' − BTM ' + (-btm) + ' = ' + wounds + ' wound' + (wounds === 1 ? '' : 's') };
   }
@@ -845,7 +848,7 @@
       const sh = t.id === at.id ? attacker : t.sheetId && state.sheets[t.sheetId]; const name = (sh && sh.name) || t.name || 'someone'; n++;
       if (!sh) { plain.push(name + ' is caught in it (no sheet: the DM decides).'); continue; }
       const s2 = t.id === at.id ? attacker : clone(sh); const loc = rollLocation(); let sp = effSP(s2, loc); let through = Math.max(0, dmgR.total - sp); if (through > 0 && loc === 'head') through *= 2;
-      const btm = derived(s2).btm; const wd = through > 0 ? Math.max(1, through + btm) : 0; if (through > 0) ablate(s2, loc); s2.damage = Math.min(41, (Number(s2.damage) || 0) + wd); if (wd) s2.stable = false; wounds += wd;
+      const btm = derived(s2).btm; const wd = through > 0 ? Math.max(1, through + btm) : 0; if (through > 0) ablate(s2, loc); s2.damage = Math.min(41, (Number(s2.damage) || 0) + wd); if (wd) { s2.stable = false; s2.treated = ''; } wounds += wd;
       const d = { loc, dmg: dmgR.total, sp, wounds: wd, note: '' }; if (wd > 8 && loc === 'head') { d.note = 'killed outright (more than 8 to the head)'; s2.damage = 41; } else if (wd > 8 && loc !== 'torso') d.note = 'limb severed or crushed'; lines.push('  · ' + name + ' ' + locName(loc) + ': ' + dmgR.total + ' − SP ' + sp + ' − BTM ' + (-btm) + ' = ' + wd); plain.push(hitPlain(name, d));
       if (wd) afterDamage(state, m, t, s2, name, lines, plain, ops); if (s2 !== attacker) ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(s2) });
     }
@@ -855,8 +858,14 @@
   }
 
   // ================= MEDICAL =================
-  const MED_DV = [10, 15, 20, 25]; // Light, Serious, Critical, Mortal
-  const HEAL_RATE = { medtech: 1, firstaid: 0.5, '': 0.25 }; // wound points a day
+  // Cyberpunk 2020, Friday Night Firefight: HEALING RATES (points a day) and stabilization modifiers
+  const HEAL_RATE = { medtech: 1, firstaid: 0.5 };
+  const MED_PLACES = [['', 'In the field', 0], ['ambulance', 'Trauma Team ambulance', 3], ['tank', 'Life suspension tank', 3], ['hospital', 'Full hospital & surgery', 5]];
+  const medPlaceBonus = p => (MED_PLACES.find(x => x[0] === p.medPlace) || [0, 0, 0])[2];
+  function healRate(p) { if (!p.treated) return 0; return HEAL_RATE[p.treated] + (p.speedheal ? 1 : 0) + (p.nano ? 1 : 0); }
+  function healWhy(p) { return [p.treated === 'medtech' ? 'Medical Tech 1' : 'First Aid ½', p.speedheal ? 'Speed Heal +1' : '', p.nano ? 'nanotech +1' : ''].filter(Boolean).join(', '); }
+  // Being Patient: what each wound state allows
+  const PATIENT = { Light: 'Light: fully up and about, minor pain.', Serious: 'Serious: up and about, dressings changed daily, −2 REF on everything.', Critical: 'Critical: half of each day in bed to recover, only simple tasks at −4 REF, dressings twice a day, needs nursing care.', Mortal: 'Mortal: bedridden. From Mortal 3 on, usually in a coma (about half the time) and on life support.' };
   // Medical Tech is the Medtech's special ability (or a skill of that name if the sheet has one)
   function medTechVal(sh) { return Math.max(skillVal(sh, 'Medical Tech'), String(sh.role || '').toLowerCase() === 'medtech' ? (Number(sh.specialAbility) || 0) : 0); }
   function medSkill(sh, which) { return which === 'firstaid' ? skillVal(sh, 'First Aid') : which === 'medtech' ? medTechVal(sh) : Math.max(skillVal(sh, 'First Aid'), medTechVal(sh)); }
@@ -1250,40 +1259,58 @@
         const ns = clone(sh); const w = ns.weapons[Number(req.wi)]; if (!w) return deny('No such weapon'); w.jammed = false; w.dropped = false;
         out.ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(ns) }, { type: 'chat', msg: chatMsg({ text: '🔧 ' + ns.name + ' clears ' + (w.name || 'their weapon') + ' (takes their action this turn).' }) }); return out;
       }
-      case 'heal': { // medical: stabilize, first aid, medical tech, rest days, trauma team
+      case 'heal': { // Cyberpunk 2020 healing (Friday Night Firefight): stabilize, First Aid, Medical Tech, speed heal, nanotech, rest, Trauma Team
         const pat = state.sheets[req.patientId]; if (!pat) return deny('Pick the patient');
-        const act = ['stabilize', 'firstaid', 'medtech', 'rest', 'trauma'].includes(req.act) ? req.act : 'firstaid';
-        if (!isGM && !pat.ownerId && act !== 'stabilize' && act !== 'firstaid' && act !== 'medtech') return deny('Only the DM can do that for NPCs');
-        const p = clone(pat); const w = woundInfo(p.damage); const lines = [], plain = []; let ok = true; let title;
-        if (act === 'rest') {
-          const days = clamp(req.days || 1, 1, 365); const rate = HEAL_RATE[p.treated || '']; const before = p.damage;
-          if (p.damage >= 41) return deny(p.name + ' is dead');
-          if (w.mortal != null && !p.stable) return deny(p.name + ' is dying: stabilize them first');
-          const pool = (Number(p.healPool) || 0) + days * rate; const healed = Math.min(p.damage, Math.floor(pool)); p.damage -= healed; p.healPool = p.damage > 0 ? pool - healed : 0;
+        const act = ['stabilize', 'firstaid', 'medtech', 'rest', 'trauma', 'speedheal', 'nanotech', 'place'].includes(req.act) ? req.act : 'firstaid';
+        if (!isGM && !pat.ownerId && !['stabilize', 'firstaid', 'medtech'].includes(act)) return deny('Only the DM can do that for NPCs');
+        const p = clone(pat); const w = woundInfo(p.damage); const lines = [], plain = []; let ok = true; let title; const today = clamp(state.day || 1, -9999, 99999);
+        if (p.damage >= 41 && act !== 'place') return deny(p.name + ' is dead');
+        const bill = (n, what) => { const have = Number(p.eddies) || 0; p.eddies = have - n; plain.push(what + ': ' + n.toLocaleString() + ' eb' + (have < n ? ' (now ' + (n - have).toLocaleString() + ' eb in debt)' : '') + '.'); };
+        if (act === 'place') { p.medPlace = MED_PLACES.some(x => x[0] === req.place) ? req.place : ''; title = '🏥 ' + p.name + ': ' + (MED_PLACES.find(x => x[0] === p.medPlace) || ['', 'In the field'])[1]; plain.push('Stabilization rolls for ' + p.name + ' now get ' + (medPlaceBonus(p) ? '+' + medPlaceBonus(p) : 'no bonus') + '.'); }
+        else if (act === 'rest') {
+          const days = clamp(req.days || 1, 1, 365); const before = p.damage; let healed = 0, lost = 0, died = false; const saves = [];
+          for (let dIdx = 0; dIdx < days && p.damage > 0; dIdx++) {
+            const wi = woundInfo(p.damage);
+            if (wi.mortal != null && !p.stable) { const dt = derived(p).deathTarget; const r = roll('1d10').total; saves.push(r + ' vs ' + dt); if (r > dt) { p.damage = 41; died = true; break; } }
+            if (p.treated) { const rate = healRate(p); const pool = (Number(p.healPool) || 0) + rate; const h = Math.min(p.damage, Math.floor(pool)); p.damage -= h; healed += h; p.healPool = pool - h; }
+            else { p.damage = Math.min(41, p.damage + 2); lost += 2; if (p.damage >= 41) { died = true; break; } }
+            if (p.speedheal && p.speedheal.days > 0) { p.speedheal.days--; if (!p.speedheal.days) { p.stats.REF.mod = (Number(p.stats.REF.mod) || 0) + (p.speedheal.ref || 0); plain.push('Speed Heal wears off: REF back to normal.'); p.speedheal = null; } }
+          }
+          if (!p.damage) { p.treated = ''; p.healPool = 0; p.nano = false; p.stable = false; }
           title = '🛏 ' + p.name + ' rests ' + days + ' day' + (days === 1 ? '' : 's');
-          plain.push(p.name + ' heals ' + healed + ' wound point' + (healed === 1 ? '' : 's') + ' (' + (p.treated === 'medtech' ? 'treated by a medtech: 1 a day' : p.treated === 'firstaid' ? 'had first aid: ½ a day' : 'untreated: ¼ a day') + '). ' + before + ' → ' + p.damage + '/40' + (p.damage ? ', ' + woundInfo(p.damage).label.toLowerCase() : ', fully healed') + '.');
-          if (!p.treated && p.damage) plain.push('Tip: get them treated (First Aid or Medical Tech) to heal faster.');
+          if (saves.length) lines.push('Daily death saves (1d10, need the number or less): ' + saves.join(', '));
+          plain.unshift(died ? p.name + ' does not make it: ' + (lost ? 'untreated wounds (infection and shock, 2 points a day) killed them.' : 'they failed a daily death save.')
+            : lost ? 'Untreated: infection and shock make ' + p.name + ' WORSE by 2 points a day (−' + lost + '). ' + before + ' → ' + p.damage + '/40. Get them a successful First Aid or Medical Tech check!'
+            : p.name + ' heals ' + healed + ' point' + (healed === 1 ? '' : 's') + ' at ' + healRate(pat) + ' a day (' + healWhy(pat) + '). ' + before + ' → ' + p.damage + '/40' + (p.damage ? ', ' + woundInfo(p.damage).label.toLowerCase() : ', fully healed') + '.');
+          ok = !died && !lost;
         } else if (act === 'trauma') {
-          const card = (p.gear || []).some(g => /trauma\s*team/i.test(g.name)); const cost = card ? 0 : clamp(req.cost === undefined ? 1000 : req.cost, 0, 1e7);
-          if (p.damage >= 41) return deny(p.name + ' is dead');
-          const have = Number(p.eddies) || 0; p.eddies = have - cost; p.stable = w.mortal != null; p.treated = p.damage ? 'medtech' : '';
-          title = '🚑 Trauma Team for ' + p.name;
-          plain.push('Trauma Team arrives: ' + p.name + (w.mortal != null ? ' is stabilized' : ' is patched up') + ' and counts as treated by a medtech.', card ? 'Covered by their Trauma Team card: no charge.' : 'Charged ' + cost.toLocaleString() + ' eb' + (have < cost ? ' (they are now ' + (cost - have).toLocaleString() + ' eb in debt)' : '') + '.');
+          const mins = clamp(req.minutes || 10, 1, 600); title = '🚑 Trauma Team for ' + p.name;
+          p.medPlace = 'ambulance'; bill(mins * 100, 'Trauma Team: ' + mins + ' minute' + (mins === 1 ? '' : 's') + ' at 100 eb a minute');
+          plain.unshift('Trauma Team arrives (they aim for 7 minutes). Stabilization rolls in the ambulance get +3.' + ((p.gear || []).some(g => /trauma\s*team/i.test(g.name)) ? '' : ' (A Trauma Team account is 500 eb a month in advance: no account, and they may not come at all. DM\'s call.)'));
+        } else if (act === 'speedheal' || act === 'nanotech') {
+          if (!p.damage) return deny(p.name + ' is not hurt');
+          if (act === 'speedheal') { if (p.speedheal) return deny(p.name + ' is already on Speed Heal'); const r = roll('1d6'); const red = Math.floor(r.total / 3); p.speedheal = { ref: red, days: 7 }; p.stats.REF.mod = (Number(p.stats.REF.mod) || 0) - red; title = '💊 Speed Heal for ' + p.name; bill(1650, 'Speed Heal treatment');
+            plain.unshift('+1 healing point a day. Side effect: REF −' + red + ' (1d6[' + r.total + '] ÷ 3) for a week.'); }
+          else { if (p.nano) return deny(p.name + ' already has nanosurgeons'); p.nano = true; title = '🔬 Nanotech for ' + p.name; bill(1500, 'Nanotech treatment'); plain.unshift('Nanosurgeons: +1 healing point a day. (Only about 1 hospital in 10 has them.)'); }
+          if (!p.treated) plain.push('Healing only starts after a successful First Aid or Medical Tech check.');
         } else {
           const med = state.sheets[req.medicId]; if (!med) return deny('Pick who does the medical work');
           if (!isGM && !med.ownerId) return deny('Only the DM can use NPCs');
           if (!p.damage) return deny(p.name + ' is not hurt');
-          if (p.damage >= 41) return deny(p.name + ' is dead');
+          const self = med.id === p.id;
+          if (self && act === 'stabilize') return deny('You can\'t stabilize yourself: someone else has to');
+          if (self && act === 'medtech') return deny('You can\'t perform Medical Tech on yourself');
           const which = act === 'stabilize' ? '' : act; const skN = medSkillName(med, which); const sk = medSkill(med, which); const tech = effStat(med, 'TECH');
-          const r = roll('1d10!+' + (tech + sk)); let dv;
-          if (act === 'stabilize') { if (w.mortal == null) return deny(p.name + ' is not dying: use First Aid or Medical Tech instead'); if (p.stable) return deny(p.name + ' is already stable'); dv = p.damage; }
-          else dv = MED_DV[Math.min(3, Math.max(0, w.level))];
-          ok = !r.fumble && r.total >= dv;
-          lines.push(med.name + ': ' + rollToText(r) + ' (TECH ' + tech + ' + ' + skN + ' ' + sk + ') vs ' + dv);
-          title = (act === 'stabilize' ? '🩺 ' + med.name + ' tries to stabilize ' : act === 'medtech' ? '💉 ' + med.name + ' treats (Medical Tech) ' : '🩹 ' + med.name + ' gives first aid to ') + p.name;
-          if (act === 'stabilize') { if (ok) p.stable = true; plain.push(ok ? 'Stabilized! Rolled ' + r.total + ' vs ' + dv + ' (their total damage). ' + p.name + ' stops making death saves.' : 'Failed: rolled ' + r.total + ', needed ' + dv + ' (their total damage). ' + p.name + ' is still dying. Try again next turn.'); }
-          else { const kind = act === 'medtech' ? 'medtech' : 'firstaid'; if (ok && !(p.treated === 'medtech' && kind === 'firstaid')) p.treated = kind;
-            plain.push(ok ? 'Success: rolled ' + r.total + ' vs ' + dv + ' (' + w.label + ' wounds). ' + p.name + ' now heals ' + (p.treated === 'medtech' ? '1 point a day' : '½ a point a day') + ' while resting.' : 'Failed: rolled ' + r.total + ', needed ' + dv + ' (' + w.label + ' wounds).');
+          let dv, bonus = 0;
+          if (act === 'stabilize') { if (w.mortal == null) return deny(p.name + ' is not mortally wounded, so they don\'t need stabilizing. Use First Aid or Medical Tech.'); if (p.stable) return deny(p.name + ' is already stable'); dv = p.damage; bonus = medPlaceBonus(p); }
+          else { dv = p.damage + 1; const tried = (p.medTry || {})[act]; if (tried === today && !isGM) return deny('A failed ' + (act === 'medtech' ? 'Medical Tech' : 'First Aid') + ' check can only be tried again tomorrow (next day)'); if (p.treated === 'medtech' && act === 'firstaid') return deny(p.name + ' already has Medical Tech care, which is better than First Aid'); }
+          const r = roll('1d10!+' + (tech + sk + bonus)); ok = !r.fumble && r.total >= dv;
+          lines.push(med.name + ': ' + rollToText(r) + ' (TECH ' + tech + ' + ' + skN + ' ' + sk + (bonus ? ' + ' + (MED_PLACES.find(x => x[0] === p.medPlace) || ['', 'place'])[1] + ' ' + bonus : '') + ') vs ' + (act === 'stabilize' ? dv + ' (equal to their ' + p.damage + ' damage or more)' : 'more than their ' + p.damage + ' damage'));
+          title = (act === 'stabilize' ? '🩺 ' + med.name + ' tries to stabilize ' : act === 'medtech' ? '💉 ' + med.name + ' gives Medical Tech care to ' : '🩹 ' + med.name + ' gives First Aid to ') + p.name;
+          if (act === 'stabilize') { if (ok) p.stable = true; plain.push(ok ? 'Stabilized! ' + r.total + ' vs ' + p.damage + ' damage. ' + p.name + ' stops making death saves.' : 'Failed: ' + r.total + ', needed ' + p.damage + ' or more. ' + p.name + ' keeps rolling death saves. Try again.'); }
+          else { if (ok) p.treated = act; else p.medTry = Object.assign({}, p.medTry, { [act]: today });
+            plain.push(ok ? 'Success: ' + r.total + ' beats ' + p.damage + ' damage. ' + p.name + ' now recovers ' + healRate(p) + ' point' + (healRate(p) === 1 ? '' : 's') + ' a day (' + healWhy(p) + ').' : 'Failed: ' + r.total + ', needed more than ' + p.damage + '. Can try again tomorrow. Until treated, ' + p.name + ' gets 2 points WORSE every day.');
+            if (self) plain.push('First Aid on yourself is allowed only if the DM agrees.');
             if (ok && w.mortal != null && !p.stable) plain.push('They are still dying: stabilize them too.'); }
           const en = explodeNote(r); if (en) plain.unshift(en);
         }
@@ -1492,5 +1519,5 @@
   }
 
   root.NCT = { uid, code, clone, roll, rollToText, STATS, SKILLS_BY_STAT, SKILL_STAT, ROLES, LOCS, weaponSkill, blankSheet, statVal, effStat, derived, woundInfo, skillTotal,
-    DEFAULT_MODS, CONDITIONS, medTechVal, FUMBLES, MED_DV, HEAL_RATE, CHASE_DV, vehSkill, chaseStatus, blastRadius, LOG_KINDS, hitOne, strengthBonus, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
+    DEFAULT_MODS, CONDITIONS, medTechVal, FUMBLES, HEAL_RATE, MED_PLACES, healRate, healWhy, PATIENT, CHASE_DV, vehSkill, chaseStatus, blastRadius, LOG_KINDS, hitOne, strengthBonus, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -29,13 +29,22 @@ console.log('mortal 2 death saves: died',deaths,'lived',alive); assert(deaths>50
 // stabilize stops death saves
 st.sheets[b3].damage=20; st.sheets[b3].stable=false; let ok=false; for(let i=0;i<30&&!ok;i++){ r=run({type:'heal',act:'stabilize',patientId:b3,medicId:aid},GM); assert(!r.error,r.error); ok=st.sheets[b3].stable; }
 assert(ok,'stabilized eventually'); st.init.turn=0; run({type:'init.pass'},GM); assert.equal(st.sheets[b3].damage,20,'stable: no death save');
-// treatment + rest
-st.sheets[b3].damage=8; st.sheets[b3].stable=false; for(let i=0;i<30&&st.sheets[b3].treated!=='medtech';i++) run({type:'heal',act:'medtech',patientId:b3,medicId:aid},GM);
+// treatment (must beat the damage) + rest, book rates
+st.sheets[b3].damage=8; st.sheets[b3].stable=false; st.sheets[b3].treated='';
+for(let i=0;i<40&&st.sheets[b3].treated!=='medtech';i++){ st.sheets[b3].medTry={}; run({type:'heal',act:'medtech',patientId:b3,medicId:aid},GM); }
 assert.equal(st.sheets[b3].treated,'medtech'); r=run({type:'heal',act:'rest',patientId:b3,days:3},GM); assert(!r.error,r.error); assert.equal(st.sheets[b3].damage,5); console.log(last().combat.plain.join(' | '));
-// untreated rest heals 1/4 a day
-st.sheets[b3].treated=''; st.sheets[b3].healPool=0; run({type:'heal',act:'rest',patientId:b3,days:4},GM); assert.equal(st.sheets[b3].damage,4);
-// trauma team charges
-st.sheets[b3].damage=25; st.sheets[b3].eddies=500; run({type:'heal',act:'trauma',patientId:b3,cost:1000},GM); assert.equal(st.sheets[b3].eddies,-500); assert(st.sheets[b3].stable);
+// failed check can't be retried the same day (players)
+const pc=JSON.parse(JSON.stringify(st.sheets[aid])); pc.damage=30; pc.treated=''; run({type:'sheet.upsert',sheet:pc},A);
+let tries=0; for(let i=0;i<10;i++){ const rr=run({type:'heal',act:'firstaid',patientId:aid,medicId:aid},A); if(rr.error){ assert(/tomorrow|stabilize|Medical Tech care/.test(rr.error),rr.error); break; } tries++; if(st.sheets[aid].treated) break; }
+assert(tries>=1);
+assert(/yourself/.test(run({type:'heal',act:'medtech',patientId:aid,medicId:aid},A).error));
+// untreated rest gets worse by 2 a day
+st.sheets[b3].treated=''; st.sheets[b3].damage=4; run({type:'heal',act:'rest',patientId:b3,days:2},GM); assert.equal(st.sheets[b3].damage,8);
+// speed heal + nanotech + medtech = 3 a day
+st.sheets[b3].treated='medtech'; st.sheets[b3].eddies=10000; run({type:'heal',act:'speedheal',patientId:b3},GM); run({type:'heal',act:'nanotech',patientId:b3},GM);
+assert.equal(N.healRate(st.sheets[b3]),3); assert.equal(st.sheets[b3].eddies,10000-1650-1500); run({type:'heal',act:'rest',patientId:b3,days:2},GM); assert.equal(st.sheets[b3].damage,2);
+// trauma team: 100 eb a minute, +3 to stabilize in the ambulance
+st.sheets[b3].damage=25; st.sheets[b3].stable=false; st.sheets[b3].eddies=500; run({type:'heal',act:'trauma',patientId:b3,minutes:10},GM); assert.equal(st.sheets[b3].eddies,-500); assert.equal(st.sheets[b3].medPlace,'ambulance');
 // stun: a failed save marks the token, and start of turn can clear it
 // IP
 r=run({type:'ip.award',sheetIds:[aid],amount:25,reason:'the heist'},GM); assert(!r.error); assert.equal(st.sheets[aid].ip,25); assert(run({type:'ip.award',sheetIds:[aid],amount:5},A).error);
