@@ -441,7 +441,7 @@
       case 'player.upsert': state.players[op.player.id] = Object.assign(state.players[op.player.id] || {}, op.player); break;
       case 'meta': if (op.name) state.name = op.name; if (op.theme !== undefined) state.theme = op.theme; if (op.day) state.day = op.day; break;
       case 'map.add': state.maps[op.map.id] = op.map; if (!state.activeMapId) state.activeMapId = op.map.id; break;
-      case 'map.update': if (state.maps[op.id]) { const m = state.maps[op.id]; if (op.patch.grid) m.grid = Object.assign({}, m.grid, op.patch.grid); for (const k of ['name', 'bg', 'img', 'w', 'h']) if (op.patch[k] !== undefined) m[k] = op.patch[k]; } break;
+      case 'map.update': if (state.maps[op.id]) { const m = state.maps[op.id]; if (op.patch.grid) m.grid = Object.assign({}, m.grid, op.patch.grid); for (const k of ['name', 'bg', 'img', 'w', 'h', 'fog', 'walls', 'los']) if (op.patch[k] !== undefined) m[k] = op.patch[k]; } break;
       case 'map.delete': delete state.maps[op.id]; if (state.activeMapId === op.id) state.activeMapId = Object.keys(state.maps)[0] || null; break;
       case 'map.activate': if (state.maps[op.id]) state.activeMapId = op.id; break;
       case 'token.add': if (state.maps[op.mapId]) state.maps[op.mapId].tokens[op.token.id] = op.token; break;
@@ -450,6 +450,11 @@
       case 'sheet.upsert': state.sheets[op.sheet.id] = op.sheet; break;
       case 'sheet.delete': delete state.sheets[op.id]; for (const mid in state.maps) for (const tid in state.maps[mid].tokens) if (state.maps[mid].tokens[tid].sheetId === op.id) state.maps[mid].tokens[tid].sheetId = null; break;
       case 'init.set': state.init = op.init; break;
+      case 'chase.set': state.chase = op.chase; break;
+      case 'log.add': state.log = state.log || []; state.log.push(op.e); if (state.log.length > 3000) state.log.splice(0, state.log.length - 3000); break;
+      case 'log.session': state.sessions = (state.sessions || []).concat([op.s]).slice(-200); break;
+      case 'log.recap': { const ss = (state.sessions || []).find(x => x.id === op.id); if (ss) { ss.recap = op.recap; if (op.title !== undefined) ss.title = op.title; } break; }
+      case 'log.clear': state.log = []; state.sessions = []; break;
       case 'web.allow': state.allowWeb = !!op.on; break;
       case 'drop.put': state.deadDrop = (state.deadDrop || []).concat([op.item]).slice(-200); break;
       case 'drop.take': state.deadDrop = (state.deadDrop || []).filter(x => x.id !== op.id); break;
@@ -499,12 +504,12 @@
       eddies: clamp(s.eddies, -1e9, 1e12), rep: clamp(s.rep, -20, 20), notes: str(s.notes, 20000), source: s.source ? clone(s.source) : null, updatedAt: Date.now()
     });
     for (const st of STATS) { const v = (s.stats && s.stats[st]) || {}; out.stats[st] = { base: clamp(v.base, 0, 30), mod: clamp(v.mod, -20, 20), cyber: clamp(v.cyber || 0, -10, 10) }; }
-    if (Array.isArray(s.skills)) out.skills = s.skills.slice(0, 300).map(k => ({ name: str(k.name, 60), stat: STATS.includes(k.stat) ? k.stat : '', value: clamp(k.value, 0, 20) }));
+    if (Array.isArray(s.skills)) out.skills = s.skills.slice(0, 300).map(k => ({ name: str(k.name, 60), stat: STATS.includes(k.stat) ? k.stat : '', value: clamp(k.value, 0, 20), ipx: clamp(k.ipx || 1, 1, 5) }));
     for (const [k] of LOCS) out.sp[k] = clamp(s.sp && s.sp[k], 0, 100);
     out.weapons = (Array.isArray(s.weapons) ? s.weapons : []).slice(0, 60).map(w => ({ name: str(w.name, 80), type: str(w.type, 40), wa: clamp(w.wa, -10, 10), damage: str(w.damage, 30), rof: str(w.rof, 10), shots: str(w.shots, 10), range: str(w.range, 12), rel: str(w.rel, 6), skill: str(w.skill || weaponSkill(w.type), 40), notes: str(w.notes, 300),
       left: (w.left === undefined || w.left === null || w.left === '') ? (parseInt(w.shots, 10) || 0) : clamp(w.left, 0, 9999), mags: clamp(w.mags || 0, 0, 999),
       hand: ['L', 'R'].includes(w.hand) ? w.hand : '', cost: clamp(w.cost || 0, 0, 1e8),
-      mods: (Array.isArray(w.mods) ? w.mods : []).slice(0, 4).map(m => ({ name: str(m.name, 40), desc: str(m.desc || '', 80), wa: clamp(m.wa || 0, -5, 5), prevShots: str(m.prevShots || '', 10) })) }));
+      mods: (Array.isArray(w.mods) ? w.mods : []).slice(0, 4).map(m => ({ name: str(m.name, 40), desc: str(m.desc || '', 80), wa: clamp(m.wa || 0, -5, 5), prevShots: str(m.prevShots || '', 10) })), jammed: !!w.jammed }));
     out.cyberware = (Array.isArray(s.cyberware) ? s.cyberware : []).slice(0, 100).map(c => ({ state: ['installed', 'person', 'stored'].includes(c.state) ? c.state : 'installed', where: str(c.where || '', 40), name: str(c.name, 80), hl: str(c.hl, 10), notes: str(c.notes, 400),
       cat: CYBER_CATS.includes(c.cat) ? c.cat : guessCyberCat(c.name), loc: str(c.loc || '', 30), cost: clamp(c.cost, 0, 1e8), on: c.on !== false,
       bonus: c.bonus && STATS.includes(c.bonus.stat) && Number(c.bonus.v) ? { stat: c.bonus.stat, v: clamp(c.bonus.v, -10, 10) } : null,
@@ -522,6 +527,9 @@
     for (const x of sup) { if (!x || !x.name) continue; if (/round|shell|ammo|bolt|arrow|pellet|reload|\bmm\b|cal\b|\.\d/i.test(x.name)) out.ammo.push({ name: str(x.name, 60), rounds: clamp(x.qty, 0, 99999), cost: 0, per: 0 }); else out.gear.push({ name: str(x.name, 80), notes: str(x.notes || '', 400), qty: clamp(x.qty || 1, 1, 9999), cost: 0 }); }
     out.chips = (Array.isArray(s.chips) ? s.chips : []).slice(0, 20).map(c => ({ name: str(c.name || 'Chip', 60), lvl: clamp(c.lvl || 1, 1, 10), stat: str(c.stat || '', 6), type: str(c.type || '', 10), cost: clamp(c.cost || 0, 0, 1e6) }));
     out.supplies = [];
+    out.stable = !!s.stable && woundInfo(out.damage).mortal != null; out.treated = ['medtech', 'firstaid'].includes(s.treated) && out.damage > 0 ? s.treated : ''; out.healPool = clamp(s.healPool || 0, 0, 1);
+    out.ip = clamp(s.ip || 0, 0, 1e6); out.ipLog = (Array.isArray(s.ipLog) ? s.ipLog : []).slice(-60).map(x => ({ t: clamp(x.t || 0, 0, 1e14), n: clamp(x.n, -1e6, 1e6), why: str(x.why || '', 120) }));
+    out.lifepath = str(s.lifepath || '', 8000);
     out.dmods = {}; for (const k of DMOD_KEYS) { const v = Number(s.dmods && s.dmods[k]) || 0; if (v) out.dmods[k] = clamp(v, -9999, 9999); }
     out.living = (Array.isArray(s.living) ? s.living : []).slice(0, 20).map(x => str(x, 24));
     if (Array.isArray(s.macros)) out.macros = s.macros.slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Macro', 40), formula: str(m.formula, 200), kind: ['hit', 'dmg'].includes(m.kind) ? m.kind : '' }));
@@ -597,6 +605,8 @@
     const melee = !!unarmed || isMeleeWeapon(w);
     const wName = unarmed ? unarmed.name : (w.name || 'weapon');
     if (melee && dist > 3) return { error: 'Too far for a melee attack (' + dist + ' m). Move next to them first.' };
+    if (w && w.jammed) return { error: (w.name || 'The weapon') + ' is jammed. Clear it first (Combat tab → UNJAM, or reload).' };
+    if (!melee && req.mode === 'suppress') return resolveSuppress(state, req, m, at, tt, attacker, w, wName, dist, lines);
     // mode & ammo
     let mode = melee ? 'single' : (['single', 'burst', 'auto'].includes(req.mode) ? req.mode : 'single');
     const mag = w ? (parseInt(w.shots, 10) || 0) : 0;
@@ -642,7 +652,8 @@
       lines.push('Range: ' + dist + ' m · ' + RANGE_BANDS[band][0] + ' (weapon range ' + range + ' m) → needs ' + dv);
       hit = !atk.fumble && atk.total >= dv; margin = atk.total - dv;
     }
-    if (atk.fumble) lines.push('FUMBLE: a natural 1. The DM decides what goes wrong.');
+    const fOps = [], fPlain = [];
+    if (atk.fumble) rollFumble(state, m, at, attacker, w, unarmed, tt, lines, fPlain, fOps);
     const need = melee && target ? null : dv;
     // how many bullets land
     let hits = 0;
@@ -675,7 +686,7 @@
         const wounds = through > 0 ? Math.max(1, through + btm) : 0;
         const spBefore = effSP(target, loc);
         if (through > 0 && ablate(target, loc)) d.wear = true; // armor that gets punched through loses 1 SP there
-        target.damage = Math.min(41, target.damage + wounds); totalWounds += wounds;
+        target.damage = Math.min(41, target.damage + wounds); totalWounds += wounds; if (wounds > 0) target.stable = false;
         Object.assign(d, { sp, through, btm, wounds, spAfter: effSP(target, loc) });
         // 2020: more than 8 damage to the head in one hit kills; to a limb, it is severed (death save at Mortal 0)
         if (wounds > 8 && loc === 'head') { d.note = 'More than 8 to the head: killed outright'; target.damage = 41; }
@@ -686,22 +697,18 @@
       hitDetail.push(d);
       lines.push('Hit ' + (h + 1) + ' · ' + locName(loc) + ': ' + d.text + (target ? '  − SP ' + d.sp + (ap ? ' (AP)' : '') + (d.through > 0 && loc === 'head' ? ' → ×2 head' : '') + ' − BTM ' + (-d.btm) + ' = ' + d.wounds + ' wound' + (d.wounds === 1 ? '' : 's') + (d.wear ? ' (armor −1 SP)' : '') : '') + (d.note ? '  ⚠ ' + d.note : ''));
     }
-    // stun save for the target
-    if (target && totalWounds > 0 && target.damage >= 41) lines.push('☠ ' + tName + ' is DEAD.');
-    else if (target && totalWounds > 0) {
-      const dd = derived(target); const st = roll('1d10');
-      lines.push(tName + ' is now ' + woundInfo(target.damage).label + ' (' + target.damage + '/40). Stun save: 1d10[' + st.total + '] vs ' + dd.stunTarget + ' or less → ' + (st.total <= dd.stunTarget ? 'stays up' : 'STUNNED'));
-      if (dd.deathTarget !== null) lines.push('Mortally wounded: ' + tName + ' must make a death save every turn (' + dd.deathTarget + ' or less on 1d10).');
-    }
-    const ops = [];
-    if (w && mag > 0) ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(attacker) });
+    // stun save for the target (a failed one marks the token Stunned; dead marks it Dead)
+    const ops = [], tailPlain = [];
+    if (target && totalWounds > 0) afterDamage(state, m, tt, target, tName, lines, tailPlain, ops);
+    if (w) ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(attacker) });
     if (target && totalWounds > 0) ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(target) });
+    ops.push(...fOps);
     const title = attacker.name + ' → ' + tName + ' · ' + wName + (mode === 'burst' ? ' (3-round burst)' : mode === 'auto' ? ' (full auto, ' + rounds + ' rounds)' : '');
     // the short, plain-English version at the top of the result
     const head = atk.fumble ? 'Rolled a 1: fumble! The attack goes wrong.' : !hit ? 'Missed: rolled ' + atk.total + (melee && target ? ', ' + tName + ' dodged with ' + (atk.total - margin) : ', needed ' + dv) + '.'
       : 'Hit! Rolled ' + atk.total + (melee && target ? ' vs dodge ' + (atk.total - margin) : ' (needed ' + dv + ')') + (called ? ', aimed at the ' + locName(called).toLowerCase() : '') + '.';
-    const tail = target && totalWounds > 0 ? (target.damage >= 41 ? tName + ' is dead.' : tName + ' is now ' + woundInfo(target.damage).label.toLowerCase() + ' (' + target.damage + '/40).') : '';
-    return { ops, combat: { title, hit, hits, wounds: totalWounds, lines, plain: [head].concat(plain, tail ? [tail] : []), attack: atk.total, dv, fumble: atk.fumble, crit: atk.crit } };
+    const en = explodeNote(atk);
+    return { ops, combat: { title, hit, hits, wounds: totalWounds, lines, plain: [head].concat(en ? [en] : [], fPlain, plain, tailPlain), attack: atk.total, dv, fumble: atk.fumble, crit: atk.crit } };
   }
 
   // ---------- journal visibility ----------
@@ -740,9 +747,174 @@
     return out;
   }
 
+  // ================= MORE COMBAT RULES (fumbles, saves, suppressive fire, blasts) =================
+  // one hit of damage on a sheet: armor (and cover) stops some, BTM lowers it, a head hit doubles. Changes the sheet.
+  function hitOne(target, dmgExpr, loc, ap, cover) {
+    let r; try { r = roll(String(dmgExpr || '1d6').replace(/D/g, 'd')); } catch (e) { r = roll('1d6'); }
+    const dmg = Math.max(0, r.total); let sp = effSP(target, loc) + (cover || 0); if (ap) sp = Math.floor(sp / 2);
+    let through = Math.max(0, dmg - sp); if (through > 0 && loc === 'head') through *= 2;
+    const btm = derived(target).btm; const wounds = through > 0 ? Math.max(1, through + btm) : 0;
+    if (through > 0) ablate(target, loc);
+    target.damage = Math.min(41, (Number(target.damage) || 0) + wounds); if (wounds > 0) target.stable = false;
+    let note = ''; if (wounds > 8 && loc === 'head') { note = 'killed outright (more than 8 to the head)'; target.damage = 41; } else if (wounds > 8 && loc !== 'torso') note = 'limb severed or crushed';
+    return { loc, dmg, sp, wounds, note, text: rollToText(r) + ' − SP ' + sp + (ap ? ' (AP)' : '') + (loc === 'head' && through > 0 ? ' ×2 head' : '') + ' − BTM ' + (-btm) + ' = ' + wounds + ' wound' + (wounds === 1 ? '' : 's') };
+  }
+  const hitPlain = (name, d) => locName(d.loc) + ': ' + d.dmg + ' damage vs SP ' + d.sp + ' → ' + (d.wounds ? name + ' takes ' + d.wounds + ' wound' + (d.wounds === 1 ? '' : 's') : 'armor stopped it') + (d.note ? ' (' + d.note + ')' : '') + '.';
+  // after damage: stun save, and the token markers that go with it
+  function afterDamage(state, m, tok, target, name, lines, plain, ops) {
+    if (target.damage >= 41) { lines.push('☠ ' + name + ' is DEAD.'); plain.push(name + ' is dead.'); if (tok) ops.push({ type: 'token.update', mapId: m.id, id: tok.id, patch: { conds: [...new Set((tok.conds || []).filter(c => c !== 'stunned').concat('dead'))] } }); return; }
+    const dd = derived(target); const st = roll('1d10'); const ok = st.total <= dd.stunTarget;
+    lines.push(name + ' is now ' + woundInfo(target.damage).label + ' (' + target.damage + '/40). Stun save: 1d10[' + st.total + '] vs ' + dd.stunTarget + ' or less → ' + (ok ? 'stays up' : 'STUNNED'));
+    plain.push(name + ' is ' + woundInfo(target.damage).label.toLowerCase() + ' (' + target.damage + '/40). Stun save ' + st.total + ' vs ' + dd.stunTarget + ': ' + (ok ? 'stays on their feet.' : 'STUNNED and out of action until they recover.'));
+    if (!ok && tok) ops.push({ type: 'token.update', mapId: m.id, id: tok.id, patch: { conds: [...new Set((tok.conds || []).concat('stunned'))] } });
+    if (dd.deathTarget !== null && !target.stable) { lines.push('Mortally wounded: death save every turn (' + dd.deathTarget + ' or less on 1d10) until stabilized.'); plain.push(name + ' is dying: they roll a death save at the start of each of their turns until someone stabilizes them.'); }
+  }
+  // Cyberpunk 2020 combat fumble table (rolled on a natural 1)
+  const FUMBLES = [[4, 'Just a bad miss, nothing else goes wrong.'], [5, 'Drops the weapon.'], [6, 'The weapon goes off wild (or hits something harmless). A round is wasted.'], [7, 'The weapon jams (or gets stuck). Clear it before using it again.'], [8, 'Hurts themself!'], [10, 'Hits someone on their own side!']];
+  function rollFumble(state, m, at, attacker, w, unarmed, tt, lines, plain, ops) {
+    const f = roll('1d10').total; const row = FUMBLES.find(x => f <= x[0]); const name = attacker.name;
+    lines.push('Fumble table: 1d10[' + f + '] → ' + row[1]); plain.push('Fumble roll ' + f + ': ' + row[1]);
+    const dmgExpr = unarmed ? unarmed.dmg : String((w && w.damage) || '1d6');
+    if (f === 5 && w) { w.hand = ''; w.dropped = true; plain.push(name + ' has to spend an action picking it up.'); }
+    if (f === 6 && w && parseInt(w.shots, 10) > 0) w.left = Math.max(0, (Number(w.left) || 0) - 1);
+    if (f === 7 && w) w.jammed = true;
+    if (f === 8) { const d = hitOne(attacker, dmgExpr, rollLocation(), false, 0); lines.push('Self-hit · ' + locName(d.loc) + ': ' + d.text); plain.push(hitPlain(name, d)); afterDamage(state, m, at, attacker, name, lines, plain, ops); }
+    if (f >= 9) { // nearest other character token that isn't the target
+      const [ax, ay] = tokenCentre(at, m); let best = null, bd = 1e9;
+      for (const t of Object.values(m.tokens)) { if (t.id === at.id || t.id === tt.id || !t.sheetId || !state.sheets[t.sheetId]) continue; const [x, y] = tokenCentre(t, m); const dd = Math.hypot(x - ax, y - ay); if (dd < bd) { bd = dd; best = t; } }
+      if (!best) plain.push('Nobody else is close enough, so the shot goes wild.');
+      else { const s2 = clone(state.sheets[best.sheetId]); const d = hitOne(s2, dmgExpr, rollLocation(), false, 0); lines.push('Hits ' + s2.name + ' · ' + locName(d.loc) + ': ' + d.text); plain.push(hitPlain(s2.name, d)); afterDamage(state, m, best, s2, s2.name, lines, plain, ops); ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(s2) }); }
+    }
+  }
+  // "rolled a 10, it exploded: 10 + 4" for the plain summary
+  function explodeNote(r) { const d = r.parts.find(p => p.kind === 'dice' && p.label.endsWith('!')); if (!d) return ''; const ch = d.rolls[0] || []; return ch.length > 1 ? 'The d10 exploded: ' + ch.join(' + ') + ' = ' + ch.reduce((a, b) => a + b, 0) + '.' : ''; }
+  // suppressive fire: hose an area. Everyone in it saves (1d10 + REF + Athletics) against rounds ÷ width, or takes 1d6 of the rounds.
+  function resolveSuppress(state, req, m, at, tt, attacker, w, wName, dist, lines) {
+    const width = clamp(req.width || 4, 1, 40); const mag = parseInt(w.shots, 10) || 0;
+    let rounds = clamp(req.rounds || 20, 1, 200); if (mag > 0) { const left = clamp(w.left === undefined ? mag : w.left, 0, 9999); if (left <= 0) return { error: '*Click* ' + wName + ' is empty. Reload first.' }; rounds = Math.min(rounds, left); w.left = left - rounds; }
+    const dv = Math.max(1, Math.ceil(rounds / width)); const [cx, cy] = tokenCentre(tt, m); const ppm = m.grid.size / 2; const ops = [], plain = [];
+    lines.push('Suppressive fire: ' + rounds + ' rounds over ' + width + ' m. Anyone in the zone saves 1d10 + REF + Athletics against ' + dv + '.');
+    plain.push(attacker.name + ' sprays ' + rounds + ' rounds across a ' + width + ' m zone. Everyone caught in it must beat ' + dv + ' (1d10 + REF + Athletics) or get hit.');
+    let wounds = 0, nHit = 0;
+    for (const t of Object.values(m.tokens)) {
+      if (t.id === at.id) continue; const [x, y] = tokenCentre(t, m); if (Math.hypot(x - cx, y - cy) / ppm > width / 2 + 0.01) continue;
+      const sh = t.sheetId && state.sheets[t.sheetId]; const name = (sh && sh.name) || t.name || 'someone';
+      if (!sh) { plain.push(name + ' is in the zone (no sheet: the DM decides).'); continue; }
+      const s2 = clone(sh); const sv = roll('1d10!+' + (effStat(s2, 'REF') + skillVal(s2, 'Athletics')));
+      if (sv.total >= dv) { lines.push(name + ' save ' + rollToText(sv) + ' ≥ ' + dv + ' → safe'); plain.push(name + ' dives clear (' + sv.total + ').'); continue; }
+      const n = Math.min(rounds, roll('1d6').total); nHit++; lines.push(name + ' save ' + rollToText(sv) + ' < ' + dv + ' → hit by ' + n + ' round' + (n === 1 ? '' : 's'));
+      plain.push(name + ' fails the save (' + sv.total + ') and is hit ' + n + ' time' + (n === 1 ? '' : 's') + '.');
+      for (let i = 0; i < n; i++) { const d = hitOne(s2, w.damage, rollLocation(), !!req.ap, 0); wounds += d.wounds; lines.push('  · ' + locName(d.loc) + ': ' + d.text); plain.push('  ' + hitPlain(name, d)); }
+      afterDamage(state, m, t, s2, name, lines, plain, ops); ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(s2) });
+    }
+    ops.unshift({ type: 'sheet.upsert', sheet: sanitizeSheet(attacker) });
+    return { ops, transient: [{ type: 'blast', mapId: m.id, x: cx, y: cy, r: width / 2 * ppm, kind: 'suppress' }], combat: { title: attacker.name + ' · ' + wName + ' (suppressive fire, ' + rounds + ' rounds)', hit: nHit > 0, hits: nHit, wounds, lines, plain, attack: 0, dv } };
+  }
+  function blastRadius(w) { const t = (w.notes || '') + ' ' + (w.type || '') + ' ' + (w.name || ''); const mm = t.match(/(\d+(?:\.\d+)?)\s*m(?:etre|eter)?s?\s*radius/i) || t.match(/radius\s*(\d+(?:\.\d+)?)/i); return mm ? Number(mm[1]) : /grenade|rocket|missile|explosive|rpg|launcher|c-?6|plastique/i.test(t) ? 5 : 0; }
+  // a grenade / rocket / explosive at a spot on the map: roll to hit the spot, scatter on a miss, then everyone in the radius takes damage
+  function resolveArea(state, req, sender) {
+    upgrade(state); const m = state.maps[req.mapId]; if (!m) return { error: 'No map' };
+    const at = m.tokens[req.attackerToken]; if (!at) return { error: 'Your token is not on this map' };
+    const ash = at.sheetId && state.sheets[at.sheetId]; if (!ash) return { error: 'Your token needs to be linked to your character' };
+    if (!sender.isGM && !ash.ownerId) return { error: 'Only the DM can attack with NPCs' };
+    const attacker = clone(ash); const wi = Number(req.weapon); const w = attacker.weapons[wi]; if (!w) return { error: 'Pick a weapon' };
+    if (w.jammed) return { error: (w.name || 'The weapon') + ' is jammed. Clear it first.' };
+    const radius = clamp(req.radius || blastRadius(w) || 5, 0.5, 60); const ppm = m.grid.size / 2;
+    let x = clamp(req.x, -1e5, 1e5), y = clamp(req.y, -1e5, 1e5); const [ax, ay] = tokenCentre(at, m);
+    const dist = Math.round(Math.hypot(x - ax, y - ay) / ppm * 10) / 10;
+    const thrown = /grenade/i.test((w.type || '') + ' ' + (w.name || '')) && !/launcher/i.test(w.name || '');
+    const range = thrown ? statVal(attacker, 'BODY') * 10 : weaponRange(w, attacker); const band = rangeBand(dist, range);
+    if (band < 0) return { error: 'Too far: ' + dist + ' m, ' + (w.name || 'this') + ' reaches ' + range * 2 + ' m at most' + (thrown ? ' (throwing range = BODY × 10 m)' : '') };
+    const skillName = thrown ? 'Athletics' : (w.skill || weaponSkill(w.type)); const skill = skillVal(attacker, skillName); const ref = effStat(attacker, 'REF'); const wa = Number(w.wa) || 0;
+    const dv = RANGE_BANDS[band][1]; const atk = roll('1d10!+' + (ref + skill + wa)); const lines = [], plain = [], ops = [];
+    lines.push('Attack on the spot: ' + rollToText(atk) + ' (REF ' + ref + ' + ' + skillName + ' ' + skill + (wa ? ' + WA ' + wa : '') + ') vs ' + dv + ' (' + RANGE_BANDS[band][0] + ', ' + dist + ' m)');
+    const hit = !atk.fumble && atk.total >= dv;
+    if (!hit) { const dir = rnd(8) - 1, off = rnd(10); const a = dir * Math.PI / 4; x += Math.cos(a) * off * ppm; y += Math.sin(a) * off * ppm; const DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
+      lines.push('Missed: it scatters ' + off + ' m to the ' + DIRS[dir]); plain.push('Missed the spot (rolled ' + atk.total + ', needed ' + dv + '): it lands ' + off + ' m to the ' + DIRS[dir] + '.'); }
+    else plain.push('Right on target (rolled ' + atk.total + ', needed ' + dv + ').');
+    const en = explodeNote(atk); if (en) plain.push(en);
+    // ammo / the grenade is used up
+    const mag = parseInt(w.shots, 10) || 0;
+    if (thrown || (mag <= 1 && /grenade|explosive|c-?6|plastique/i.test(w.type + ' ' + w.name))) attacker.weapons.splice(wi, 1);
+    else if (mag > 0) { const left = clamp(w.left === undefined ? mag : w.left, 0, 9999); if (left <= 0) return { error: '*Click* ' + (w.name || 'The weapon') + ' is empty. Reload first.' }; w.left = left - 1; }
+    const dmgR = roll(String(w.damage || '4d6').replace(/D/g, 'd')); lines.push('Blast damage: ' + rollToText(dmgR) + ', radius ' + radius + ' m');
+    plain.push('BOOM: ' + dmgR.total + ' damage to everyone within ' + radius + ' m.');
+    let wounds = 0, n = 0;
+    for (const t of Object.values(m.tokens)) {
+      const [tx, ty] = tokenCentre(t, m); if (Math.hypot(tx - x, ty - y) / ppm > radius + 0.01) continue;
+      const sh = t.id === at.id ? attacker : t.sheetId && state.sheets[t.sheetId]; const name = (sh && sh.name) || t.name || 'someone'; n++;
+      if (!sh) { plain.push(name + ' is caught in it (no sheet: the DM decides).'); continue; }
+      const s2 = t.id === at.id ? attacker : clone(sh); const loc = rollLocation(); let sp = effSP(s2, loc); let through = Math.max(0, dmgR.total - sp); if (through > 0 && loc === 'head') through *= 2;
+      const btm = derived(s2).btm; const wd = through > 0 ? Math.max(1, through + btm) : 0; if (through > 0) ablate(s2, loc); s2.damage = Math.min(41, (Number(s2.damage) || 0) + wd); if (wd) s2.stable = false; wounds += wd;
+      const d = { loc, dmg: dmgR.total, sp, wounds: wd, note: '' }; if (wd > 8 && loc === 'head') { d.note = 'killed outright (more than 8 to the head)'; s2.damage = 41; } else if (wd > 8 && loc !== 'torso') d.note = 'limb severed or crushed'; lines.push('  · ' + name + ' ' + locName(loc) + ': ' + dmgR.total + ' − SP ' + sp + ' − BTM ' + (-btm) + ' = ' + wd); plain.push(hitPlain(name, d));
+      if (wd) afterDamage(state, m, t, s2, name, lines, plain, ops); if (s2 !== attacker) ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(s2) });
+    }
+    if (!n) plain.push('Nobody was in the blast.');
+    ops.unshift({ type: 'sheet.upsert', sheet: sanitizeSheet(attacker) });
+    return { ops, transient: [{ type: 'blast', mapId: m.id, x, y, r: radius * ppm, kind: 'blast' }], combat: { title: attacker.name + ' · ' + (w.name || 'Explosive') + ' (area ' + radius + ' m)', hit: n > 0, hits: n, wounds, lines, plain, attack: atk.total, dv, fumble: atk.fumble, crit: atk.crit } };
+  }
+
+  // ================= MEDICAL =================
+  const MED_DV = [10, 15, 20, 25]; // Light, Serious, Critical, Mortal
+  const HEAL_RATE = { medtech: 1, firstaid: 0.5, '': 0.25 }; // wound points a day
+  // Medical Tech is the Medtech's special ability (or a skill of that name if the sheet has one)
+  function medTechVal(sh) { return Math.max(skillVal(sh, 'Medical Tech'), String(sh.role || '').toLowerCase() === 'medtech' ? (Number(sh.specialAbility) || 0) : 0); }
+  function medSkill(sh, which) { return which === 'firstaid' ? skillVal(sh, 'First Aid') : which === 'medtech' ? medTechVal(sh) : Math.max(skillVal(sh, 'First Aid'), medTechVal(sh)); }
+  function medSkillName(sh, which) { return which === 'firstaid' ? 'First Aid' : which === 'medtech' ? 'Medical Tech' : (medTechVal(sh) >= skillVal(sh, 'First Aid') ? 'Medical Tech' : 'First Aid'); }
+
+  // ================= CHASES =================
+  const CHASE_DV = [['Easy', 10], ['Average', 15], ['Difficult', 20], ['Very difficult', 25], ['Nearly impossible', 30]];
+  function vehSkill(v) { const t = String((v && v.type) || ''); return /motorcycle|bike/i.test(t) ? 'Motorcycle' : /aerodyne|av-/i.test(t) ? 'Pilot (Vect. Thrust)' : /heli|gyro/i.test(t) ? 'Pilot (Gyro)' : /tank|apc|military/i.test(t) ? 'Operate Hvy. Machinery' : /boat/i.test(t) ? 'Pilot (Boat)' : 'Driving'; }
+  function cleanChase(c, state) {
+    c = c || {}; return { on: !!c.on, round: clamp(c.round || 1, 1, 999), escape: clamp(c.escape || 100, 10, 5000),
+      cars: (Array.isArray(c.cars) ? c.cars : []).slice(0, 12).map(x => ({ id: str(x.id || uid(), 20), sheetId: str(x.sheetId || '', 20), vIdx: clamp(x.vIdx || 0, 0, 29), driverId: str(x.driverId || x.sheetId || '', 20), side: x.side === 'chase' ? 'chase' : 'run', pos: clamp(x.pos || 0, -9999, 99999), out: !!x.out, label: str(x.label || '', 60), last: str(x.last || '', 200) })),
+      log: (Array.isArray(c.log) ? c.log : []).slice(-60).map(x => str(x, 300)) };
+  }
+  function chaseStatus(c) {
+    const run = c.cars.filter(x => x.side === 'run' && !x.out), ch = c.cars.filter(x => x.side === 'chase' && !x.out);
+    if (!run.length) return ch.length ? 'The chase is over: nobody is left running.' : '';
+    if (!ch.length) return 'Escaped! Every pursuer is out of the chase.';
+    const lead = Math.max(...run.map(x => x.pos)), best = Math.max(...ch.map(x => x.pos));
+    const caught = run.filter(r => ch.some(p => p.pos >= r.pos)); if (caught.length) return 'CAUGHT: the pursuers have caught up with ' + caught.map(x => x.label).join(', ') + '.';
+    if (lead - best >= c.escape) return 'ESCAPED: ' + lead + ' − ' + best + ' = ' + (lead - best) + ' m ahead (needed ' + c.escape + ').';
+    return 'Gap: ' + (lead - best) + ' m (escape at ' + c.escape + ' m).';
+  }
+
+  // ================= LIFEPATH & NPCS (shared tables) =================
+  // session log entry kinds
+  const LOG_KINDS = ['roll', 'combat', 'money', 'medical', 'ip', 'chase', 'other'];
+  function logKind(req, msg) { const t = req.type || ''; if (/^(heal|therapy)/.test(t)) return 'medical'; if (/^chase/.test(t)) return 'chase'; if (msg.combat) return 'combat'; if (/^(heal|therapy)/.test(t)) return 'medical'; if (/^ip\./.test(t)) return 'ip'; if (/^chase/.test(t)) return 'chase'; if (/^(shop|ncpd)/.test(t)) return 'money'; if (/^init/.test(t)) return 'combat'; if (msg.roll) return 'roll'; return 'other'; }
+  function logText(msg) { if (msg.combat) return msg.combat.title + ': ' + ((msg.combat.plain || [])[0] || ''); if (msg.roll) return msg.name + ' rolled ' + (msg.label ? msg.label + ': ' : '') + msg.roll.total + ' (' + msg.roll.expr + ')'; return String(msg.text || '').slice(0, 400); }
+
+  // whoever's turn starts: dying characters roll a death save, stunned ones try to shake it off
+  function startOfTurn(state, e, out, chatMsg) {
+    const sh = e && e.sheetId && state.sheets[e.sheetId]; if (!sh || sh.damage >= 41) return;
+    const d = derived(sh); let tok = null, tm = null;
+    for (const mid in state.maps) { const t = Object.values(state.maps[mid].tokens).find(x => x.sheetId === sh.id); if (t) { tok = t; tm = state.maps[mid]; if (mid === state.activeMapId) break; } }
+    if (d.deathTarget !== null && !sh.stable) {
+      const r = roll('1d10'); const ok = r.total <= d.deathTarget;
+      if (!ok) { const ns = clone(sh); ns.damage = 41; const c = sanitizeSheet(ns); c.id = sh.id; c.ownerId = sh.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: c }); if (tok) out.ops.push({ type: 'token.update', mapId: tm.id, id: tok.id, patch: { conds: [...new Set((tok.conds || []).filter(x => x !== 'stunned').concat('dead'))] } }); }
+      out.ops.push({ type: 'chat', msg: chatMsg({ combat: { title: '☠ Death save · ' + sh.name, hit: ok, hits: 0, wounds: 0, lines: ['Death save: 1d10[' + r.total + '] vs ' + d.deathTarget + ' or less (' + woundInfo(sh.damage).label + ')'], plain: [ok ? sh.name + ' clings on (' + r.total + ' vs ' + d.deathTarget + '). Still dying: someone needs to stabilize them.' : sh.name + ' fails the death save (' + r.total + ' vs ' + d.deathTarget + ') and DIES.'] } }) });
+      if (!ok) return;
+    }
+    if (tok && (tok.conds || []).includes('stunned')) {
+      const r = roll('1d10'); const ok = r.total <= d.stunTarget;
+      if (ok) out.ops.push({ type: 'token.update', mapId: tm.id, id: tok.id, patch: { conds: (tok.conds || []).filter(x => x !== 'stunned') } });
+      out.ops.push({ type: 'chat', msg: chatMsg({ text: '💫 ' + sh.name + ' tries to recover from stun: 1d10[' + r.total + '] vs ' + d.stunTarget + ' → ' + (ok ? 'back in action!' : 'still stunned (loses this turn).') }) });
+    }
+  }
   // ---------- host: turn a request into committed ops ----------
   // sender = { id, isGM, name }
   function handleRequest(state, req, sender) {
+    const out = handleRequestInner(state, req, sender);
+    if (!out.error && req && req.type !== 'ic.say') {
+      const ss = state.sessions || []; const sid = ss.length ? ss[ss.length - 1].id : '';
+      for (const o of out.ops.slice()) { if (o.type !== 'chat') continue; const msg = o.msg; if (req.type === 'chat' && !msg.roll) continue; if (msg.talk) continue;
+        out.ops.push({ type: 'log.add', e: { id: uid(), t: msg.ts || Date.now(), k: logKind(req, msg), txt: logText(msg), by: msg.name || '', sid, gm: !!msg.to } }); }
+    }
+    return out;
+  }
+  function handleRequestInner(state, req, sender) {
     const out = { ops: [], transient: [], error: null };
     const isGM = !!sender.isGM;
     const deny = (why) => { out.error = why || 'Not allowed'; return out; };
@@ -751,7 +923,7 @@
       case 'chat': {
         const text = str(req.text, 2000).trim(); if (!text) return out;
         const m = text.match(/^\/(r|roll|gr|gmroll)\s+(\S+)\s*(.*)$/i);
-        if (m) return handleRequest(state, { type: 'roll', formula: m[2], label: m[3], private: /^g/i.test(m[1]) }, sender);
+        if (m) return handleRequestInner(state, { type: 'roll', formula: m[2], label: m[3], private: /^g/i.test(m[1]) }, sender);
         out.ops.push({ type: 'chat', msg: chatMsg({ text }) }); return out;
       }
       case 'roll': {
@@ -796,6 +968,9 @@
         if (q.bg !== undefined && /^#[0-9a-f]{6}$/i.test(q.bg)) p.bg = q.bg;
         if (q.grid) { p.grid = {}; if (q.grid.size !== undefined) p.grid.size = Math.round(clamp(q.grid.size, 10, 400) * 100) / 100; if (q.grid.show !== undefined) p.grid.show = !!q.grid.show; if (q.grid.ox !== undefined) p.grid.ox = clamp(q.grid.ox, -400, 400); if (q.grid.oy !== undefined) p.grid.oy = clamp(q.grid.oy, -400, 400); if (q.grid.alpha !== undefined) p.grid.alpha = clamp(q.grid.alpha, 0, 1); if (q.grid.color !== undefined && /^#[0-9a-f]{6}$/i.test(q.grid.color)) p.grid.color = q.grid.color; }
         if (q.w !== undefined) p.w = Math.round(clamp(q.w, 100, 16000)); if (q.h !== undefined) p.h = Math.round(clamp(q.h, 100, 16000));
+        if (q.fog !== undefined) { const f = q.fog || {}; p.fog = { on: !!f.on, rects: (Array.isArray(f.rects) ? f.rects : []).slice(-400).map(r => ({ x: Math.round(clamp(r.x, -1e5, 1e5)), y: Math.round(clamp(r.y, -1e5, 1e5)), w: Math.round(clamp(r.w, 1, 2e5)), h: Math.round(clamp(r.h, 1, 2e5)), hide: !!r.hide })) }; }
+        if (q.walls !== undefined) p.walls = (Array.isArray(q.walls) ? q.walls : []).slice(-800).filter(w => Array.isArray(w) && w.length === 4).map(w => w.map(v => Math.round(clamp(v, -1e5, 1e5))));
+        if (q.los !== undefined) p.los = !!q.los;
         out.ops.push({ type: 'map.update', id: req.id, patch: p }); return out;
       }
       case 'map.delete': if (!isGM) return deny(); out.ops.push({ type: 'map.delete', id: str(req.id, 20) }); return out;
@@ -856,6 +1031,9 @@
         else if (s.ownerId !== undefined) clean.ownerId = s.ownerId && state.players[s.ownerId] ? s.ownerId : null;
         else if (existing) clean.ownerId = existing.ownerId;
         out.ops.push({ type: 'sheet.upsert', sheet: clean });
+        if (existing) { const h0 = humanityInfo(existing).now, h1 = humanityInfo(clean).now; // cyberpsychosis warnings when Humanity crosses a line
+          if (h1 <= 0 && h0 > 0) out.ops.push({ type: 'chat', msg: chatMsg({ text: '🧠⚠ CYBERPSYCHOSIS: ' + clean.name + "'s Humanity has hit " + h1 + '. They are a cyberpsycho: the DM takes over (or decides what happens).', to: [state.gmId], private: true, alert: true }) });
+          else if (h1 <= 20 && h0 > 20) out.ops.push({ type: 'chat', msg: chatMsg({ text: '🧠 ' + clean.name + ' is slipping: Humanity ' + h1 + ' (EMP ' + Math.max(0, Math.ceil(h1 / 10)) + '). Below 20 they are unstable; at 0 they go cyberpsycho. Therapy helps.', to: [state.gmId, sender.id].filter((v, i, a) => a.indexOf(v) === i), private: true }) }); }
         // keep linked tokens' owner in sync
         if (existing && existing.ownerId !== clean.ownerId) for (const mid in state.maps) for (const tid in state.maps[mid].tokens) if (state.maps[mid].tokens[tid].sheetId === clean.id) out.ops.push({ type: 'token.update', mapId: mid, id: tid, patch: { ownerId: clean.ownerId } });
         return out;
@@ -1002,6 +1180,7 @@
         const t = (init.turn + 1) % init.list.length, wrap = t === 0;
         out.ops.push({ type: 'init.set', init: Object.assign(clone(init), { turn: t, round: wrap ? init.round + 1 : init.round, moved: wrap ? {} : init.moved }) });
         const nx = init.list[t]; out.ops.push({ type: 'chat', msg: chatMsg({ text: (wrap ? '⚔ Round ' + (init.round + 1) + '. ' : '') + '▶ ' + (cur ? cur.name : '?') + ' ended their turn. ' + (nx ? nx.name : '?') + ' is up.' }) });
+        startOfTurn(state, nx, out, chatMsg);
         return out;
       }
       case 'journal.folder.upsert': {
@@ -1062,6 +1241,108 @@
         const r = resolveAttack(state, req, sender); if (r.error) return deny(r.error);
         out.ops.push(...r.ops, { type: 'chat', msg: chatMsg({ combat: r.combat }) }); return out;
       }
+      case 'attack.area': {
+        const r = resolveArea(state, req, sender); if (r.error) return deny(r.error);
+        out.ops.push(...r.ops, { type: 'chat', msg: chatMsg({ combat: r.combat }) }); out.transient.push(...(r.transient || [])); return out;
+      }
+      case 'weapon.unjam': {
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny(); if (!isGM && !sh.ownerId) return deny('Only the DM can use NPCs');
+        const ns = clone(sh); const w = ns.weapons[Number(req.wi)]; if (!w) return deny('No such weapon'); w.jammed = false; w.dropped = false;
+        out.ops.push({ type: 'sheet.upsert', sheet: sanitizeSheet(ns) }, { type: 'chat', msg: chatMsg({ text: '🔧 ' + ns.name + ' clears ' + (w.name || 'their weapon') + ' (takes their action this turn).' }) }); return out;
+      }
+      case 'heal': { // medical: stabilize, first aid, medical tech, rest days, trauma team
+        const pat = state.sheets[req.patientId]; if (!pat) return deny('Pick the patient');
+        const act = ['stabilize', 'firstaid', 'medtech', 'rest', 'trauma'].includes(req.act) ? req.act : 'firstaid';
+        if (!isGM && !pat.ownerId && act !== 'stabilize' && act !== 'firstaid' && act !== 'medtech') return deny('Only the DM can do that for NPCs');
+        const p = clone(pat); const w = woundInfo(p.damage); const lines = [], plain = []; let ok = true; let title;
+        if (act === 'rest') {
+          const days = clamp(req.days || 1, 1, 365); const rate = HEAL_RATE[p.treated || '']; const before = p.damage;
+          if (p.damage >= 41) return deny(p.name + ' is dead');
+          if (w.mortal != null && !p.stable) return deny(p.name + ' is dying: stabilize them first');
+          const pool = (Number(p.healPool) || 0) + days * rate; const healed = Math.min(p.damage, Math.floor(pool)); p.damage -= healed; p.healPool = p.damage > 0 ? pool - healed : 0;
+          title = '🛏 ' + p.name + ' rests ' + days + ' day' + (days === 1 ? '' : 's');
+          plain.push(p.name + ' heals ' + healed + ' wound point' + (healed === 1 ? '' : 's') + ' (' + (p.treated === 'medtech' ? 'treated by a medtech: 1 a day' : p.treated === 'firstaid' ? 'had first aid: ½ a day' : 'untreated: ¼ a day') + '). ' + before + ' → ' + p.damage + '/40' + (p.damage ? ', ' + woundInfo(p.damage).label.toLowerCase() : ', fully healed') + '.');
+          if (!p.treated && p.damage) plain.push('Tip: get them treated (First Aid or Medical Tech) to heal faster.');
+        } else if (act === 'trauma') {
+          const card = (p.gear || []).some(g => /trauma\s*team/i.test(g.name)); const cost = card ? 0 : clamp(req.cost === undefined ? 1000 : req.cost, 0, 1e7);
+          if (p.damage >= 41) return deny(p.name + ' is dead');
+          const have = Number(p.eddies) || 0; p.eddies = have - cost; p.stable = w.mortal != null; p.treated = p.damage ? 'medtech' : '';
+          title = '🚑 Trauma Team for ' + p.name;
+          plain.push('Trauma Team arrives: ' + p.name + (w.mortal != null ? ' is stabilized' : ' is patched up') + ' and counts as treated by a medtech.', card ? 'Covered by their Trauma Team card: no charge.' : 'Charged ' + cost.toLocaleString() + ' eb' + (have < cost ? ' (they are now ' + (cost - have).toLocaleString() + ' eb in debt)' : '') + '.');
+        } else {
+          const med = state.sheets[req.medicId]; if (!med) return deny('Pick who does the medical work');
+          if (!isGM && !med.ownerId) return deny('Only the DM can use NPCs');
+          if (!p.damage) return deny(p.name + ' is not hurt');
+          if (p.damage >= 41) return deny(p.name + ' is dead');
+          const which = act === 'stabilize' ? '' : act; const skN = medSkillName(med, which); const sk = medSkill(med, which); const tech = effStat(med, 'TECH');
+          const r = roll('1d10!+' + (tech + sk)); let dv;
+          if (act === 'stabilize') { if (w.mortal == null) return deny(p.name + ' is not dying: use First Aid or Medical Tech instead'); if (p.stable) return deny(p.name + ' is already stable'); dv = p.damage; }
+          else dv = MED_DV[Math.min(3, Math.max(0, w.level))];
+          ok = !r.fumble && r.total >= dv;
+          lines.push(med.name + ': ' + rollToText(r) + ' (TECH ' + tech + ' + ' + skN + ' ' + sk + ') vs ' + dv);
+          title = (act === 'stabilize' ? '🩺 ' + med.name + ' tries to stabilize ' : act === 'medtech' ? '💉 ' + med.name + ' treats (Medical Tech) ' : '🩹 ' + med.name + ' gives first aid to ') + p.name;
+          if (act === 'stabilize') { if (ok) p.stable = true; plain.push(ok ? 'Stabilized! Rolled ' + r.total + ' vs ' + dv + ' (their total damage). ' + p.name + ' stops making death saves.' : 'Failed: rolled ' + r.total + ', needed ' + dv + ' (their total damage). ' + p.name + ' is still dying. Try again next turn.'); }
+          else { const kind = act === 'medtech' ? 'medtech' : 'firstaid'; if (ok && !(p.treated === 'medtech' && kind === 'firstaid')) p.treated = kind;
+            plain.push(ok ? 'Success: rolled ' + r.total + ' vs ' + dv + ' (' + w.label + ' wounds). ' + p.name + ' now heals ' + (p.treated === 'medtech' ? '1 point a day' : '½ a point a day') + ' while resting.' : 'Failed: rolled ' + r.total + ', needed ' + dv + ' (' + w.label + ' wounds).');
+            if (ok && w.mortal != null && !p.stable) plain.push('They are still dying: stabilize them too.'); }
+          const en = explodeNote(r); if (en) plain.unshift(en);
+        }
+        const clean = sanitizeSheet(p); clean.id = pat.id; clean.ownerId = pat.ownerId;
+        out.ops.push({ type: 'sheet.upsert', sheet: clean }, { type: 'chat', msg: chatMsg({ combat: { title, hit: ok, hits: 0, wounds: 0, lines: lines.length ? lines : plain.slice(), plain, med: true } }) });
+        return out;
+      }
+      case 'therapy': {
+        const sh = state.sheets[req.sheetId]; if (!sh) return deny(); if (!isGM && !sh.ownerId) return deny('Only the DM can use NPCs');
+        const n = clamp(req.sessions || 1, 1, 52); const cost = clamp(req.cost === undefined ? 1000 : req.cost, 0, 1e7) * n; const ns = clone(sh);
+        if (!isGM && (Number(ns.eddies) || 0) < cost) return deny('Not enough eddies: therapy costs ' + cost.toLocaleString() + ' eb');
+        const hi = humanityInfo(ns); const r = roll(n + 'd6'); const gain = Math.min(r.total, Math.max(0, hi.max - hi.now));
+        ns.eddies = (Number(ns.eddies) || 0) - cost; ns.humanityOther = (Number(ns.humanityOther) || 0) - gain;
+        const clean = sanitizeSheet(ns); clean.id = sh.id; clean.ownerId = sh.ownerId;
+        out.ops.push({ type: 'sheet.upsert', sheet: clean }, { type: 'chat', msg: chatMsg({ text: '🧠 ' + ns.name + ' does ' + n + ' week' + (n === 1 ? '' : 's') + ' of therapy (' + cost.toLocaleString() + ' eb): ' + rollToText(r) + ' → +' + gain + ' Humanity (now ' + clean.humanity + ' of ' + hi.max + ').' }) });
+        return out;
+      }
+      case 'ip.award': { // DM hands out Improvement Points
+        if (!isGM) return deny('Only the DM can award IP');
+        const n = clamp(req.amount, -1e5, 1e5); if (!n) return deny('How many IP?'); const why = str(req.reason || '', 120); const names = [];
+        for (const id of (Array.isArray(req.sheetIds) ? req.sheetIds : []).slice(0, 30)) { const sh = state.sheets[id]; if (!sh) continue; const ns = clone(sh); ns.ip = Math.max(0, (Number(ns.ip) || 0) + n); ns.ipLog = (ns.ipLog || []).concat([{ t: Date.now(), n, why: why || 'Award from the DM' }]); const c = sanitizeSheet(ns); c.id = sh.id; c.ownerId = sh.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: c }); names.push(sh.name); }
+        if (!names.length) return deny('Pick characters');
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '⭐ The DM awards ' + n + ' IP to ' + names.join(', ') + (why ? ' for ' + why : '') + '.' }) }); return out;
+      }
+      case 'chase.set': { if (!isGM) return deny('Only the DM can set up the chase'); const c = req.chase ? cleanChase(req.chase, state) : null; out.ops.push({ type: 'chase.set', chase: c }); if (c && req.announce) out.ops.push({ type: 'chat', msg: chatMsg({ text: '🚗 ' + str(req.announce, 200) }) }); return out; }
+      case 'chase.roll': {
+        const c = state.chase && clone(state.chase); if (!c || !c.on) return deny('No chase running');
+        const car = c.cars.find(x => x.id === req.carId); if (!car) return deny('No such vehicle'); if (car.out) return deny('That vehicle is out of the chase');
+        const drv = state.sheets[car.driverId]; if (!drv) return deny('This vehicle has no driver'); if (!isGM && !drv.ownerId) return deny("Only the DM rolls for NPC drivers");
+        const own = state.sheets[car.sheetId]; const v = own && own.vehicles && own.vehicles[car.vIdx]; if (!v) return deny('The vehicle is gone from its sheet');
+        if (v.sdp <= 0) { car.out = true; out.ops.push({ type: 'chase.set', chase: c }); return deny(v.name + ' is wrecked'); }
+        const dv = clamp(req.dv || 15, 5, 40); const skN = vehSkill(v); const sk = skillVal(drv, skN) || (skN !== 'Driving' ? 0 : 0); const ref = effStat(drv, 'REF'); const man = Number(v.man) || 0;
+        const r = roll('1d10!+' + (ref + sk + man)); const base = Math.max(1, Math.round((Number(v.mph) || 60) / 10)); let txt;
+        const lines = ['Driving check: ' + rollToText(r) + ' (REF ' + ref + ' + ' + skN + ' ' + sk + ' + maneuver ' + (man >= 0 ? '+' : '') + man + ') vs ' + dv];
+        if (!r.fumble && r.total >= dv) { const gain = base + (r.total - dv) * 2; car.pos += gain; txt = car.label + ' makes it (' + r.total + ' vs ' + dv + '): +' + gain + ' m.'; }
+        else {
+          let cl = roll('1d6').total + (/motorcycle|bike/i.test(v.type) ? -1 : 0); cl = Math.max(1, cl); const ownC = clone(own); const vv = ownC.vehicles[car.vIdx];
+          if (cl <= 2) { car.pos += Math.floor(base / 2); txt = car.label + ' fails (' + r.total + ' vs ' + dv + ') and skids: control loss ' + cl + ', only +' + Math.floor(base / 2) + ' m.'; }
+          else if (cl <= 4) { const back = roll('1d10').total * 3; car.pos -= back; txt = car.label + ' fails (' + r.total + ' vs ' + dv + '): MAJOR SKID (' + cl + '), slides and loses ' + back + ' m.'; }
+          else { const d = roll('5d6'); const loss = Math.max(0, d.total - (Number(vv.sp) || 0)); vv.sdp = Math.max(0, vv.sdp - loss); car.out = true; txt = car.label + ' fails (' + r.total + ' vs ' + dv + '): ROLLOVER (' + cl + ')! Out of the chase. Vehicle takes ' + d.total + ' − SP ' + (vv.sp || 0) + ' = ' + loss + ' SDP (' + vv.sdp + ' left). Everyone inside takes 5d6 (' + d.total + ') damage: the DM applies it.';
+            const cc = sanitizeSheet(ownC); cc.id = own.id; cc.ownerId = own.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: cc }); }
+          lines.push('Control loss: 1d6 → ' + cl);
+        }
+        car.last = txt; const st = chaseStatus(c); c.log.push('Round ' + c.round + ': ' + txt); if (st) c.log.push(st); c.log = c.log.slice(-60);
+        out.ops.push({ type: 'chase.set', chase: c }, { type: 'chat', msg: chatMsg({ combat: { title: '🚗 Chase · ' + car.label + ' (' + drv.name + ' driving)', hit: !r.fumble && r.total >= dv, hits: 0, wounds: 0, lines, plain: [txt].concat(st ? [st] : []) } }) });
+        return out;
+      }
+      case 'chase.hit': { // damage to a vehicle: minus its SP, off its SDP
+        const own = state.sheets[req.sheetId]; if (!own) return deny(); if (!isGM && !own.ownerId) return deny('Only the DM can change NPC vehicles');
+        const ns = clone(own); const v = ns.vehicles[Number(req.vIdx)]; if (!v) return deny('No such vehicle');
+        let dmg; try { dmg = roll(String(req.dmg || '0')).total; } catch (e) { return deny('Damage must be a number or dice like 4d6'); }
+        const sp = req.ap ? Math.floor((v.sp || 0) / 2) : (v.sp || 0); const loss = Math.max(0, dmg - sp); v.sdp = Math.max(0, v.sdp - loss);
+        const cc = sanitizeSheet(ns); cc.id = own.id; cc.ownerId = own.ownerId; out.ops.push({ type: 'sheet.upsert', sheet: cc });
+        if (state.chase && v.sdp <= 0) { const c = clone(state.chase); c.cars.forEach(x => { if (x.sheetId === own.id && x.vIdx === Number(req.vIdx)) x.out = true; }); out.ops.push({ type: 'chase.set', chase: c }); }
+        out.ops.push({ type: 'chat', msg: chatMsg({ text: '💥 ' + v.name + ' takes ' + dmg + ' damage − SP ' + sp + ' = ' + loss + ' SDP. ' + (v.sdp <= 0 ? 'WRECKED!' : v.sdp + '/' + v.sdpMax + ' left.') }) }); return out;
+      }
+      case 'log.session': { if (!isGM) return deny(); const ss = state.sessions || []; const n = ss.length + 1; out.ops.push({ type: 'log.session', s: { id: uid(), n, start: Date.now(), recap: '', title: str(req.title || 'Session ' + n, 80) } }, { type: 'chat', msg: chatMsg({ text: '📅 ' + str(req.title || 'Session ' + n, 80) + ' starts.' }) }); return out; }
+      case 'log.recap': { if (!isGM) return deny(); out.ops.push({ type: 'log.recap', id: str(req.id, 20), recap: str(req.recap || '', 20000), title: req.title !== undefined ? str(req.title, 80) : undefined }); return out; }
+      case 'log.clear': { if (!isGM) return deny(); out.ops.push({ type: 'log.clear' }); return out; }
       case 'ping': out.transient.push({ type: 'ping', x: clamp(req.x, -1e5, 1e5), y: clamp(req.y, -1e5, 1e5), mapId: str(req.mapId, 20), by: sender.id }); return out;
       default: return deny('Unknown action');
     }
@@ -1072,6 +1353,7 @@
   function viewFor(state, playerId) {
     const s = clone(state);
     s.chat = s.chat.filter(m => !m.to || m.to.includes(playerId));
+    if (playerId !== s.gmId && s.log) s.log = s.log.filter(e => !e.gm);
     if (playerId !== s.gmId) s.announcements = (s.announcements || []).filter(a => !a.to || a.to.includes(playerId));
     { const own = s.notepads && s.notepads[playerId]; s.notepads = own ? { [playerId]: own } : {}; } // everyone only gets their own notepad
     if (playerId !== s.gmId) {
@@ -1093,6 +1375,7 @@
     const out = [];
     for (const o of ops) {
       if (o.type === 'chat' && !canSeeMsg(o.msg, playerId)) continue;
+      if (o.type === 'log.add' && o.e.gm) continue; // DM-only entries (private rolls, alerts) stay with the DM
       if (o.type === 'announce.add' && o.a.to && !o.a.to.includes(playerId)) continue;
       if (o.type === 'notepad.set' && o.pid !== playerId) continue;
       if (o.type === 'ncpd.put' && !o.rec.public) { out.push({ type: 'ncpd.delete', id: o.rec.id }); continue; }
@@ -1209,5 +1492,5 @@
   }
 
   root.NCT = { uid, code, clone, roll, rollToText, STATS, SKILLS_BY_STAT, SKILL_STAT, ROLES, LOCS, weaponSkill, blankSheet, statVal, effStat, derived, woundInfo, skillTotal,
-    DEFAULT_MODS, CONDITIONS, strengthBonus, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
+    DEFAULT_MODS, CONDITIONS, medTechVal, FUMBLES, MED_DV, HEAL_RATE, CHASE_DV, vehSkill, chaseStatus, blastRadius, LOG_KINDS, hitOne, strengthBonus, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
 })(typeof window !== 'undefined' ? window : globalThis);

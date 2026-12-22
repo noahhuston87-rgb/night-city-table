@@ -743,3 +743,23 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 .cyform{border:1px solid var(--line);padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
 .cfgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.cfld{display:flex;flex-direction:column;gap:2px;font-size:.65rem}.cfld input,.cfld select,.cfld textarea{font-size:.8rem}
 .handtag{font-size:.62rem;color:var(--t);letter-spacing:.12em}.modtag{font-size:.65rem;color:var(--s)}.dropshare{border:1px dashed var(--line);padding:6px;margin:6px 0;display:flex;flex-direction:column;gap:4px}
+
+#tools button.hidden{display:none}
+#fogbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:var(--bg);border:1px solid var(--p);font-size:.75rem;max-width:90%}
+.medbox .medstat{border:1px solid var(--line);padding:6px 10px;min-width:180px}.medbox .medstat b{font-family:var(--display);color:var(--p);font-size:1rem}.medbox .medstat.dying{border-color:#ff3344;animation:blinkred 1s infinite}.medbox .medstat.dying b{color:#ff3344}
+@keyframes blinkred{50%{box-shadow:0 0 12px #ff3344}}
+.psychowarn{border:1px solid var(--t);color:var(--t);padding:6px 8px;margin-top:6px;font-size:.75rem}.psychowarn b{display:block;letter-spacing:.15em}.psychowarn.psycho{border-color:#ff3344;color:#ff3344;animation:blinkred 1s infinite}
+.ipbox .ipnum b{font-family:var(--display);font-size:1.8rem;color:var(--p)}.iplog{margin-top:6px;font-size:.72rem;color:var(--dim);border-top:1px solid var(--line);padding-top:4px}
+.npcgen{display:flex;gap:6px;align-items:center;flex-wrap:wrap;border:1px dashed var(--p);padding:8px;margin:8px 0}
+.chaserow{border:1px solid var(--line);padding:6px;margin:5px 0}.chaserow.run{border-color:var(--t)}.chaserow.out{opacity:.45}
+.chasehead{font-size:.8rem}.lane{position:relative;height:22px;margin:6px 0;background:repeating-linear-gradient(90deg,transparent 0 18px,color-mix(in srgb,var(--p) 25%,transparent) 18px 20px);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.lane .car{position:absolute;top:1px;transform:translateX(-50%);background:var(--p);color:var(--bg);font-size:.65rem;padding:2px 5px;white-space:nowrap;font-weight:bold}.chaserow.run .lane .car{background:var(--t)}
+.chaselog{max-height:180px;overflow:auto;font-size:.75rem}.chaselog div{border-bottom:1px solid var(--line);padding:2px 0}
+.logrows{max-height:55vh;overflow:auto;font-size:.8rem}.logrow{display:flex;gap:6px;padding:3px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent)}.logrow .when{color:var(--dim);min-width:48px}
+.logrow.k-combat{color:var(--p)}.logrow.k-medical{color:var(--s)}.logrow.k-money{color:var(--t)}
+.hudacts{display:flex;gap:3px;flex-wrap:wrap;align-items:center;margin-right:6px}
+.hudact{display:flex;flex-direction:column;align-items:center;min-width:44px;padding:3px 5px!important;line-height:1.05}.hudact span{font-size:1rem}.hudact small{font-size:.55rem;letter-spacing:.08em}
+#tokenhud .hidden{display:none!important}
+#kbdhelp{position:absolute;left:10px;bottom:10px;z-index:20;opacity:.7}#kbdhelp:hover{opacity:1}
+.shortcuts{display:flex;flex-direction:column;gap:4px;font-size:.82rem}.shortcuts kbd{display:inline-block;min-width:230px;color:var(--t);font-family:var(--mono,monospace);border:1px solid var(--line);padding:1px 6px}
+#sheetsPane .item[draggable="true"]{cursor:grab}

@@ -23,7 +23,7 @@ await p.click('#tabs button[data-tab=sheets]'); await p.click('#sheetsPane >> te
 const box=await p.evaluate(()=>{const r=document.querySelector('#canvas').getBoundingClientRect();return {x:r.x,y:r.y,w:r.width,h:r.height}});
 let hit=false; for(let dx=-140;dx<=140&&!hit;dx+=10) for(let dy=-140;dy<=140&&!hit;dy+=10){ await p.mouse.click(box.x+box.w/2+dx,box.y+box.h/2+dy); hit=await p.isVisible('#tokenhud'); }
 console.log('size bar shown on select:', hit);
-await p.click('#tokenhud button:has-text("3")'); await sleep(300);
+await p.click(".hudact:has-text(\"Size\")"); await sleep(150); await p.click('#tokenhud button:has-text("3")'); await sleep(300);
 console.log('size now:', (await p.textContent('#tokenhud .sz')).trim());
 await p.screenshot({path:'test/t-tokensize.png'});
 console.log('errors:', errs); await b.close(); })();

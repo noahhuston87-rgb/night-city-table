@@ -31,12 +31,12 @@ assert(/Too far for a melee/.test(atk({weapon:1}).error));
 // out of range
 st.maps[mid].tokens[tn.id].x=70*60; assert(/out of range/.test(atk({}).error)); st.maps[mid].tokens[tn.id].x=70*1;
 // many attacks point blank: damage lands, wounds add up, armor wears, never negative
-let hits=0, wounds=0; for(let i=0;i<300;i++){ const s0=JSON.parse(JSON.stringify(st.sheets[nid])); const sw=Object.values(st.sheets).find(x=>x.name==='Ann'); sw.weapons[0].left=10; st.sheets[nid]=Object.assign(N.blankSheet(),{id:nid,name:'Booster',sp:{head:0,torso:10,rArm:0,lArm:0,rLeg:0,lLeg:0}});
+let hits=0, wounds=0; for(let i=0;i<300;i++){ const s0=JSON.parse(JSON.stringify(st.sheets[nid])); const sw=Object.values(st.sheets).find(x=>x.name==='Ann'); sw.weapons[0].left=10; sw.weapons[0].jammed=false; st.sheets[nid]=Object.assign(N.blankSheet(),{id:nid,name:'Booster',sp:{head:0,torso:10,rArm:0,lArm:0,rLeg:0,lLeg:0}});
   const rr=atk({}); assert(!rr.error,rr.error); const cc=st.chat[st.chat.length-1].combat; if(cc.hit){hits++; wounds+=cc.wounds; assert(st.sheets[nid].damage===Math.min(41,cc.wounds) || (st.sheets[nid].damage===41 && cc.lines.some(l=>/killed outright/.test(l))));} assert(st.sheets[nid].damage>=0 && st.sheets[nid].damage<=41); }
 console.log('300 point-blank shots: hits',hits,'avg wounds per hit',(wounds/hits).toFixed(1));
 assert(hits>250,'REF 8 + Handgun 6 vs DV 10 should almost always hit');
 // burst + full auto use the right ammo
-const sw=Object.values(st.sheets).find(x=>x.name==='Ann'); sw.weapons[0].left=10; atk({mode:'burst'}); assert.equal(st.sheets[aid].weapons[0].left,7);
+const sw=Object.values(st.sheets).find(x=>x.name==='Ann'); sw.weapons[0].left=10; sw.weapons[0].jammed=false; atk({mode:'burst'}); assert.equal(st.sheets[aid].weapons[0].left,7);
 atk({mode:'auto',rounds:10}); assert.equal(st.sheets[aid].weapons[0].left,0,'only 7 left so it fires 7');
 assert(/empty/.test(atk({}).error),'empty gun');
 // melee next to them: opposed by the target dodging; unarmed kick with martial arts adds skill to damage

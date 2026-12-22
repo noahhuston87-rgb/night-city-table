@@ -820,7 +820,7 @@
   function reload(sh, wi) {
     const s2 = N.clone(sh); const w = s2.weapons[wi]; if (!w) return;
     if (w.mags > 0) w.mags -= 1; else toast('Reloaded (no spare magazines tracked)');
-    w.left = magSize(w); request({ type: 'sheet.upsert', sheet: s2 });
+    w.left = magSize(w); w.jammed = false; request({ type: 'sheet.upsert', sheet: s2 });
   }
   let ammoOpen = LS.get('nct-ammo-open', true);
   function renderAmmoBar() {
@@ -883,6 +883,8 @@
     const sh = (sheetId && S.sheets[sheetId]) || (turnSheet && canEditSheet(turnSheet) && Object.values(m.tokens).some(t => t.sheetId === turnSheet.id) ? turnSheet : null) || ammoSheet();
     if (!sh) return toast('Make or import a character first', true);
     const me2 = Object.values(m.tokens).find(t => t.sheetId === sh.id); if (!me2) return toast('Place ' + sh.name + ' on the map first (Sheets → Place)', true);
+    { const wc = weaponChoice !== undefined && !String(weaponChoice).startsWith('unarmed') ? sh.weapons[Number(weaponChoice)] : null; // grenades & launchers: pick a spot, not a token
+      if (wc && N.blastRadius(wc) > 0 && !N.isMeleeWeapon(wc)) return aimArea(sh, me2, Number(weaponChoice)); }
     const tgt = targetId && m.tokens[targetId];
     if (!tgt || tgt.id === me2.id) { pendingAttack = { weaponChoice, sheetId: sh.id }; setTool('target'); return toast('🎯 Click the token ' + sh.name + ' should attack', false); }
     pendingAttack = null;
@@ -892,7 +894,10 @@
     const wsel = el('select', { class: 'grow' }, ...sh.weapons.map((w, i) => el('option', { value: String(i), text: (w.name || 'Weapon') + ' · ' + (w.damage || '?') + (parseInt(w.shots, 10) ? ' · ' + (w.left ?? w.shots) + '/' + w.shots + ' rds' : '') , selected: String(weaponChoice) === String(i) })),
       el('option', { value: 'unarmed:punch', text: 'Unarmed: Punch (1d6/2)', selected: weaponChoice === 'unarmed:punch' }), el('option', { value: 'unarmed:kick', text: 'Unarmed: Kick (1d6)' }), el('option', { value: 'unarmed:strike', text: 'Unarmed: Strike (1d6/2)' }));
     if (weaponChoice === undefined && !sh.weapons.length) wsel.value = 'unarmed:punch';
-    const mode = el('select', null, el('option', { value: 'single', text: 'Single shot' }), el('option', { value: 'burst', text: '3-round burst (+3 close/medium)' }), el('option', { value: 'auto', text: 'Full auto' }));
+    const mode = el('select', null, el('option', { value: 'single', text: 'Single shot' }), el('option', { value: 'burst', text: '3-round burst (+3 close/medium)' }), el('option', { value: 'auto', text: 'Full auto' }), el('option', { value: 'suppress', text: 'Suppressive fire (hose an area)' }));
+    const width = el('input', { type: 'number', value: 4, min: 1, max: 40, style: 'width:64px', title: 'Width of the zone in metres' });
+    const areaBtn = el('button', { class: 'pink hidden', text: '💣 Throw / fire at a spot', onclick: () => { closeModal(); aimArea(sh, me2, Number(wsel.value)); } });
+    const unjamBtn = el('button', { class: 'hidden', text: '🔧 UNJAM', onclick: () => { request({ type: 'weapon.unjam', sheetId: sh.id, wi: Number(wsel.value) }); closeModal(); } });
     const rounds = el('input', { type: 'number', value: 10, min: 1, max: 200, style: 'width:70px', title: 'Rounds fired' });
     const called = el('select', { class: 'hidden' }, el('option', { value: '', text: 'Random (roll 1d10)' }), ...N.LOCS.map(([k, l]) => el('option', { value: k, text: 'Called shot: ' + l + ' (−4)' })));
     // aim: click a body part on the target (−4 to hit), or leave it to the dice
@@ -913,8 +918,12 @@
     const update = () => {
       const wv = wsel.value; const w = wv.startsWith('unarmed:') ? null : draft.weapons[Number(wv)];
       const melee = !w || N.isMeleeWeapon(w);
-      mode.disabled = melee; rounds.style.display = mode.value === 'auto' && !melee ? '' : 'none';
+      mode.disabled = melee; rounds.style.display = (mode.value === 'auto' || mode.value === 'suppress') && !melee ? '' : 'none'; width.style.display = mode.value === 'suppress' && !melee ? '' : 'none';
+      areaBtn.classList.toggle('hidden', !(w && !melee && N.blastRadius(w) > 0)); unjamBtn.classList.toggle('hidden', !(w && w.jammed));
       const lines = ['Distance to ' + tName + ': ' + dist + ' m'];
+      if (w && w.jammed) lines.push('⚠ ' + (w.name || 'This weapon') + ' is JAMMED. Clear it first (UNJAM uses your action).');
+      if (!melee && mode.value === 'suppress') lines.push('Suppressive fire: ' + rounds.value + ' rounds across ' + width.value + ' m around ' + tName + '. Everyone in the zone must beat ' + Math.ceil((Number(rounds.value) || 1) / (Number(width.value) || 1)) + ' on 1d10 + REF + Athletics or take 1d6 hits.');
+      if (w && !melee && N.blastRadius(w) > 0) lines.push('💣 This is an area weapon (' + N.blastRadius(w) + ' m blast). Use "Throw / fire at a spot" to aim at the ground.');
       if (melee) { lines.push(dist > 3 ? '⚠ Too far for melee: move next to them first' : 'Melee: your roll vs their REF + Dodge & Escape (they roll automatically)'); }
       else {
         const range = N.weaponRange(w, draft), band = N.rangeBand(dist, range);
@@ -934,17 +943,17 @@
       preview.textContent = lines.join('\n');
       chips.textContent = ''; chips.append(el('div', { class: 'dim', style: 'font-size:.75rem;margin:6px 0 3px', text: 'Toggles (click to switch on/off):' }), modChips(draft, true, () => { saveSheetNow(draft); update(); }));
     };
-    [wsel, mode, rounds, called, cover, ap, extra].forEach(x => x.addEventListener('input', update));
+    [wsel, mode, rounds, width, called, cover, ap, extra].forEach(x => x.addEventListener('input', update));
     const go = () => {
       const x = (extra.value || '').trim(); if (x && N.cleanModValue(x) === null) return toast('"' + x + '" isn\'t a modifier like +2 or -3', true);
       const names = activeMods(draft, 'hit').map(md => md.name + ' ' + modValue(draft, md)).concat(x ? ['DM ' + N.cleanModValue(x)] : []);
-      request({ type: 'attack', mapId: m.id, attackerToken: me2.id, targetToken: tgt.id, weapon: wsel.value, mode: mode.value, rounds: Number(rounds.value) || 10,
+      request({ type: 'attack', mapId: m.id, attackerToken: me2.id, targetToken: tgt.id, weapon: wsel.value, mode: mode.value, rounds: Number(rounds.value) || 10, width: Number(width.value) || 4,
         called: called.value, cover: Number(cover.value) || 0, ap: ap.checked, hitMod: modsStr('hit') + (x ? N.cleanModValue(x) : ''), dmgMod: modsStr('dmg'), hitNote: names.join(', ') });
       closeModal(); if (curTab !== 'chat') flashChat();
     };
     mm.append(el('div', { class: 'col' },
       el('div', { class: 'row' }, el('label', { text: 'Weapon' }), wsel),
-      el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Fire' }), mode, rounds),
+      el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Fire' }), mode, rounds, width, areaBtn, unjamBtn),
       el('div', { class: 'aimwrap' }, el('div', null, el('b', { text: 'Aim at' }), el('div', { class: 'dim', style: 'font-size:.72rem;max-width:200px', text: 'Pick a body part to aim at (−4 to hit), or let the dice pick. A head hit does double damage.' })), body, called),
       el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Target cover' }), cover, el('label', { class: 'row' }, ap, 'Armor-piercing ammo'), el('label', { text: 'Extra' }), extra)),
       chips, preview,
@@ -1188,7 +1197,7 @@
     q.oninput = draw;
     m.append(el('p', { class: 'dim', text: 'Ready-made opponents with full sheets. Added NPCs are only visible to you, and you can edit them like any sheet.' }),
       el('div', { class: 'row', style: 'flex-wrap:wrap' }, q, el('label', { text: 'How many' }), count, el('label', { class: 'row' }, place, 'Place on the map'), el('label', { class: 'row' }, hide, 'Hidden from players')),
-      list);
+      npcGenRow(count, place, hide), list);
     draw();
   }
   function previewNpc(s) {
@@ -2173,6 +2182,10 @@
           oninput: e => { const v = Number(e.target.value); const bar = e.target.parentElement; bar.querySelector('.hum-mark').style.left = (hi.max ? v / hi.max * 100 : 0) + '%'; const big = bar.closest('.pan').querySelector('.hum-now'); if (big) big.textContent = v.toFixed(1); },
           onchange: e => { s.humanityOther = Math.round((hi.max - hi.cyber - Number(e.target.value)) * 10) / 10; sheetSaved(); } }) : null),
       canEd && hi.other ? el('div', { class: 'row', style: 'margin-top:4px' }, el('span', { class: 'dim grow', style: 'font-size:.7rem', text: 'Changed by hand: ' + (hi.other > 0 ? '−' : '+') + Math.abs(hi.other) + ' compared with your cyberware' }), el('button', { class: 'small', text: 'AUTO', title: 'Go back to the value worked out from cyberware', onclick: () => { s.humanityOther = 0; sheetSaved(); } })) : null,
+      hi.now <= 20 ? el('div', { class: 'psychowarn' + (hi.now <= 0 ? ' psycho' : '') }, el('b', { text: hi.now <= 0 ? '☠ CYBERPSYCHO' : hi.now <= 10 ? '⚠ ON THE EDGE' : '⚠ UNSTABLE' }),
+        el('div', { text: hi.now <= 0 ? 'Humanity has hit 0: this character has lost it. The DM decides what they do now.' : 'Humanity ' + hi.now.toFixed(1) + ': cold, distant, losing touch (EMP ' + Math.max(0, Math.ceil(hi.now / 10)) + '). At 0 they go cyberpsycho.' })) : null,
+      canEd ? el('div', { class: 'row', style: 'margin-top:6px' }, el('span', { class: 'dim grow', style: 'font-size:.7rem', text: 'Therapy: 1,000 eb a week, gets back 1d6 Humanity per week.' }),
+        el('button', { class: 'small', text: '🧠 THERAPY', onclick: () => subAsk('Therapy for ' + s.name, [{ label: 'Weeks (1,000 eb each, +1d6 Humanity per week)', type: 'number', value: 1 }], v => { const n = Math.max(1, Math.min(52, parseInt(v, 10) || 0)); if (n) request({ type: 'therapy', sheetId: s.id, sessions: n }); }) })) : null,
       el('div', { class: 'hum-lab' }, el('span', { style: 'color:var(--red)', text: '0 - CYBERPSYCHO' }), el('span', { style: 'color:var(--t)', text: '10-20 UNSTABLE' }), el('span', { style: 'color:var(--p)', text: hi.max + ' - STABLE' })),
       hi.unrolled.length && canEd ? el('div', { class: 'row', style: 'margin-top:6px' }, el('span', { class: 'dim grow', text: 'Not rolled yet: ' + hi.unrolled.join(', ') }), el('button', { class: 'small pink', text: '🎲 Roll HL', onclick: () => { s.cyberware.forEach(c => { const h = String(c.hl || ''); if ((!c.state || c.state === 'installed') && /d/i.test(h)) { try { const r = N.roll(h); request({ type: 'chat', text: '🎲 ' + s.name + ' rolled ' + h + ' Humanity Loss for ' + c.name + ': ' + r.total }); c.hl = String(r.total); } catch (e) { } } }); sheetSaved(); } })) : null);
     const inst = s.cyberware.filter(c => !c.state || c.state === 'installed'), person = s.cyberware.filter(c => c.state === 'person'), stored = (s.storage || []).filter(x => x.kind === 'cyber');

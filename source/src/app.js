@@ -344,7 +344,7 @@
     checkAnnouncements(); if (!window.__npMigrated && S) { window.__npMigrated = S.id; migrateNotepad(); }
     const wb = $('#webBtn'); wb.classList.toggle('hidden', role !== 'host'); wb.textContent = '🌐 Web: ' + (S.allowWeb ? 'ON' : 'off'); wb.classList.toggle('primary', !!S.allowWeb);
     $('#backupBtn').classList.toggle('hidden', !isGM());
-    $$('.gmonly').forEach(b => b.classList.toggle('hidden', !isGM()));
+    $$('.gmonly, .gmtool').forEach(b => b.classList.toggle('hidden', !isGM()));
     renderPeople();
     renderChat(full); renderTalk(full);
     renderMacroBar();
@@ -506,7 +506,7 @@
   function fitView(force) { const m = activeMap(); if (!m) return; if (force || !views[m.id]) views[m.id] = fitFor(m); draw(); }
   const toWorld = (sx, sy) => { const v = view(); return { x: (sx - v.x) / v.z, y: (sy - v.y) / v.z }; };
   function tokenPx(t, m) { return t.size * m.grid.size; }
-  function visibleTokens(m) { return Object.values(m.tokens).filter(t => !t.hidden || isGM()); }
+  function visibleTokens(m) { return Object.values(m.tokens).filter(t => (!t.hidden || isGM()) && seenToken(m, t)); }
   let touchSlop = 0; // extra screen pixels around tokens for fingers
   function hitToken(wx, wy) {
     const m = activeMap(); if (!m) return null; const list = visibleTokens(m);
@@ -536,9 +536,12 @@
     }
     ctx.strokeStyle = TH.p; ctx.globalAlpha = 0.5; ctx.lineWidth = 2 / v.z; ctx.strokeRect(0, 0, m.w, m.h); ctx.globalAlpha = 1;
     if (drag && m.tokens[drag.id]) drawMoveRuler(m.tokens[drag.id], m, v, 'under');
+    drawFogAndFx(m, v, 'fog');
     for (const t of visibleTokens(m)) drawToken(t, m, v);
+    drawTurnRing(m, v); drawGroupSel(m, v);
     if (drag && m.tokens[drag.id]) drawMoveRuler(m.tokens[drag.id], m, v, 'over');
     drawTargeting(m, v);
+    drawFogAndFx(m, v, 'fx');
     if (ruler) {
       ctx.save(); ctx.strokeStyle = TH.t; ctx.lineWidth = 3 / v.z; ctx.setLineDash([10 / v.z, 6 / v.z]);
       ctx.beginPath(); ctx.moveTo(ruler.x1, ruler.y1); ctx.lineTo(ruler.x2, ruler.y2); ctx.stroke(); ctx.setLineDash([]);
@@ -595,7 +598,7 @@
   }
   function drawToken(t, m, v) {
     const p = tokenPx(t, m); let x = t.x, y = t.y;
-    if (drag && drag.id === t.id) { x = drag.x; y = drag.y; }
+    if (drag && drag.id === t.id) { x = drag.x; y = drag.y; } else if (gdrag && multi.has(t.id) && gdrag.orig[t.id]) { x = gdrag.orig[t.id].x + gdrag.dx; y = gdrag.orig[t.id].y + gdrag.dy; }
     const cx = x + p / 2, cy = y + p / 2, r = p / 2 - 2 / v.z;
     const sh = t.sheetId && S.sheets[t.sheetId];
     const face = t.face > 0 && t.faces && t.faces[t.face - 1];
@@ -638,7 +641,7 @@
     ctx.restore();
   }
   function onFx(list) {
-    for (const f of list || []) if (f.type === 'sound') playSound(f.track, f.volume); else if (f.type === 'ping') { pings.push({ x: f.x, y: f.y, mapId: f.mapId, t0: performance.now(), color: playerColor(f.by) }); draw(); }
+    for (const f of list || []) if (f.type === 'sound') playSound(f.track, f.volume); else if (f.type === 'blast') addBlast(f); else if (f.type === 'ping') { pings.push({ x: f.x, y: f.y, mapId: f.mapId, t0: performance.now(), color: playerColor(f.by) }); draw(); }
   }
   function snap(v, size, off) { return Math.round((v - off) / size) * size + off; }
 
@@ -662,11 +665,13 @@
       const lt = hitToken(w.x, w.y);
       if (lt) { const cx = e.clientX, cy = e.clientY, sx = e.offsetX, sy = e.offsetY; longPress = { sx, sy, timer: setTimeout(() => { longPress = null; drag = null; draw(); if (navigator.vibrate) navigator.vibrate(15); openCtx(lt, cx, cy); }, 550) }; }
     }
-    if (e.button === 0 && tool !== 'ping' && !e.altKey && !(e.pointerType === 'touch' && hitToken(w.x, w.y))) startHoldPing(e, w, m);
+    if (e.button === 0 && !['ping', 'fog', 'wall', 'blast'].includes(tool) && !e.altKey && !(e.pointerType === 'touch' && hitToken(w.x, w.y))) startHoldPing(e, w, m);
     if (e.button === 1 || e.button === 2) { pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: e.button }; if (e.button === 2) ctxDown = { x: e.clientX, y: e.clientY, w }; return; }
     if (e.altKey || tool === 'ping') { request({ type: 'ping', x: w.x, y: w.y, mapId: m.id }); return; }
     if (tool === 'ruler') { ruler = { x1: w.x, y1: w.y, x2: w.x, y2: w.y, active: true }; draw(); return; }
     if (tool === 'target') { const tt = hitToken(w.x, w.y); const own = selfTokenId(); setTarget(tt && tt.id !== own ? tt : null); return; }
+    if (extraToolDown(e, w, m)) return;
+    if (groupDown(e, w, m)) return;
     const t = hitToken(w.x, w.y);
     if (t) {
       selected = t.id;
@@ -699,6 +704,7 @@
     }
     if (pan) { const v = view(); const dx = e.offsetX - pan.sx, dy = e.offsetY - pan.sy; if (Math.abs(dx) + Math.abs(dy) > 3) pan.moved = true; v.x += dx; v.y += dy; pan.sx = e.offsetX; pan.sy = e.offsetY; draw(); return; }
     const w = toWorld(e.offsetX, e.offsetY);
+    if (extraToolMove(w)) return;
     if (drag) { drag.x = w.x - drag.dx; drag.y = w.y - drag.dy; draw(); return; }
     if (ruler && ruler.active) { ruler.x2 = w.x; ruler.y2 = w.y; draw(); }
     const t = hitToken(w.x, w.y); cv.style.cursor = tool === 'ruler' || tool === 'target' ? 'crosshair' : tool === 'ping' ? 'cell' : t && canMoveToken(t) ? 'grab' : 'default';
@@ -713,6 +719,7 @@
   cv.addEventListener('pointerup', e => {
     cancelHoldPing(); cancelLongPress(); if (touchEnd(e)) return;
     const m = activeMap();
+    if (extraToolUp(e, m)) return;
     if (pan) { const wasRight = pan.button === 2 && !pan.moved; pan = null; if (wasRight && ctxDown) { const t = hitToken(ctxDown.w.x, ctxDown.w.y); if (t) openCtx(t, ctxDown.x, ctxDown.y); } ctxDown = null; return; }
     if (drag && m) {
       const t = m.tokens[drag.id]; let x = drag.x, y = drag.y;
@@ -849,7 +856,7 @@
   function placeToken(t) {
     if (isPhone()) setTimeout(() => selectTab('map'), 50);
     const m = activeMap(); if (!m) return toast('Show a map first', true);
-    const w = toWorld(W / 2, H / 2); const p = (t.size || 1) * m.grid.size;
+    const w = t._at || toWorld(W / 2, H / 2); delete t._at; const p = (t.size || 1) * m.grid.size;
     const g = m.grid.size;
     let bx = snap(Math.max(0, Math.min(m.w - p, w.x - p / 2)), g, m.grid.ox), by = snap(Math.max(0, Math.min(m.h - p, w.y - p / 2)), g, m.grid.oy);
     const taken = (x, y) => Object.values(m.tokens).some(o => Math.abs(o.x - x) < g / 2 && Math.abs(o.y - y) < g / 2);
@@ -919,7 +926,7 @@
     for (const s of list) {
       const w = N.woundInfo(s.damage);
       const av = el('div', { class: 'avatar', style: (s.portrait ? 'background-image:url("' + s.portrait.replace(/"/g, '%22') + '");' : '') + 'border-color:' + (s.ownerId ? playerColor(s.ownerId) : '#ff2a6d') }, s.portrait ? '' : (s.name[0] || '?').toUpperCase());
-      box.append(el('div', { class: 'item' }, av,
+      box.append(el('div', { class: 'item', draggable: canEditSheet(s) && !!activeMap() ? 'true' : null, title: canEditSheet(s) && activeMap() ? 'Drag onto the map to place a token' : '', ondragstart: e => { e.dataTransfer.setData('text/nct-sheet', s.id); e.dataTransfer.effectAllowed = 'copy'; } }, av,
         el('div', { class: 'grow', style: 'min-width:0' }, el('div', { style: 'font-weight:700', text: s.name + (s.handle ? ' "' + s.handle + '"' : '') }),
           el('div', { class: 'dim', style: 'font-size:13px', text: ((N.ROLES[s.role] && N.ROLES[s.role].label) || s.role) + ' · ' + (s.ownerId ? playerName(s.ownerId) : 'NPC') + ' · ' + w.label })),
         el('button', { class: 'small', text: 'Open', onclick: () => openSheetModal(s.id) }),
@@ -1224,8 +1231,8 @@
       el('button', { class: 'primary', text: 'Done', onclick: closeModal }));
     const tabs = [['stats', 'Statistics'], ['skills', 'Skills'], ['combat', 'Combat'], ['cyber', 'Cyberware'], ['gear', 'Gear'], ['vehicles', 'Vehicles'], ['crafting', 'Crafting'], ['lifestyle', 'Lifestyle'], ['macros', 'Macros'], ['notes', 'Notes']];
     const tabBar = el('div', { class: 'sheettabs full' }, ...tabs.map(([k, l]) => el('button', { class: sheetTab === k ? 'on' : '', text: l, onclick: () => { sheetTab = k; renderSheetModal(false); } })));
-    const body = sheetTab === 'skills' ? [skillBox] : sheetTab === 'combat' ? [deriv, el('div', { class: 'box' }, el('h3', { text: 'ROLL TOGGLES' }), modChips(s, ed, () => { saveSheetSoon(); renderSheetModal(false); }), el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:8px', text: 'Switched-on toggles (●) are added to attacks and damage automatically.' })), weapBox]
-      : sheetTab === 'cyber' ? cyberTab(s, canEd) : sheetTab === 'gear' ? gearTab(s, canEd) : sheetTab === 'vehicles' ? vehiclesTab(s, canEd) : sheetTab === 'crafting' ? craftingTab(s, canEd) : sheetTab === 'lifestyle' ? lifestyleTab(s, canEd) : sheetTab === 'macros' ? [macBox] : sheetTab === 'notes' ? [notes] : [statBox, derivedBox];
+    const body = sheetTab === 'skills' ? [ipBox(s, canEd), skillBox] : sheetTab === 'combat' ? [medicalBox(s, canEd), deriv, el('div', { class: 'box' }, el('h3', { text: 'ROLL TOGGLES' }), modChips(s, ed, () => { saveSheetSoon(); renderSheetModal(false); }), el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:8px', text: 'Switched-on toggles (●) are added to attacks and damage automatically.' })), weapBox]
+      : sheetTab === 'cyber' ? cyberTab(s, canEd) : sheetTab === 'gear' ? gearTab(s, canEd) : sheetTab === 'vehicles' ? vehiclesTab(s, canEd) : sheetTab === 'crafting' ? craftingTab(s, canEd) : sheetTab === 'lifestyle' ? lifestyleTab(s, canEd) : sheetTab === 'macros' ? [macBox] : sheetTab === 'notes' ? [lifepathBox(s, canEd), notes] : [statBox, derivedBox];
     body.forEach(b => b.classList.add('full'));
     if (canEd) { const hc = cog('header'); hc.classList.add('cog-head'); head.style.position = 'relative'; head.append(hc); }
     m.appendChild(el('div', { class: 'sheet' }, head, tabBar, ...body, foot));
