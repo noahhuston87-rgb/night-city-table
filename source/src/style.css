@@ -811,3 +811,25 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 }
 @media (max-width:760px){ #appsBtn{order:-1;border-color:var(--t)!important;color:var(--t)} #tools button[data-label]{width:42px} #tools{gap:4px} }
 @media (max-width:760px){#kbdhelp{display:none}}
+/* ===== map setup ===== */
+#layerbox{display:flex;flex-direction:column;align-items:center;gap:3px;width:100%}
+#layerbox.hidden{display:none}
+#tools .layerbtn{width:44px;height:26px;min-height:26px;font-size:.5rem!important;letter-spacing:.04em;padding:2px 0;overflow:hidden}
+.layerbtn.on{background:color-mix(in srgb,var(--p) 18%,transparent);border-color:var(--p);color:var(--p)}
+.layerbtn[data-layer=gm].on{border-color:var(--t);color:var(--t);background:color-mix(in srgb,var(--t) 15%,transparent)}
+#drawbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:30;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px 10px;background:var(--bg);border:1px solid var(--p);font-size:.75rem;max-width:92%}
+#drawbar .swatch{width:22px;height:22px;min-height:22px;padding:0;border:2px solid #000}#drawbar .swatch.on{outline:2px solid var(--t)}
+#pinpop{position:absolute;z-index:40;width:260px;padding:10px;background:var(--bg);border:1px solid var(--p);box-shadow:0 0 14px var(--glow)}
+#mapstrip{position:absolute;top:0;left:0;right:0;z-index:25;display:flex;gap:8px;align-items:stretch;padding:6px 8px;background:color-mix(in srgb,var(--bg) 88%,transparent);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:thin}
+#mapstrip.closed{right:auto;background:transparent;border:0}
+#mapstrip .stripToggle{align-self:center;white-space:nowrap}
+.mapcard{display:flex;align-items:center;gap:8px;padding:4px 8px 4px 4px;border:1px solid var(--line);cursor:pointer;min-width:200px;background:var(--bg)}
+.mapcard.viewing{border:2px solid var(--p);background:color-mix(in srgb,var(--p) 12%,var(--bg))}.mapcard.live .mc-sub{color:var(--t)}.mapcard.drop{outline:2px dashed var(--t)}
+.mapcard .thumb{width:56px;height:38px;flex:none;background:#000 center/cover;border:1px solid var(--line);background-image:repeating-linear-gradient(0deg,transparent 0 8px,color-mix(in srgb,var(--p) 35%,transparent) 8px 9px),repeating-linear-gradient(90deg,transparent 0 8px,color-mix(in srgb,var(--p) 35%,transparent) 8px 9px)}
+.mc-body{display:flex;flex-direction:column;gap:2px;min-width:0}.mc-body b{font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}.mc-sub{font-size:.62rem;color:var(--dim)}
+.pchips{display:flex;gap:3px;flex-wrap:wrap}.pchip{font-size:.6rem;padding:1px 5px;border:1px solid var(--pc);color:var(--pc);cursor:grab;opacity:.6}.pchip.on{opacity:1}
+#mapstrip .newmap{align-self:center;white-space:nowrap;border-style:dashed}.striphint{align-self:center;font-size:.65rem;white-space:nowrap}
+body:has(#mapstrip:not(.closed)) #fogbar,body:has(#mapstrip:not(.closed)) #drawbar,body:has(#mapstrip:not(.closed)) #alignbar{top:62px}
+#alignbar{position:absolute;top:8px;left:50%;transform:translateX(-50%);z-index:31;display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:var(--bg);border:2px solid var(--t);color:var(--t);font-size:.78rem;max-width:94%}
+.mapset .mapgrid2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.mapset > *{margin-bottom:6px}

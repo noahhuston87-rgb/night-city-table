@@ -441,9 +441,15 @@
       case 'player.upsert': state.players[op.player.id] = Object.assign(state.players[op.player.id] || {}, op.player); break;
       case 'meta': if (op.name) state.name = op.name; if (op.theme !== undefined) state.theme = op.theme; if (op.day) state.day = op.day; break;
       case 'map.add': state.maps[op.map.id] = op.map; if (!state.activeMapId) state.activeMapId = op.map.id; break;
-      case 'map.update': if (state.maps[op.id]) { const m = state.maps[op.id]; if (op.patch.grid) m.grid = Object.assign({}, m.grid, op.patch.grid); for (const k of ['name', 'bg', 'img', 'w', 'h', 'fog', 'walls', 'los']) if (op.patch[k] !== undefined) m[k] = op.patch[k]; } break;
-      case 'map.delete': delete state.maps[op.id]; if (state.activeMapId === op.id) state.activeMapId = Object.keys(state.maps)[0] || null; break;
-      case 'map.activate': if (state.maps[op.id]) state.activeMapId = op.id; break;
+      case 'map.update': if (state.maps[op.id]) { const m = state.maps[op.id]; if (op.patch.grid) m.grid = Object.assign({}, m.grid, op.patch.grid); for (const k of ['name', 'bg', 'img', 'w', 'h', 'fog', 'walls', 'los', 'scale']) if (op.patch[k] !== undefined) m[k] = op.patch[k]; } break;
+      case 'map.delete': delete state.maps[op.id]; if (state.activeMapId === op.id) state.activeMapId = Object.keys(state.maps)[0] || null; if (state.playerMaps) for (const k in state.playerMaps) if (state.playerMaps[k] === op.id) delete state.playerMaps[k]; break;
+      case 'map.activate': if (state.maps[op.id]) { state.activeMapId = op.id; if (!op.keepSplit) state.playerMaps = {}; } break;
+      case 'player.map': state.playerMaps = state.playerMaps || {}; if (op.mapId && state.maps[op.mapId] && op.mapId !== state.activeMapId) state.playerMaps[op.pid] = op.mapId; else delete state.playerMaps[op.pid]; break;
+      case 'map.defaults': state.mapDefaults = op.d; break;
+      case 'draw.add': { const m = state.maps[op.mapId]; if (m) { m.drawings = m.drawings || []; m.drawings.push(op.d); if (m.drawings.length > 600) m.drawings.shift(); } break; }
+      case 'draw.delete': { const m = state.maps[op.mapId]; if (m && m.drawings) m.drawings = op.id === '*' ? m.drawings.filter(d => op.layer && d.layer !== op.layer) : m.drawings.filter(d => d.id !== op.id); break; }
+      case 'pin.set': { const m = state.maps[op.mapId]; if (m) { m.pins = (m.pins || []).filter(x => x.id !== op.pin.id); m.pins.push(op.pin); } break; }
+      case 'pin.delete': { const m = state.maps[op.mapId]; if (m && m.pins) m.pins = m.pins.filter(x => x.id !== op.id); break; }
       case 'token.add': if (state.maps[op.mapId]) state.maps[op.mapId].tokens[op.token.id] = op.token; break;
       case 'token.update': { const m = state.maps[op.mapId]; if (m && m.tokens[op.id]) Object.assign(m.tokens[op.id], op.patch); break; }
       case 'token.delete': { const m = state.maps[op.mapId]; if (m) delete m.tokens[op.id]; break; }
@@ -492,7 +498,7 @@
     return Object.assign(tokenLook(t), {
       id: str(t.id || uid(), 20), x: clamp(t.x, -100000, 100000), y: clamp(t.y, -100000, 100000), size: clamp(t.size || 1, 0.25, 10),
       name: str(t.name, 60), color: /^#[0-9a-f]{6}$/i.test(t.color) ? t.color : '#05d9e8', img: isImg(t.img) ? t.img : '',
-      sheetId: t.sheetId ? str(t.sheetId, 20) : null, hidden: !!t.hidden, ownerId: ownerId === undefined ? (t.ownerId || null) : ownerId
+      sheetId: t.sheetId ? str(t.sheetId, 20) : null, hidden: !!t.hidden, ownerId: ownerId === undefined ? (t.ownerId || null) : ownerId, layer: ['map', 'gm'].includes(t.layer) ? t.layer : undefined, w: t.w ? clamp(t.w, 0.25, 200) : undefined, h: t.h ? clamp(t.h, 0.25, 200) : undefined
     });
   }
   function sanitizeSheet(s) {
@@ -550,7 +556,9 @@
   // distance (MA x 3 m) per round, split across as many moves as it likes. One grid square = 2 m.
   function combatOn(state) { return !!(state.init && state.init.list && state.init.list.length); }
   function tokenRun(state, t) { const sh = t && t.sheetId && state.sheets[t.sheetId]; return sh ? derived(sh).run : null; }
-  function moveMetres(m, x1, y1, x2, y2) { return Math.round(Math.hypot(x2 - x1, y2 - y1) / m.grid.size * 2 * 10) / 10; }
+  function mapFor(state, pid) { return (state.playerMaps && state.playerMaps[pid] && state.maps[state.playerMaps[pid]]) ? state.playerMaps[pid] : state.activeMapId; }
+  function scaleOf(m) { return (m && Number(m.scale)) || 2; } // metres per grid square (Roll20's "one square =")
+  function moveMetres(m, x1, y1, x2, y2) { return Math.round(Math.hypot(x2 - x1, y2 - y1) / m.grid.size * scaleOf(m) * 10) / 10; }
   function movedThisRound(state, t) { upgrade(state); return Number(state.init.moved[t.id]) || 0; }
   function isTokensTurn(state, t) { const cur = state.init.list[state.init.turn]; return !!(cur && t.sheetId && cur.sheetId === t.sheetId); }
 
@@ -580,7 +588,7 @@
     return -1;                               // out of range
   }
   function tokenCentre(t, m) { const p = t.size * m.grid.size; return [t.x + p / 2, t.y + p / 2]; }
-  function tokenDistance(m, a, b) { const [x1, y1] = tokenCentre(a, m), [x2, y2] = tokenCentre(b, m); return Math.round(Math.hypot(x2 - x1, y2 - y1) / m.grid.size * 2 * 10) / 10; }
+  function tokenDistance(m, a, b) { const [x1, y1] = tokenCentre(a, m), [x2, y2] = tokenCentre(b, m); return Math.round(Math.hypot(x2 - x1, y2 - y1) / m.grid.size * scaleOf(m) * 10) / 10; }
   function locName(k) { const l = LOCS.find(x => x[0] === k); return l ? l[1] : k; }
   function rollLocation() { const r = rnd(10); return r === 1 ? 'head' : r <= 4 ? 'torso' : r === 5 ? 'rArm' : r === 6 ? 'lArm' : r <= 8 ? 'rLeg' : 'lLeg'; }
   function skillVal(sheet, name) { const k = (sheet.skills || []).find(x => x.name.toLowerCase() === String(name || '').toLowerCase()); return k ? Number(k.value) || 0 : 0; }
@@ -795,7 +803,7 @@
   function resolveSuppress(state, req, m, at, tt, attacker, w, wName, dist, lines) {
     const width = clamp(req.width || 4, 1, 40); const mag = parseInt(w.shots, 10) || 0;
     let rounds = clamp(req.rounds || 20, 1, 200); if (mag > 0) { const left = clamp(w.left === undefined ? mag : w.left, 0, 9999); if (left <= 0) return { error: '*Click* ' + wName + ' is empty. Reload first.' }; rounds = Math.min(rounds, left); w.left = left - rounds; }
-    const dv = Math.max(1, Math.ceil(rounds / width)); const [cx, cy] = tokenCentre(tt, m); const ppm = m.grid.size / 2; const ops = [], plain = [];
+    const dv = Math.max(1, Math.ceil(rounds / width)); const [cx, cy] = tokenCentre(tt, m); const ppm = m.grid.size / scaleOf(m); const ops = [], plain = [];
     lines.push('Suppressive fire: ' + rounds + ' rounds over ' + width + ' m. Anyone in the zone saves 1d10 + REF + Athletics against ' + dv + '.');
     plain.push(attacker.name + ' sprays ' + rounds + ' rounds across a ' + width + ' m zone. Everyone caught in it must beat ' + dv + ' (1d10 + REF + Athletics) or get hit.');
     let wounds = 0, nHit = 0;
@@ -822,7 +830,7 @@
     if (!sender.isGM && !ash.ownerId) return { error: 'Only the DM can attack with NPCs' };
     const attacker = clone(ash); const wi = Number(req.weapon); const w = attacker.weapons[wi]; if (!w) return { error: 'Pick a weapon' };
     if (w.jammed) return { error: (w.name || 'The weapon') + ' is jammed. Clear it first.' };
-    const radius = clamp(req.radius || blastRadius(w) || 5, 0.5, 60); const ppm = m.grid.size / 2;
+    const radius = clamp(req.radius || blastRadius(w) || 5, 0.5, 60); const ppm = m.grid.size / scaleOf(m);
     let x = clamp(req.x, -1e5, 1e5), y = clamp(req.y, -1e5, 1e5); const [ax, ay] = tokenCentre(at, m);
     const dist = Math.round(Math.hypot(x - ax, y - ay) / ppm * 10) / 10;
     const thrown = /grenade/i.test((w.type || '') + ' ' + (w.name || '')) && !/launcher/i.test(w.name || '');
@@ -968,6 +976,8 @@
         if (!isGM) return deny();
         const m = newMap(req.name, isImg(req.img) ? req.img : '', clamp(req.w, 100, 16000), clamp(req.h, 100, 16000));
         if (req.grid) m.grid.size = clamp(req.grid, 10, 400);
+        const dfl = state.mapDefaults || {}; if (dfl.scale) m.scale = dfl.scale; if (dfl.gridType) m.grid.type = dfl.gridType; if (dfl.snap === false) m.grid.snap = false; if (dfl.fog) m.fog = { on: true, rects: [] }; if (dfl.los) m.los = true;
+        if (req.dupOf && state.maps[req.dupOf]) { const o = clone(state.maps[req.dupOf]); Object.assign(m, { img: o.img, w: o.w, h: o.h, grid: o.grid, bg: o.bg, scale: o.scale, fog: o.fog, walls: o.walls, los: o.los, drawings: o.drawings, pins: o.pins, name: str(req.name || o.name + ' (copy)', 80) }); for (const t of Object.values(o.tokens)) { if (t.sheetId && state.sheets[t.sheetId] && state.sheets[t.sheetId].ownerId) continue; const nt = Object.assign({}, t, { id: uid() }); m.tokens[nt.id] = nt; } }
         out.ops.push({ type: 'map.add', map: m }); return out;
       }
       case 'map.update': {
@@ -980,16 +990,45 @@
         if (q.fog !== undefined) { const f = q.fog || {}; p.fog = { on: !!f.on, rects: (Array.isArray(f.rects) ? f.rects : []).slice(-400).map(r => ({ x: Math.round(clamp(r.x, -1e5, 1e5)), y: Math.round(clamp(r.y, -1e5, 1e5)), w: Math.round(clamp(r.w, 1, 2e5)), h: Math.round(clamp(r.h, 1, 2e5)), hide: !!r.hide })) }; }
         if (q.walls !== undefined) p.walls = (Array.isArray(q.walls) ? q.walls : []).slice(-800).filter(w => Array.isArray(w) && w.length === 4).map(w => w.map(v => Math.round(clamp(v, -1e5, 1e5))));
         if (q.los !== undefined) p.los = !!q.los;
+        if (q.scale !== undefined) p.scale = Math.round(clamp(q.scale, 0.1, 1000) * 100) / 100;
+        if (q.img !== undefined) p.img = isImg(q.img) ? q.img : '';
+        if (q.grid && p.grid) { if (q.grid.type !== undefined) p.grid.type = ['square', 'hex', 'none'].includes(q.grid.type) ? q.grid.type : 'square'; if (q.grid.snap !== undefined) p.grid.snap = !!q.grid.snap; }
+        if (q.grid && !p.grid) p.grid = {};
+        if (q.grid && q.grid.type !== undefined && p.grid.type === undefined) p.grid.type = ['square', 'hex', 'none'].includes(q.grid.type) ? q.grid.type : 'square';
+        if (q.grid && q.grid.snap !== undefined && p.grid.snap === undefined) p.grid.snap = !!q.grid.snap;
         out.ops.push({ type: 'map.update', id: req.id, patch: p }); return out;
       }
       case 'map.delete': if (!isGM) return deny(); out.ops.push({ type: 'map.delete', id: str(req.id, 20) }); return out;
       case 'map.activate': if (!isGM) return deny(); out.ops.push({ type: 'map.activate', id: str(req.id, 20) }); return out;
+      case 'player.map': { if (!isGM) return deny(); const pid = str(req.pid, 40); if (!state.players[pid]) return deny('No such player'); const mid = req.mapId && state.maps[req.mapId] ? req.mapId : null;
+        out.ops.push({ type: 'player.map', pid, mapId: mid, main: state.activeMapId }); out.ops.push({ type: 'chat', msg: chatMsg({ text: '🗺 ' + state.players[pid].name + ' moves to ' + (mid ? state.maps[mid].name : state.maps[state.activeMapId] ? state.maps[state.activeMapId].name : 'the main map') + '.' }) }); return out; }
+      case 'map.defaults': { if (!isGM) return deny(); const d = req.d || {}; out.ops.push({ type: 'map.defaults', d: { scale: clamp(d.scale || 2, 0.1, 1000), gridType: ['square', 'hex', 'none'].includes(d.gridType) ? d.gridType : 'square', snap: d.snap !== false, fog: !!d.fog, los: !!d.los } }); return out; }
+      case 'draw.add': {
+        const m = state.maps[req.mapId]; if (!m) return deny('No such map'); const d = req.d || {};
+        const layer = ['map', 'tokens', 'gm'].includes(d.layer) ? d.layer : 'tokens'; if (!isGM && layer !== 'tokens') return deny('Only the DM can draw on that layer');
+        if (!isGM && req.mapId !== mapFor(state, sender.id)) return deny();
+        const kind = ['pen', 'line', 'rect', 'circle', 'text'].includes(d.kind) ? d.kind : 'pen';
+        const pts = (Array.isArray(d.pts) ? d.pts : []).slice(0, 2000).map(v => Math.round(clamp(v, -1e5, 1e5) * 10) / 10); if (pts.length < 4 || pts.length % 2) return deny('Nothing drawn');
+        out.ops.push({ type: 'draw.add', mapId: m.id, d: { id: uid(), kind, layer, pts, color: /^#[0-9a-f]{6}$/i.test(d.color) ? d.color : '#ffb000', width: clamp(d.width || 3, 1, 40), fill: !!d.fill, text: str(d.text || '', 200), size: clamp(d.size || 24, 8, 200), by: sender.id } });
+        return out;
+      }
+      case 'draw.delete': {
+        const m = state.maps[req.mapId]; if (!m) return deny();
+        if (req.id === '*') { if (!isGM) return deny(); out.ops.push({ type: 'draw.delete', mapId: m.id, id: '*', layer: ['map', 'tokens', 'gm'].includes(req.layer) ? req.layer : null }); return out; }
+        const d = (m.drawings || []).find(x => x.id === req.id); if (!d) return deny(); if (!isGM && d.by !== sender.id) return deny('You can only erase your own drawings');
+        out.ops.push({ type: 'draw.delete', mapId: m.id, id: d.id }); return out;
+      }
+      case 'pin.set': {
+        if (!isGM) return deny('Only the DM can place pins'); const m = state.maps[req.mapId]; if (!m) return deny(); const q = req.pin || {};
+        out.ops.push({ type: 'pin.set', mapId: m.id, pin: { id: str(q.id || uid(), 20), x: clamp(q.x, -1e5, 1e5), y: clamp(q.y, -1e5, 1e5), title: str(q.title || 'Pin', 80), text: str(q.text || '', 1000), entryId: q.entryId ? str(q.entryId, 20) : '', gm: !!q.gm, color: /^#[0-9a-f]{6}$/i.test(q.color) ? q.color : '#ff3344' } }); return out;
+      }
+      case 'pin.delete': { if (!isGM) return deny(); out.ops.push({ type: 'pin.delete', mapId: str(req.mapId, 20), id: str(req.id, 20) }); return out; }
       case 'token.add': {
         const m = state.maps[req.mapId]; if (!m) return deny('No such map');
         const t = req.token || {};
         let ownerId = null;
         if (t.sheetId && state.sheets[t.sheetId]) ownerId = state.sheets[t.sheetId].ownerId || null;
-        if (!isGM) { if (!t.sheetId || !state.sheets[t.sheetId] || !state.sheets[t.sheetId].ownerId) return deny('You can only place player characters'); if (req.mapId !== state.activeMapId) return deny(); }
+        if (!isGM) { if (!t.sheetId || !state.sheets[t.sheetId] || !state.sheets[t.sheetId].ownerId) return deny('You can only place player characters'); if (req.mapId !== mapFor(state, sender.id)) return deny(); }
         const tok = sanitizeToken(Object.assign({}, t, { id: uid() }), ownerId);
         if (!isGM) tok.hidden = false;
         out.ops.push({ type: 'token.add', mapId: req.mapId, token: tok }); return out;
@@ -1010,7 +1049,7 @@
         if (q.faces !== undefined) p.faces = cleanFaces(q.faces);
         if (q.face !== undefined) p.face = clamp(q.face, 0, 8);
         if (q.conds !== undefined) p.conds = cleanConds(q.conds);
-        if (isGM) { if (q.hidden !== undefined) p.hidden = !!q.hidden; if (q.sheetId !== undefined) { p.sheetId = q.sheetId && state.sheets[q.sheetId] ? q.sheetId : null; p.ownerId = p.sheetId ? (state.sheets[p.sheetId].ownerId || null) : null; } }
+        if (isGM) { if (q.layer !== undefined) p.layer = ['map', 'gm'].includes(q.layer) ? q.layer : undefined; if (q.w !== undefined) p.w = q.w ? clamp(q.w, 0.25, 200) : undefined; if (q.h !== undefined) p.h = q.h ? clamp(q.h, 0.25, 200) : undefined; if (q.hidden !== undefined) p.hidden = !!q.hidden; if (q.sheetId !== undefined) { p.sheetId = q.sheetId && state.sheets[q.sheetId] ? q.sheetId : null; p.ownerId = p.sheetId ? (state.sheets[p.sheetId].ownerId || null) : null; } }
         const moving = (p.x !== undefined && p.x !== t.x) || (p.y !== undefined && p.y !== t.y);
         if (moving && combatOn(state) && t.sheetId && state.sheets[t.sheetId]) {
           upgrade(state);
@@ -1024,6 +1063,7 @@
           out.ops.push({ type: 'token.update', mapId: req.mapId, id: req.id, patch: p }, { type: 'init.set', init });
           return out;
         }
+        if (p.layer !== t.layer && 'layer' in p) { const full = Object.assign({}, t, p); if (!full.layer) delete full.layer; out.ops.push({ type: 'token.delete', mapId: req.mapId, id: req.id }, { type: 'token.add', mapId: req.mapId, token: full }); return out; }
         out.ops.push({ type: 'token.update', mapId: req.mapId, id: req.id, patch: p }); return out;
       }
       case 'token.delete': {
@@ -1381,6 +1421,7 @@
     const s = clone(state);
     s.chat = s.chat.filter(m => !m.to || m.to.includes(playerId));
     if (playerId !== s.gmId && s.log) s.log = s.log.filter(e => !e.gm);
+    if (playerId !== s.gmId) { s.activeMapId = mapFor(s, playerId); for (const mid in s.maps) { const m = s.maps[mid]; for (const tid in m.tokens) if (m.tokens[tid].layer === 'gm') delete m.tokens[tid]; if (m.drawings) m.drawings = m.drawings.filter(d => d.layer !== 'gm'); if (m.pins) m.pins = m.pins.filter(p => !p.gm); } }
     if (playerId !== s.gmId) s.announcements = (s.announcements || []).filter(a => !a.to || a.to.includes(playerId));
     { const own = s.notepads && s.notepads[playerId]; s.notepads = own ? { [playerId]: own } : {}; } // everyone only gets their own notepad
     if (playerId !== s.gmId) {
@@ -1403,6 +1444,10 @@
     for (const o of ops) {
       if (o.type === 'chat' && !canSeeMsg(o.msg, playerId)) continue;
       if (o.type === 'log.add' && o.e.gm) continue; // DM-only entries (private rolls, alerts) stay with the DM
+      if (o.type === 'player.map') { if (o.pid === playerId) out.push({ type: 'map.activate', id: o.mapId || o.main, keepSplit: true }); continue; } // a player only learns where THEY are
+      if (o.type === 'token.add' && o.token && o.token.layer === 'gm') continue;
+      if (o.type === 'draw.add' && o.d.layer === 'gm') continue;
+      if (o.type === 'pin.set' && o.pin.gm) { out.push({ type: 'pin.delete', mapId: o.mapId, id: o.pin.id }); continue; }
       if (o.type === 'announce.add' && o.a.to && !o.a.to.includes(playerId)) continue;
       if (o.type === 'notepad.set' && o.pid !== playerId) continue;
       if (o.type === 'ncpd.put' && !o.rec.public) { out.push({ type: 'ncpd.delete', id: o.rec.id }); continue; }
@@ -1519,5 +1564,5 @@
   }
 
   root.NCT = { uid, code, clone, roll, rollToText, STATS, SKILLS_BY_STAT, SKILL_STAT, ROLES, LOCS, weaponSkill, blankSheet, statVal, effStat, derived, woundInfo, skillTotal,
-    DEFAULT_MODS, CONDITIONS, medTechVal, FUMBLES, HEAL_RATE, MED_PLACES, healRate, healWhy, PATIENT, CHASE_DV, vehSkill, chaseStatus, blastRadius, LOG_KINDS, hitOne, strengthBonus, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
+    DEFAULT_MODS, CONDITIONS, medTechVal, scaleOf, mapFor, FUMBLES, HEAL_RATE, MED_PLACES, healRate, healWhy, PATIENT, CHASE_DV, vehSkill, chaseStatus, blastRadius, LOG_KINDS, hitOne, strengthBonus, ARMOR_CATALOG, effSP, layerSP, armorLayers, ablate, coversToLocs, SHOP_CATS, NCPD_KINDS, NCPD_STATUS, defaultShop, cleanShop, seedNcpd, CYBER_CATS, guessCyberCat, cyberStatBonus, humanityInfo, humanityMax, cyberLoss, strBonus, cleanModValue, RANGE_BANDS, COVER, UNARMED, isMeleeWeapon, weaponRange, rangeBand, tokenDistance, newCampaign, newMap, upgrade, apply, combatOn, tokenRun, moveMetres, movedThisRound, isTokensTurn, canSeeEntry, journalView, journalDiff, handleRequest, viewFor, canSeeMsg, opsFor, sanitizeSheet, sanitizeToken, fromCP2020Site, isImg };
 })(typeof window !== 'undefined' ? window : globalThis);

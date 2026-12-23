@@ -27,7 +27,7 @@ const a0=(await S()).toks.find(x=>x.n==='A'); await gm.keyboard.press('ArrowRigh
 check(a1.x-a0.x===st.g,'arrow key moved one square ('+(a1.x-a0.x)+')');
 await gm.keyboard.press('h'); await sleep(400); check((await S()).toks.find(x=>x.n==='A').h,'H hides the token');
 // box select all and drag group
-await gm.keyboard.press('Escape'); await gm.keyboard.down('Shift'); await gm.mouse.move(cv.x+30,cv.y+30); await gm.mouse.down(); await gm.mouse.move(cv.x+cv.w-30,cv.y+cv.h-30,{steps:6}); await gm.mouse.up(); await gm.keyboard.up('Shift'); await sleep(300);
+await gm.keyboard.press('Escape'); await gm.keyboard.down('Shift'); await gm.mouse.move(cv.x+30,cv.y+130); await gm.mouse.down(); await gm.mouse.move(cv.x+cv.w-30,cv.y+cv.h-30,{steps:6}); await gm.mouse.up(); await gm.keyboard.up('Shift'); await sleep(300);
 const before=(await S()).toks; await gm.keyboard.press('ArrowDown'); await sleep(500); const after=(await S()).toks;
 check(after.every(t=>t.y-before.find(q=>q.id===t.id).y===st.g),'box-selected tokens all moved down together');
 await gm.keyboard.press('?'); await sleep(300); check(!!(await gm.$('.shortcuts')),'? shows the shortcut list'); await gm.screenshot({path:'test/sm-keys.png'}); await gm.keyboard.press('Escape');

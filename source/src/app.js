@@ -40,8 +40,8 @@
     open() {
       if (this._db) return Promise.resolve(this._db);
       return new Promise((res, rej) => {
-        const r = indexedDB.open('night-city-table', 4);
-        r.onupgradeneeded = () => { const db = r.result; for (const n of ['games', 'audio', 'audiocache', 'books', 'booktext', 'library']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); };
+        const r = indexedDB.open('night-city-table', 5);
+        r.onupgradeneeded = () => { const db = r.result; for (const n of ['games', 'audio', 'audiocache', 'books', 'booktext', 'library', 'backups']) if (!db.objectStoreNames.contains(n)) db.createObjectStore(n, { keyPath: 'id' }); };
         r.onsuccess = () => { this._db = r.result; res(this._db); };
         r.onerror = () => rej(r.error);
       });
@@ -62,7 +62,8 @@
   let joinCode = null;
   const net = { peer: null, conns: new Map(), conn: null, online: new Set(), retry: null, closing: false };
   const isGM = () => role === 'host';
-  const activeMap = () => S && S.activeMapId ? S.maps[S.activeMapId] : null;
+  let gmView = null; // the DM can look at (and set up) another map without moving the players
+  const activeMap = () => !S ? null : (isGM() && gmView && S.maps[gmView]) ? S.maps[gmView] : S.activeMapId ? S.maps[S.activeMapId] : null;
   const playerName = id => (S && S.players[id] && S.players[id].name) || 'Someone';
   const playerColor = id => (S && S.players[id] && S.players[id].color) || '#8aa0c2';
   // any player can use and edit any player character; NPCs (no owner) are the DM's
@@ -72,7 +73,15 @@
   function setNet(kind, text) { $('#netDot').className = 'dot ' + kind; $('#netText').textContent = text; }
 
   // ================= HOSTING (DM) =================
+  // a safety copy of a game before it is opened (one a day, the last 6 kept), so an update can never lose it
+  async function backupGame(game) {
+    try { const day = new Date().toISOString().slice(0, 10); const id = game.id + '|' + day; const have = await DB.get(id, 'backups'); if (have) return;
+      await DB.put({ id, gameId: game.id, name: game.name, at: Date.now(), data: JSON.parse(JSON.stringify(game)) }, 'backups');
+      const all = (await DB.all('backups')).filter(b => b.gameId === game.id).sort((a, b) => b.at - a.at); for (const b of all.slice(6)) await DB.del(b.id, 'backups');
+    } catch (e) { console.warn('backup failed', e); }
+  }
   async function hostGame(game) {
+    await backupGame(game);
     S = N.upgrade(game); role = 'host'; joinCode = S.id; clockSkew = 0;
     if (S.gmId !== me.id) { // opened on a different computer (e.g. from a backup): this browser becomes the DM
       const old = S.players[S.gmId]; if (old) old.isGM = false; S.gmId = me.id;
@@ -284,10 +293,22 @@
       box.appendChild(el('div', { class: 'gameitem' },
         el('div', { class: 'grow' }, el('div', { class: 'name', text: g.name }), el('div', { class: 'meta', text: 'Code ' + g.id + ' · ' + Object.keys(g.players || {}).length + ' people · ' + ago(g.lastPlayed || g.updatedAt || g.createdAt) })),
         el('button', { class: 'small primary', text: 'Open', onclick: () => { if (!needName()) hostGame(g); } }),
+        el('button', { class: 'small ghost', title: 'Safety copies made automatically each day you open it', text: '↺', onclick: () => openBackups(g) }),
         el('button', { class: 'small ghost', title: 'Download backup', text: '⤓', onclick: () => downloadJSON(g, 'night-city-table-' + g.name.replace(/[^\w-]+/g, '_') + '.json') }),
         el('button', { class: 'small ghost danger', title: 'Delete', text: '✕', onclick: () => askConfirm('Delete "' + g.name + '" forever?', 'Download a backup first if you\'re not sure. This can\'t be undone.', 'Delete', async () => { await DB.del(g.id); renderMyGames(); }) })
       ));
     }
+  }
+  async function openBackups(g) {
+    let list = []; try { list = (await DB.all('backups')).filter(b => b.gameId === g.id).sort((a, b) => b.at - a.at); } catch (e) { }
+    const m = modal('Safety copies of "' + g.name + '"');
+    m.append(el('p', { class: 'dim', text: 'A copy is kept automatically on each day you open this game (the last 6). Restoring replaces the game with that copy; the current version is saved as a copy first.' }));
+    if (!list.length) m.append(el('div', { class: 'dim', text: 'No copies yet. One is made the next time you open the game.' }));
+    for (const b of list) m.append(el('div', { class: 'gameitem' }, el('div', { class: 'grow' }, el('div', { class: 'name', text: new Date(b.at).toLocaleString() }), el('div', { class: 'meta', text: Object.keys(b.data.sheets || {}).length + ' characters · ' + Object.keys(b.data.maps || {}).length + ' maps' })),
+      el('button', { class: 'small', text: '⤓', title: 'Download this copy', onclick: () => downloadJSON(b.data, 'night-city-table-' + g.name.replace(/[^\w-]+/g, '_') + '-' + b.id.split('|')[1] + '.json') }),
+      el('button', { class: 'small primary', text: 'Restore', onclick: () => askConfirm('Restore the copy from ' + new Date(b.at).toLocaleString() + '?', 'The game goes back to this copy. Its current state is kept as a safety copy first.', 'Restore', async () => {
+        const cur = await DB.get(g.id); if (cur) await DB.put({ id: g.id + '|before-restore-' + Date.now(), gameId: g.id, name: g.name, at: Date.now(), data: cur }, 'backups');
+        await DB.put(Object.assign({}, b.data, { id: g.id })); toast('Restored'); renderMyGames(); }) })));
   }
   function renderRecentJoins() {
     const box = $('#recentJoins'); box.textContent = '';
@@ -530,7 +551,8 @@
     ctx.fillStyle = m.bg || TH.bg; ctx.fillRect(0, 0, m.w, m.h);
     const im = getImg(m.img); if (im) ctx.drawImage(im, 0, 0, m.w, m.h);
     const g = m.grid;
-    if (g.show && g.size >= 4) {
+    if (g.show && g.size >= 4 && g.type === 'hex') drawHexGrid(m, v);
+    else if (g.show && g.size >= 4 && g.type !== 'none') {
       ctx.save(); ctx.globalAlpha = g.alpha; ctx.strokeStyle = g.color || TH.p; ctx.lineWidth = 1 / v.z; ctx.beginPath();
       const ox = ((g.ox % g.size) + g.size) % g.size, oy = ((g.oy % g.size) + g.size) % g.size;
       for (let x = ox; x <= m.w; x += g.size) { ctx.moveTo(x, 0); ctx.lineTo(x, m.h); }
@@ -573,9 +595,9 @@
   }
   function drawMoveRuler(t, m, v, layer) {
     const g = m.grid.size, p = tokenPx(t, m);
-    let nx = drag.x, ny = drag.y; if (g >= 4) { nx = snap(nx, g, m.grid.ox); ny = snap(ny, g, m.grid.oy); }
+    let [nx, ny] = snapTok(m, drag.x, drag.y, p);
     const x1 = t.x + p / 2, y1 = t.y + p / 2, x2 = nx + p / 2, y2 = ny + p / 2;
-    const sq = Math.hypot(x2 - x1, y2 - y1) / g, metres = Math.round(sq * 2);
+    const sq = Math.hypot(x2 - x1, y2 - y1) / g, metres = Math.round(sq * N.scaleOf(m) * 10) / 10;
     const b = moveBudget(t); const run = b ? b.left : null;
     const over = run !== null && metres > run + 0.05;
     ctx.save();
@@ -647,6 +669,25 @@
     for (const f of list || []) if (f.type === 'sound') playSound(f.track, f.volume); else if (f.type === 'blast') addBlast(f); else if (f.type === 'ping') { pings.push({ x: f.x, y: f.y, mapId: f.mapId, t0: performance.now(), color: playerColor(f.by) }); draw(); }
   }
   function snap(v, size, off) { return Math.round((v - off) / size) * size + off; }
+  // where a token lands: square grid, hex grid (centre of the nearest hex) or no snapping
+  function snapTok(m, x, y, p) {
+    const g = m.grid; if (g.size < 4 || g.snap === false || g.type === 'none') return [x, y];
+    if (g.type === 'hex') { const c = hexCentre(m, x + p / 2, y + p / 2); return [c[0] - p / 2, c[1] - p / 2]; }
+    return [snap(x, g.size, g.ox), snap(y, g.size, g.oy)];
+  }
+  // pointy-top hexes, `size` wide
+  function hexCentre(m, x, y) { const g = m.grid, w = g.size, h = w * 2 / Math.sqrt(3), rowH = h * 0.75; const ox = g.ox || 0, oy = g.oy || 0;
+    let best = null, bd = 1e18; const r0 = Math.round((y - oy - h / 2) / rowH);
+    for (let r = r0 - 1; r <= r0 + 1; r++) { const shift = (r & 1) ? w / 2 : 0; const c0 = Math.round((x - ox - w / 2 - shift) / w);
+      for (let c = c0 - 1; c <= c0 + 1; c++) { const cx = ox + w / 2 + shift + c * w, cy = oy + h / 2 + r * rowH; const d = (cx - x) ** 2 + (cy - y) ** 2; if (d < bd) { bd = d; best = [cx, cy]; } } }
+    return best; }
+  function drawHexGrid(m, v) {
+    const g = m.grid, w = g.size, h = w * 2 / Math.sqrt(3), rowH = h * 0.75, ox = g.ox || 0, oy = g.oy || 0;
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, m.w, m.h); ctx.clip(); ctx.globalAlpha = g.alpha; ctx.strokeStyle = g.color || TH.p; ctx.lineWidth = 1 / v.z; ctx.beginPath();
+    for (let r = -1; oy + r * rowH < m.h + h; r++) { const shift = (r & 1) ? w / 2 : 0;
+      for (let c = -1; ox + c * w < m.w + w; c++) { const cx = ox + w / 2 + shift + c * w, cy = oy + h / 2 + r * rowH;
+        ctx.moveTo(cx, cy - h / 2); ctx.lineTo(cx + w / 2, cy - h / 4); ctx.lineTo(cx + w / 2, cy + h / 4); ctx.lineTo(cx, cy + h / 2); ctx.lineTo(cx - w / 2, cy + h / 4); ctx.lineTo(cx - w / 2, cy - h / 4); ctx.closePath(); } }
+    ctx.stroke(); ctx.restore(); }
 
   // pointer handling
   let ctxDown = null;
@@ -671,7 +712,7 @@
     if (e.button === 0 && !['ping', 'fog', 'wall', 'blast'].includes(tool) && !e.altKey && !(e.pointerType === 'touch' && hitToken(w.x, w.y))) startHoldPing(e, w, m);
     if (e.button === 1 || e.button === 2) { pan = { sx: e.offsetX, sy: e.offsetY, moved: false, button: e.button }; if (e.button === 2) ctxDown = { x: e.clientX, y: e.clientY, w }; return; }
     if (e.altKey || tool === 'ping') { request({ type: 'ping', x: w.x, y: w.y, mapId: m.id }); return; }
-    if (tool === 'ruler') { ruler = { x1: w.x, y1: w.y, x2: w.x, y2: w.y, active: true }; draw(); return; }
+    if (tool === 'ruler') { waypointDown(w, e); return; }
     if (tool === 'target') { const tt = hitToken(w.x, w.y); const own = selfTokenId(); setTarget(tt && tt.id !== own ? tt : null); return; }
     if (extraToolDown(e, w, m)) return;
     if (groupDown(e, w, m)) return;
@@ -726,7 +767,7 @@
     if (pan) { const wasRight = pan.button === 2 && !pan.moved; pan = null; if (wasRight && ctxDown) { const t = hitToken(ctxDown.w.x, ctxDown.w.y); if (t) openCtx(t, ctxDown.x, ctxDown.y); } ctxDown = null; return; }
     if (drag && m) {
       const t = m.tokens[drag.id]; let x = drag.x, y = drag.y;
-      if (m.grid.size >= 4) { x = snap(x, m.grid.size, m.grid.ox); y = snap(y, m.grid.size, m.grid.oy); }
+      [x, y] = snapTok(m, x, y, tokenPx(t || { size: 1 }, m));
       if (t && (x !== t.x || y !== t.y)) {
         const b = moveBudget(t);
         if (b && !isGM() && b.limit && N.moveMetres(m, t.x, t.y, x, y) > b.left + 0.05) toast("Not enough movement left this round (" + b.left + ' m). It resets next round.', true);
@@ -829,23 +870,14 @@
       const act = m.id === S.activeMapId;
       box.append(el('div', { class: 'item' + (act ? ' active' : '') },
         el('div', { class: 'grow' }, el('div', { text: m.name, style: 'font-weight:700' }), el('div', { class: 'dim', style: 'font-size:13px', text: Object.keys(m.tokens).length + ' tokens' })),
-        act ? el('span', { class: 'badge b-ok', text: 'LIVE' }) : el('button', { class: 'small', text: 'Show to players', onclick: () => request({ type: 'map.activate', id: m.id }) }),
+        act ? el('span', { class: 'badge b-ok', text: 'LIVE' }) : el('button', { class: 'small', text: 'Show to players', onclick: () => { gmView = null; request({ type: 'map.activate', id: m.id }); } }),
+        el('button', { class: 'small ghost', text: gmView === m.id || (!gmView && act) ? 'Viewing' : 'View', title: 'Look at and set up this map without moving the players', disabled: gmView === m.id || (!gmView && act), onclick: () => { gmView = act ? null : m.id; renderAll(); } }),
         el('button', { class: 'small ghost danger', text: '✕', title: 'Delete map', onclick: () => askConfirm('Delete map "' + m.name + '"?', 'Its tokens are deleted too.', 'Delete', () => request({ type: 'map.delete', id: m.id })) })));
     }
     const m = activeMap(); if (!m) return;
     const up = patch => request({ type: 'map.update', id: m.id, patch });
     const num = (label, val, min, max, fn) => el('label', { class: 'row' }, el('span', { class: 'grow', text: label }), el('input', { type: 'number', value: val, min, max, onchange: e => fn(Number(e.target.value)) }));
-    box.append(el('div', { class: 'section-h', text: 'CURRENT MAP' }),
-      el('label', { class: 'row' }, el('span', { text: 'Name' }), el('input', { class: 'grow', value: m.name, onchange: e => up({ name: e.target.value }) })),
-      el('label', { class: 'row' }, el('span', { class: 'grow', text: 'Grid square size (px)' }), el('input', { type: 'range', min: 10, max: 300, value: m.grid.size, oninput: e => { m.grid.size = Number(e.target.value); draw(); }, onchange: e => up({ grid: { size: Number(e.target.value) } }) }), el('span', { class: 'mono', text: String(m.grid.size) })),
-      num('Grid shift left/right', m.grid.ox, -300, 300, v => up({ grid: { ox: v } })),
-      num('Grid shift up/down', m.grid.oy, -300, 300, v => up({ grid: { oy: v } })),
-      el('label', { class: 'row' }, el('input', { type: 'checkbox', checked: m.grid.show, onchange: e => up({ grid: { show: e.target.checked } }) }), 'Show grid',
-        el('input', { type: 'color', value: m.grid.color || TH.p, title: 'Grid colour', onchange: e => up({ grid: { color: e.target.value } }), style: 'width:40px;height:26px;padding:0;margin-left:auto' }),
-        el('input', { type: 'range', min: 0.05, max: 1, step: 0.05, value: m.grid.alpha, onchange: e => up({ grid: { alpha: Number(e.target.value) } }), title: 'Grid opacity' })),
-      el('div', { class: 'row' }, el('span', { class: 'grow mono', style: 'font-size:.8rem', text: m.w + ' × ' + m.h + ' px · ' + (Math.round(m.w / m.grid.size * 10) / 10) + ' × ' + (Math.round(m.h / m.grid.size * 10) / 10) + ' squares' }),
-        el('button', { class: 'small pink', text: '📐 Map size…', title: 'Set the map size in pixels or squares, and the grid size (like Roll20)', onclick: () => openMapSize(m) })),
-      el('label', { class: 'row' }, el('span', { class: 'grow', text: 'Background colour' }), el('input', { type: 'color', value: m.bg || '#0b0f1a', onchange: e => up({ bg: e.target.value }), style: 'width:40px;height:26px;padding:0' })));
+    box.append(mapSettingsBox(m, up));
     box.append(el('div', { class: 'section-h', text: 'ADD A TOKEN (NPC, ENEMY, OBJECT)' }));
     const tn = el('input', { class: 'grow', placeholder: 'Name, e.g. Booster #1' });
     const tc = el('input', { type: 'color', value: '#ff2a6d', style: 'width:40px;height:32px;padding:0' });
@@ -861,7 +893,7 @@
     const m = activeMap(); if (!m) return toast('Show a map first', true);
     const w = t._at || toWorld(W / 2, H / 2); delete t._at; const p = (t.size || 1) * m.grid.size;
     const g = m.grid.size;
-    let bx = snap(Math.max(0, Math.min(m.w - p, w.x - p / 2)), g, m.grid.ox), by = snap(Math.max(0, Math.min(m.h - p, w.y - p / 2)), g, m.grid.oy);
+    let [bx, by] = snapTok(m, Math.max(0, Math.min(m.w - p, w.x - p / 2)), Math.max(0, Math.min(m.h - p, w.y - p / 2)), p);
     const taken = (x, y) => Object.values(m.tokens).some(o => Math.abs(o.x - x) < g / 2 && Math.abs(o.y - y) < g / 2);
     t.x = bx; t.y = by;
     outer: for (let r = 1; r < 8 && taken(t.x, t.y); r++) for (let dx = -r; dx <= r; dx++) for (let dy = -r; dy <= r; dy++) {

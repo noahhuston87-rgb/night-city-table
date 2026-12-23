@@ -53,7 +53,7 @@ await gm.fill('#audioPane input >> nth=0','Afterlife'); await gm.fill('#audioPan
 await gm.screenshot({path:'test/f-audio.png'});
 await gm.click('.soundgrid button >> nth=0'); await sleep(1200);
 await pl.bringToFront(); await sleep(300);
-console.log('player received + cached the sound file:', await pl.evaluate(()=>new Promise(res=>{ const r=indexedDB.open('night-city-table',4); r.onsuccess=()=>{ const t=r.result.transaction('audiocache','readonly').objectStore('audiocache').getAll(); t.onsuccess=()=>res(t.result.length+' file(s), '+(t.result[0]&&t.result[0].data.slice(0,15))); }; })));
+console.log('player received + cached the sound file:', await pl.evaluate(()=>new Promise(res=>{ const r=indexedDB.open('night-city-table',5); r.onsuccess=()=>{ const t=r.result.transaction('audiocache','readonly').objectStore('audiocache').getAll(); t.onsuccess=()=>res(t.result.length+' file(s), '+(t.result[0]&&t.result[0].data.slice(0,15))); }; })));
 await gm.bringToFront(); await gm.click('.track button[title="Play for everyone"]'); await sleep(300);
 await pl.bringToFront(); await sleep(300);
 console.log('player now-playing bar:', await pl.textContent('#nowplaying'));
