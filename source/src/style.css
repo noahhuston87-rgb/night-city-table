@@ -763,3 +763,51 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 #kbdhelp{position:absolute;left:10px;bottom:10px;z-index:20;opacity:.7}#kbdhelp:hover{opacity:1}
 .shortcuts{display:flex;flex-direction:column;gap:4px;font-size:.82rem}.shortcuts kbd{display:inline-block;min-width:230px;color:var(--t);font-family:var(--mono,monospace);border:1px solid var(--line);padding:1px 6px}
 #sheetsPane .item[draggable="true"]{cursor:grab}
+/* ===== refinements ===== */
+#maphint{flex-direction:column;gap:6px}
+.hintbtns{pointer-events:auto;margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;text-transform:none;letter-spacing:0}
+.hintbtns button{padding:10px 18px;font-size:.9rem}
+#tools button[data-label]{height:auto;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
+#tools button[data-label]::after{content:attr(data-label);font-size:.48rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);line-height:1}
+#tools button.on[data-label]::after{color:inherit}
+.appgroup{font-size:.45rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);width:100%;text-align:center;border-top:1px solid var(--line);padding-top:5px;margin-top:4px}
+.appgroup:first-child{border-top:0;margin-top:0}
+.tapp.appsmore{opacity:.6}.tapp.appsmore:hover{opacity:1}
+.mobonly2{display:none!important}
+.qsbox{border-color:var(--t)!important}.qsbox h3{color:var(--t)}
+.qs-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.qs-step{border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:5px;font-size:.78rem}.qs-step b{color:var(--p)}.qs-step.done{opacity:.55}.qs-step button{align-self:flex-start;margin-top:auto}
+#moremenu{position:fixed;top:52px;right:8px;z-index:80;display:flex;flex-direction:column;min-width:220px;background:var(--bg);border:2px solid var(--p);box-shadow:0 0 18px var(--glow)}
+#moremenu button{text-align:left;border:0;border-bottom:1px solid var(--line);padding:12px 14px;background:transparent}
+/* sheet header */
+.dossier > .col.grow{flex:1 1 260px;min-width:0}
+.dossier select{max-width:100%}
+.dossier .dlabel{display:flex;align-items:center;gap:8px}
+.cog-head{position:static;float:none;margin-left:auto}
+.wallet input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.wallet input[type=number]::-webkit-inner-spin-button,.wallet input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.sheettabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.sheettabs button{flex:1 0 auto;min-width:0;padding:9px 10px;white-space:nowrap;font-size:.78rem}
+/* right panel tabs: easier to read */
+@media (min-width:761px){#tabs button{font-size:.66rem;letter-spacing:.05em}#tabs button::before{font-size:1.15rem}}
+#chathint{padding:18px 14px;font-size:.8rem;line-height:1.5;border:1px dashed var(--line);margin:12px}
+#chathint b{color:var(--p);display:block;margin-bottom:4px}
+/* whose turn it is */
+#turnring{position:absolute;pointer-events:none;border-radius:50%;border:3px solid var(--t);box-shadow:0 0 14px var(--t),inset 0 0 10px var(--t);display:none;animation:turnpulse 1.2s ease-in-out infinite;z-index:3}
+@keyframes turnpulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+/* phones */
+@media (max-width:760px){
+  .mobonly2{display:inline-flex!important;align-items:center;justify-content:center}
+  #webBtn,#annBtn,#audioBtn,#settingsBtn,#dayclock{display:none!important}
+  #topbar .title{max-width:40vw}
+  #tools{position:relative}
+  #tools button[data-label]{width:46px;height:44px}
+  #toolapps{display:none!important}
+  body.appsopen #toolapps{display:grid!important;position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px;background:var(--bg);border-top:2px solid var(--p);box-shadow:0 -6px 24px #000;z-index:70;margin:0;width:auto}
+  body.appsopen #toolapps .appgroup{grid-column:1/-1;font-size:.6rem;text-align:left}
+  body.appsopen #toolapps .tapp{min-height:62px}
+  #maphint{padding:20px 16px 96px;font-size:.9rem}
+  .sheettabs button{flex:1 0 auto;font-size:.7rem;padding:10px 8px}
+}
+@media (max-width:760px){ #appsBtn{order:-1;border-color:var(--t)!important;color:var(--t)} #tools button[data-label]{width:42px} #tools{gap:4px} }
+@media (max-width:760px){#kbdhelp{display:none}}

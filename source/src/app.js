@@ -333,7 +333,10 @@
     resizeCanvas(); fitView(true); renderAll(true);
     if (role === 'host') checkPendingImport();
   }
-  function hint(text) { const h = $('#maphint'); h.textContent = text || ''; h.style.whiteSpace = 'pre-line'; }
+  function hint(text) { const h = $('#maphint'); h.textContent = text || ''; h.style.whiteSpace = 'pre-line';
+    if (S && isGM() && text && /^No map yet/.test(text)) h.append(el('div', { class: 'hintbtns' },
+      el('button', { class: 'primary', text: '⬆ Upload a map image', onclick: () => pickImage(4096, (url, w, h2, name) => { request({ type: 'map.add', name: name.replace(/\.[^.]+$/, ''), img: url, w, h: h2, grid: Math.max(30, Math.round(Math.max(w, h2) / 30)) }); toast('Map added'); }) }),
+      el('button', { text: '+ Make a blank grid', onclick: () => request({ type: 'map.add', name: 'Blank grid', w: 30 * 70, h: 20 * 70, grid: 70 }) }))); }
 
   let rafPending = false, fullPending = false;
   function renderAll(full) { if (full) fullPending = true; if (rafPending) return; rafPending = true; requestAnimationFrame(() => { rafPending = false; const f = fullPending; fullPending = false; doRender(f); }); }
@@ -519,9 +522,9 @@
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
     const m = S && activeMap();
-    if (!S) { hint(role === 'client' ? 'Connecting to the DM…' : ''); return; }
-    if (!m) { hint(isGM() ? 'No map yet.\nOpen the MAPS tab on the right to upload a map image or make a blank grid.' : 'Waiting for the DM to put up a map…'); return; }
-    hint('');
+    if (!S) { $('#maphint').dataset.t = 'conn'; hint(role === 'client' ? 'Connecting to the DM…' : ''); return; }
+    if (!m) { const t = isGM() ? 'No map yet.\nPut one up to start:' : 'Waiting for the DM to put up a map…'; if ($('#maphint').dataset.t !== t) { $('#maphint').dataset.t = t; hint(t); } return; }
+    if ($('#maphint').dataset.t) { $('#maphint').dataset.t = ''; hint(''); }
     const v = view();
     ctx.setTransform(DPR * v.z, 0, 0, DPR * v.z, DPR * v.x, DPR * v.y);
     ctx.fillStyle = m.bg || TH.bg; ctx.fillRect(0, 0, m.w, m.h);
@@ -1036,7 +1039,7 @@
         el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Handle' }), inp(s.handle, v => { s.handle = v; }, { class: 'grow', style: 'min-width:120px' }), el('label', { text: 'Role' }), roleSel),
         el('div', { class: 'row', style: 'flex-wrap:wrap' },
           isGM() && ed ? el('label', { text: 'Type' }) : null,
-          isGM() && ed ? el('select', { title: 'Player characters can be used and edited by every player', onchange: e => { s.ownerId = e.target.value === 'pc' ? (s.ownerId || me.id) : null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: 'pc', text: 'Player character (any player can use)', selected: !!s.ownerId }), el('option', { value: 'npc', text: 'NPC (DM only)', selected: !s.ownerId })) : el('span', { class: 'dim', text: 'Player character · any player can use it' }),
+          isGM() && ed ? el('select', { title: 'Player characters can be used and edited by every player', onchange: e => { s.ownerId = e.target.value === 'pc' ? (s.ownerId || me.id) : null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: 'pc', text: 'Player character (shared)', selected: !!s.ownerId }), el('option', { value: 'npc', text: 'NPC (DM only)', selected: !s.ownerId })) : el('span', { class: 'dim', text: 'Player character · any player can use it' }),
           s.source ? el('span', { class: 'dim', style: 'font-size:.75rem', text: 'Imported from ' + s.source.site + ' ' + ago(s.source.importedAt) }) : null)),
       el('div', { class: 'wallets' },
         wallet('Main wallet €$', el('div', null, inp(s.eddies, v => { s.eddies = v; }, { type: 'number', class: 'wv' }),
@@ -1232,9 +1235,9 @@
     const tabs = [['stats', 'Statistics'], ['skills', 'Skills'], ['combat', 'Combat'], ['cyber', 'Cyberware'], ['gear', 'Gear'], ['vehicles', 'Vehicles'], ['crafting', 'Crafting'], ['lifestyle', 'Lifestyle'], ['macros', 'Macros'], ['notes', 'Notes']];
     const tabBar = el('div', { class: 'sheettabs full' }, ...tabs.map(([k, l]) => el('button', { class: sheetTab === k ? 'on' : '', text: l, onclick: () => { sheetTab = k; renderSheetModal(false); } })));
     const body = sheetTab === 'skills' ? [ipBox(s, canEd), skillBox] : sheetTab === 'combat' ? [medicalBox(s, canEd), deriv, el('div', { class: 'box' }, el('h3', { text: 'ROLL TOGGLES' }), modChips(s, ed, () => { saveSheetSoon(); renderSheetModal(false); }), el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:8px', text: 'Switched-on toggles (●) are added to attacks and damage automatically.' })), weapBox]
-      : sheetTab === 'cyber' ? cyberTab(s, canEd) : sheetTab === 'gear' ? gearTab(s, canEd) : sheetTab === 'vehicles' ? vehiclesTab(s, canEd) : sheetTab === 'crafting' ? craftingTab(s, canEd) : sheetTab === 'lifestyle' ? lifestyleTab(s, canEd) : sheetTab === 'macros' ? [macBox] : sheetTab === 'notes' ? [lifepathBox(s, canEd), notes] : [statBox, derivedBox];
+      : sheetTab === 'cyber' ? cyberTab(s, canEd) : sheetTab === 'gear' ? gearTab(s, canEd) : sheetTab === 'vehicles' ? vehiclesTab(s, canEd) : sheetTab === 'crafting' ? craftingTab(s, canEd) : sheetTab === 'lifestyle' ? lifestyleTab(s, canEd) : sheetTab === 'macros' ? [macBox] : sheetTab === 'notes' ? [lifepathBox(s, canEd), notes] : [quickStart(s, canEd), statBox, derivedBox].filter(Boolean);
     body.forEach(b => b.classList.add('full'));
-    if (canEd) { const hc = cog('header'); hc.classList.add('cog-head'); head.style.position = 'relative'; head.append(hc); }
+    if (canEd) { const hc = cog('header'); hc.classList.add('cog-head'); const dl = head.querySelector('.dlabel'); if (dl) dl.append(hc); else head.append(hc); }
     m.appendChild(el('div', { class: 'sheet' }, head, tabBar, ...body, foot));
     openSheet = s;
     ov.scrollTop = scroll; const sk = $('.skills', ov); if (sk) sk.scrollTop = skScroll;

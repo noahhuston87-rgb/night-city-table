@@ -778,6 +778,54 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
 #kbdhelp{position:absolute;left:10px;bottom:10px;z-index:20;opacity:.7}#kbdhelp:hover{opacity:1}
 .shortcuts{display:flex;flex-direction:column;gap:4px;font-size:.82rem}.shortcuts kbd{display:inline-block;min-width:230px;color:var(--t);font-family:var(--mono,monospace);border:1px solid var(--line);padding:1px 6px}
 #sheetsPane .item[draggable="true"]{cursor:grab}
+/* ===== refinements ===== */
+#maphint{flex-direction:column;gap:6px}
+.hintbtns{pointer-events:auto;margin-top:16px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;text-transform:none;letter-spacing:0}
+.hintbtns button{padding:10px 18px;font-size:.9rem}
+#tools button[data-label]{height:auto;min-height:38px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px 0}
+#tools button[data-label]::after{content:attr(data-label);font-size:.48rem;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);line-height:1}
+#tools button.on[data-label]::after{color:inherit}
+.appgroup{font-size:.45rem;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);width:100%;text-align:center;border-top:1px solid var(--line);padding-top:5px;margin-top:4px}
+.appgroup:first-child{border-top:0;margin-top:0}
+.tapp.appsmore{opacity:.6}.tapp.appsmore:hover{opacity:1}
+.mobonly2{display:none!important}
+.qsbox{border-color:var(--t)!important}.qsbox h3{color:var(--t)}
+.qs-steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.qs-step{border:1px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:5px;font-size:.78rem}.qs-step b{color:var(--p)}.qs-step.done{opacity:.55}.qs-step button{align-self:flex-start;margin-top:auto}
+#moremenu{position:fixed;top:52px;right:8px;z-index:80;display:flex;flex-direction:column;min-width:220px;background:var(--bg);border:2px solid var(--p);box-shadow:0 0 18px var(--glow)}
+#moremenu button{text-align:left;border:0;border-bottom:1px solid var(--line);padding:12px 14px;background:transparent}
+/* sheet header */
+.dossier > .col.grow{flex:1 1 260px;min-width:0}
+.dossier select{max-width:100%}
+.dossier .dlabel{display:flex;align-items:center;gap:8px}
+.cog-head{position:static;float:none;margin-left:auto}
+.wallet input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.wallet input[type=number]::-webkit-inner-spin-button,.wallet input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
+.sheettabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}
+.sheettabs button{flex:1 0 auto;min-width:0;padding:9px 10px;white-space:nowrap;font-size:.78rem}
+/* right panel tabs: easier to read */
+@media (min-width:761px){#tabs button{font-size:.66rem;letter-spacing:.05em}#tabs button::before{font-size:1.15rem}}
+#chathint{padding:18px 14px;font-size:.8rem;line-height:1.5;border:1px dashed var(--line);margin:12px}
+#chathint b{color:var(--p);display:block;margin-bottom:4px}
+/* whose turn it is */
+#turnring{position:absolute;pointer-events:none;border-radius:50%;border:3px solid var(--t);box-shadow:0 0 14px var(--t),inset 0 0 10px var(--t);display:none;animation:turnpulse 1.2s ease-in-out infinite;z-index:3}
+@keyframes turnpulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}
+/* phones */
+@media (max-width:760px){
+  .mobonly2{display:inline-flex!important;align-items:center;justify-content:center}
+  #webBtn,#annBtn,#audioBtn,#settingsBtn,#dayclock{display:none!important}
+  #topbar .title{max-width:40vw}
+  #tools{position:relative}
+  #tools button[data-label]{width:46px;height:44px}
+  #toolapps{display:none!important}
+  body.appsopen #toolapps{display:grid!important;position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));max-height:60vh;overflow:auto;grid-template-columns:repeat(4,1fr);gap:6px;padding:12px;background:var(--bg);border-top:2px solid var(--p);box-shadow:0 -6px 24px #000;z-index:70;margin:0;width:auto}
+  body.appsopen #toolapps .appgroup{grid-column:1/-1;font-size:.6rem;text-align:left}
+  body.appsopen #toolapps .tapp{min-height:62px}
+  #maphint{padding:20px 16px 96px;font-size:.9rem}
+  .sheettabs button{flex:1 0 auto;font-size:.7rem;padding:10px 8px}
+}
+@media (max-width:760px){ #appsBtn{order:-1;border-color:var(--t)!important;color:var(--t)} #tools button[data-label]{width:42px} #tools{gap:4px} }
+@media (max-width:760px){#kbdhelp{display:none}}
 
 </style>
 </head>
@@ -852,6 +900,7 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
     <button id="audioBtn" class="small" title="Music and sound volume">🔊</button>
     <button id="backupBtn" class="small ghost hidden" title="Download a backup of this game">Backup</button>
     <button id="settingsBtn" class="small" title="Settings: themes, colours, text size">⚙</button>
+    <button id="moreBtn" class="small mobonly2" title="More">⋯</button>
   </div>
   <div id="tools">
     <button data-tool="move" class="on" title="Move tokens / pan (drag empty space)">✥</button>
@@ -863,6 +912,7 @@ h3 .cog{margin-left:8px;font-size:.85rem;padding:0 6px;line-height:1.4;vertical-
     <button data-tool="blast" class="hidden" title="Place an explosive">💣</button>
     <div style="height:8px"></div>
     <button id="centerBtn" title="Fit map to screen">⤢</button>
+    <button id="appsBtn" class="mobonly2" title="Apps: NPCs, shop, dice, rules…">▦</button>
   </div>
   <div id="stage">
     <canvas id="canvas"></canvas>
@@ -1622,7 +1672,7 @@ function nctSiteHelper() {
     out.speedheal = s.speedheal && typeof s.speedheal === 'object' ? { ref: clamp(s.speedheal.ref || 0, 0, 3), days: clamp(s.speedheal.days || 0, 0, 7) } : null;
     out.medTry = {}; for (const k of ['firstaid', 'medtech']) if (s.medTry && s.medTry[k] !== undefined) out.medTry[k] = clamp(s.medTry[k], -9999, 99999);
     out.ip = clamp(s.ip || 0, 0, 1e6); out.ipLog = (Array.isArray(s.ipLog) ? s.ipLog : []).slice(-60).map(x => ({ t: clamp(x.t || 0, 0, 1e14), n: clamp(x.n, -1e6, 1e6), why: str(x.why || '', 120) }));
-    out.lifepath = str(s.lifepath || '', 8000);
+    out.lifepath = str(s.lifepath || '', 8000); out.quickDone = !!s.quickDone;
     out.dmods = {}; for (const k of DMOD_KEYS) { const v = Number(s.dmods && s.dmods[k]) || 0; if (v) out.dmods[k] = clamp(v, -9999, 9999); }
     out.living = (Array.isArray(s.living) ? s.living : []).slice(0, 20).map(x => str(x, 24));
     if (Array.isArray(s.macros)) out.macros = s.macros.slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Macro', 40), formula: str(m.formula, 200), kind: ['hit', 'dmg'].includes(m.kind) ? m.kind : '' }));
@@ -2965,7 +3015,10 @@ window.peerReady = new Promise(function (resolve) {
     resizeCanvas(); fitView(true); renderAll(true);
     if (role === 'host') checkPendingImport();
   }
-  function hint(text) { const h = $('#maphint'); h.textContent = text || ''; h.style.whiteSpace = 'pre-line'; }
+  function hint(text) { const h = $('#maphint'); h.textContent = text || ''; h.style.whiteSpace = 'pre-line';
+    if (S && isGM() && text && /^No map yet/.test(text)) h.append(el('div', { class: 'hintbtns' },
+      el('button', { class: 'primary', text: '⬆ Upload a map image', onclick: () => pickImage(4096, (url, w, h2, name) => { request({ type: 'map.add', name: name.replace(/\.[^.]+$/, ''), img: url, w, h: h2, grid: Math.max(30, Math.round(Math.max(w, h2) / 30)) }); toast('Map added'); }) }),
+      el('button', { text: '+ Make a blank grid', onclick: () => request({ type: 'map.add', name: 'Blank grid', w: 30 * 70, h: 20 * 70, grid: 70 }) }))); }
 
   let rafPending = false, fullPending = false;
   function renderAll(full) { if (full) fullPending = true; if (rafPending) return; rafPending = true; requestAnimationFrame(() => { rafPending = false; const f = fullPending; fullPending = false; doRender(f); }); }
@@ -3151,9 +3204,9 @@ window.peerReady = new Promise(function (resolve) {
   function draw() {
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, cv.width, cv.height);
     const m = S && activeMap();
-    if (!S) { hint(role === 'client' ? 'Connecting to the DM…' : ''); return; }
-    if (!m) { hint(isGM() ? 'No map yet.\nOpen the MAPS tab on the right to upload a map image or make a blank grid.' : 'Waiting for the DM to put up a map…'); return; }
-    hint('');
+    if (!S) { $('#maphint').dataset.t = 'conn'; hint(role === 'client' ? 'Connecting to the DM…' : ''); return; }
+    if (!m) { const t = isGM() ? 'No map yet.\nPut one up to start:' : 'Waiting for the DM to put up a map…'; if ($('#maphint').dataset.t !== t) { $('#maphint').dataset.t = t; hint(t); } return; }
+    if ($('#maphint').dataset.t) { $('#maphint').dataset.t = ''; hint(''); }
     const v = view();
     ctx.setTransform(DPR * v.z, 0, 0, DPR * v.z, DPR * v.x, DPR * v.y);
     ctx.fillStyle = m.bg || TH.bg; ctx.fillRect(0, 0, m.w, m.h);
@@ -3668,7 +3721,7 @@ window.peerReady = new Promise(function (resolve) {
         el('div', { class: 'row', style: 'flex-wrap:wrap' }, el('label', { text: 'Handle' }), inp(s.handle, v => { s.handle = v; }, { class: 'grow', style: 'min-width:120px' }), el('label', { text: 'Role' }), roleSel),
         el('div', { class: 'row', style: 'flex-wrap:wrap' },
           isGM() && ed ? el('label', { text: 'Type' }) : null,
-          isGM() && ed ? el('select', { title: 'Player characters can be used and edited by every player', onchange: e => { s.ownerId = e.target.value === 'pc' ? (s.ownerId || me.id) : null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: 'pc', text: 'Player character (any player can use)', selected: !!s.ownerId }), el('option', { value: 'npc', text: 'NPC (DM only)', selected: !s.ownerId })) : el('span', { class: 'dim', text: 'Player character · any player can use it' }),
+          isGM() && ed ? el('select', { title: 'Player characters can be used and edited by every player', onchange: e => { s.ownerId = e.target.value === 'pc' ? (s.ownerId || me.id) : null; request({ type: 'sheet.upsert', sheet: N.clone(s) }); } }, el('option', { value: 'pc', text: 'Player character (shared)', selected: !!s.ownerId }), el('option', { value: 'npc', text: 'NPC (DM only)', selected: !s.ownerId })) : el('span', { class: 'dim', text: 'Player character · any player can use it' }),
           s.source ? el('span', { class: 'dim', style: 'font-size:.75rem', text: 'Imported from ' + s.source.site + ' ' + ago(s.source.importedAt) }) : null)),
       el('div', { class: 'wallets' },
         wallet('Main wallet €$', el('div', null, inp(s.eddies, v => { s.eddies = v; }, { type: 'number', class: 'wv' }),
@@ -3864,9 +3917,9 @@ window.peerReady = new Promise(function (resolve) {
     const tabs = [['stats', 'Statistics'], ['skills', 'Skills'], ['combat', 'Combat'], ['cyber', 'Cyberware'], ['gear', 'Gear'], ['vehicles', 'Vehicles'], ['crafting', 'Crafting'], ['lifestyle', 'Lifestyle'], ['macros', 'Macros'], ['notes', 'Notes']];
     const tabBar = el('div', { class: 'sheettabs full' }, ...tabs.map(([k, l]) => el('button', { class: sheetTab === k ? 'on' : '', text: l, onclick: () => { sheetTab = k; renderSheetModal(false); } })));
     const body = sheetTab === 'skills' ? [ipBox(s, canEd), skillBox] : sheetTab === 'combat' ? [medicalBox(s, canEd), deriv, el('div', { class: 'box' }, el('h3', { text: 'ROLL TOGGLES' }), modChips(s, ed, () => { saveSheetSoon(); renderSheetModal(false); }), el('div', { class: 'dim', style: 'font-size:.75rem;margin-top:8px', text: 'Switched-on toggles (●) are added to attacks and damage automatically.' })), weapBox]
-      : sheetTab === 'cyber' ? cyberTab(s, canEd) : sheetTab === 'gear' ? gearTab(s, canEd) : sheetTab === 'vehicles' ? vehiclesTab(s, canEd) : sheetTab === 'crafting' ? craftingTab(s, canEd) : sheetTab === 'lifestyle' ? lifestyleTab(s, canEd) : sheetTab === 'macros' ? [macBox] : sheetTab === 'notes' ? [lifepathBox(s, canEd), notes] : [statBox, derivedBox];
+      : sheetTab === 'cyber' ? cyberTab(s, canEd) : sheetTab === 'gear' ? gearTab(s, canEd) : sheetTab === 'vehicles' ? vehiclesTab(s, canEd) : sheetTab === 'crafting' ? craftingTab(s, canEd) : sheetTab === 'lifestyle' ? lifestyleTab(s, canEd) : sheetTab === 'macros' ? [macBox] : sheetTab === 'notes' ? [lifepathBox(s, canEd), notes] : [quickStart(s, canEd), statBox, derivedBox].filter(Boolean);
     body.forEach(b => b.classList.add('full'));
-    if (canEd) { const hc = cog('header'); hc.classList.add('cog-head'); head.style.position = 'relative'; head.append(hc); }
+    if (canEd) { const hc = cog('header'); hc.classList.add('cog-head'); const dl = head.querySelector('.dlabel'); if (dl) dl.append(hc); else head.append(hc); }
     m.appendChild(el('div', { class: 'sheet' }, head, tabBar, ...body, foot));
     openSheet = s;
     ov.scrollTop = scroll; const sk = $('.skills', ov); if (sk) sk.scrollTop = skScroll;
@@ -6979,6 +7032,91 @@ window.peerReady = new Promise(function (resolve) {
   }
   // a small "?" on the map for the shortcut list
   { const st = $('#stage'); if (st && !$('#kbdhelp')) st.append(el('button', { id: 'kbdhelp', class: 'small ghost', title: 'Keyboard shortcuts (?)', text: '⌨ ?', onclick: () => openShortcuts() })); }
+  // ================= REFINEMENTS: phone layout, quick start, tidy bars, cheaper turn ring =================
+
+  // ---- character quick start (Statistics tab, until dismissed) ----
+  function quickStart(s, canEd) {
+    if (!canEd || s.quickDone) return null;
+    const fresh = N.STATS.every(k => Number(s.stats[k].base) === 5);
+    const step = (n, title, desc, btn, fn, done) => el('div', { class: 'qs-step' + (done ? ' done' : '') }, el('b', { text: (done ? '✓ ' : n + '. ') + title }), el('div', { class: 'dim', text: desc }), btn ? el('button', { class: 'small' + (done ? '' : ' primary'), text: btn, onclick: fn }) : null);
+    const rollStats = () => { // the book's Fast method: 1d10 per stat, re-roll anything 2 or less
+      const out = []; for (const k of N.STATS) { let v; do { v = 1 + Math.floor(Math.random() * 10); } while (v <= 2); s.stats[k].base = v; out.push(k + ' ' + v); }
+      toast('Rolled: ' + out.join(', ')); request({ type: 'chat', text: '🎲 ' + s.name + ' rolled stats (1d10 each, re-rolling 1s and 2s): ' + out.join(', ') }); sheetSaved(); };
+    return el('div', { class: 'box qsbox' }, el('h3', null, '🚀 QUICK START', el('button', { class: 'small ghost', style: 'float:right', text: '✕ Hide', title: 'Hide this for this character', onclick: () => { s.quickDone = true; sheetSaved(); } })),
+      el('div', { class: 'qs-steps' },
+        step(1, 'Stats', 'Roll them (1d10 each, 1s and 2s re-rolled) or type your own with the ⚙ on Main Statistics.', fresh ? '🎲 Roll stats' : 'Re-roll', () => { if (fresh || confirm('Re-roll all stats? Your current ones are replaced.')) rollStats(); }, !fresh),
+        step(2, 'Role', 'Solo, Netrunner, Medtech… It sets your special ability.', 'Pick role ↑', () => { const sel = $('.dossier select'); if (sel) { openSheetModal(s.id, 'header'); setTimeout(() => { const x = $('.dossier select'); if (x) { x.focus(); x.scrollIntoView({ block: 'center' }); } }, 50); } }, s.role && s.role !== 'solo'),
+        step(3, 'Skills', 'Spend your points on skills. Click a skill to roll it later.', 'Go to Skills', () => { sheetTab = 'skills'; renderSheetModal(false); }, (s.skills || []).some(k => k.value > 0)),
+        step(4, 'Lifepath', 'Who you are, where you come from, who wants you dead.', '🎲 Roll lifepath', () => { s.lifepath = rollLifepath(s.name, 20); sheetTab = 'notes'; sheetSaved(); }, !!s.lifepath),
+        step(5, 'Gear', 'Weapons, armor and chrome. Buy them in the Gear and Cyberware tabs.', 'Go to Gear', () => { sheetTab = 'gear'; renderSheetModal(false); }, (s.weapons || []).length > 0)));
+  }
+
+  // ---- phone: apps drawer and a "more" menu in the top bar ----
+  $('#appsBtn') && $('#appsBtn').addEventListener('click', e => { e.stopPropagation(); document.body.classList.toggle('appsopen'); });
+  document.addEventListener('click', e => { if (document.body.classList.contains('appsopen') && !e.target.closest('#toolapps') && e.target.id !== 'appsBtn') document.body.classList.remove('appsopen'); });
+  document.addEventListener('click', e => { if (e.target.closest('#toolapps .tapp')) document.body.classList.remove('appsopen'); }, true);
+  $('#moreBtn') && $('#moreBtn').addEventListener('click', e => {
+    e.stopPropagation(); let mm = $('#moremenu'); if (mm) { mm.remove(); return; }
+    mm = el('div', { id: 'moremenu', class: 'frame' }); const it = (label, fn) => el('button', { text: label, onclick: () => { mm.remove(); fn(); } });
+    const wb = $('#webBtn'), ab = $('#annBtn'), au = $('#audioBtn'), bb = $('#backupBtn'), st = $('#settingsBtn'), dy = $('#tbDay');
+    if (wb && !wb.classList.contains('hidden')) mm.append(it(wb.textContent, () => wb.click()));
+    if (ab) mm.append(it('📣 Announcements', () => ab.click()));
+    if (au) mm.append(it('🔊 Sound & music', () => au.click()));
+    if (dy) mm.append(it('📅 ' + dy.textContent + (isGM() ? ' (change)' : ''), () => dy.click()));
+    if (bb && !bb.classList.contains('hidden')) mm.append(it('💾 Backup', () => bb.click()));
+    if (st) mm.append(it('⚙ Settings', () => st.click()));
+    mm.append(it('⌨ Shortcuts', () => openShortcuts()));
+    document.body.append(mm); setTimeout(() => document.addEventListener('click', function off(ev) { if (!ev.target.closest('#moremenu')) { mm.remove(); document.removeEventListener('click', off); } }), 0);
+  });
+
+  // ---- left bar: labels under the map tools ----
+  const TOOL_LABELS = { move: 'Move', ruler: 'Ruler', ping: 'Ping', target: 'Target', fog: 'Fog', wall: 'Walls' };
+  $$('#tools button[data-tool]').forEach(b => { if (TOOL_LABELS[b.dataset.tool]) b.dataset.label = TOOL_LABELS[b.dataset.tool]; });
+  if ($('#centerBtn')) $('#centerBtn').dataset.label = 'Fit';
+
+  // ---- left bar: apps in groups, hide the ones you don't use ----
+  const APP_GROUP = { NPC: 'Game', NCPD: 'Shops & lore', B4CK: 'Shops & lore', SHOP: 'Shops & lore', CHASE: 'Game', LOG: 'Game', DICE: 'Game', RULES: 'Shops & lore', LORE: 'Shops & lore' };
+  const GROUPS = ['Game', 'Shops & lore', 'Tools'];
+  renderDesk = function () {
+    const tools = $('#tools'); if (!tools) return; let d = $('#toolapps');
+    if (!S) { if (d) d.remove(); deskFor = null; return; }
+    const hidden = settings.hiddenApps || []; const key = me.id + '|' + isGM() + '|' + hidden.join(','); if (d && deskFor === key) return; deskFor = key;
+    if (!d) { d = el('div', { id: 'toolapps' }); tools.append(d); } d.textContent = '';
+    const apps = deskApps(); const shown = apps.filter(a => !hidden.includes(a[1]));
+    for (const g of GROUPS) {
+      const list = shown.filter(a => (APP_GROUP[a[1]] || 'Tools') === g); if (!list.length) continue;
+      d.append(el('div', { class: 'appgroup', text: g }));
+      for (const [name, short, ico, col, fn] of list) { const b = el('button', { class: 'tapp', title: name + '  (right-click to hide)', onclick: fn, style: '--ac:' + col, oncontextmenu: e => { e.preventDefault(); settings.hiddenApps = (settings.hiddenApps || []).concat([short]); saveSettings(); renderDesk(); toast(short + ' hidden. Bring it back with "Apps…" at the bottom of the bar.'); } }); b.innerHTML = svgIco(ico, col); b.append(el('span', { text: short })); d.append(b); }
+    }
+    d.append(el('button', { class: 'tapp appsmore', title: 'Show or hide apps in this bar', onclick: () => openAppPicker() }, el('span', { text: '⋯ Apps' })));
+  };
+  function openAppPicker() {
+    const m = modal('Apps in the left bar'); const hidden = new Set(settings.hiddenApps || []);
+    m.append(el('div', { class: 'dim', style: 'margin-bottom:8px', text: 'Untick the apps you don\'t use. You can also right-click an app to hide it.' }),
+      el('div', { class: 'col', style: 'gap:4px' }, ...deskApps().map(([name, short]) => el('label', { class: 'row' }, el('input', { type: 'checkbox', checked: !hidden.has(short), onchange: e => { e.target.checked ? hidden.delete(short) : hidden.add(short); settings.hiddenApps = [...hidden]; saveSettings(); renderDesk(); } }), el('b', { text: short }), el('span', { class: 'dim', text: name.split(':').slice(1).join(':') || '' })))));
+  }
+  deskFor = null;
+
+  // ---- right panel: a hint in an empty chat ----
+  function chatEmptyHint() {
+    const log = $('#chatlog'); if (!log) return; let h = $('#chathint');
+    const empty = !log.children.length || (log.children.length === 1 && log.firstChild.id === 'chathint');
+    if (empty && !h) log.append(el('div', { id: 'chathint', class: 'dim' }, el('b', { text: 'Nothing here yet.' }), el('div', { text: 'Type a message, or roll dice with /r — for example /r 1d10!+5. The buttons above the box roll common dice. Click any stat or skill on a sheet to roll it.' })));
+    if (!empty && h) h.remove();
+  }
+  setInterval(chatEmptyHint, 1200);
+
+  // ---- turn ring: a CSS-animated ring over the token, so the map isn't redrawn 11 times a second ----
+  drawTurnRing = function (m, v) {
+    let r = $('#turnring'); const st = $('#stage'); if (!st) return;
+    const hide = () => { if (r) r.style.display = 'none'; };
+    const init = S && S.init; if (!init || !init.list || !init.list.length) return hide(); const cur = init.list[init.turn]; if (!cur) return hide();
+    const t = Object.values(m.tokens).find(x => (cur.sheetId && x.sheetId === cur.sheetId) || (!cur.sheetId && x.name === cur.name)); if (!t || !seenToken(m, t) || (t.hidden && !isGM())) return hide();
+    if (!r) { r = el('div', { id: 'turnring' }); st.append(r); }
+    const p = tokenPx(t, m); let x = t.x, y = t.y; if (drag && drag.id === t.id) { x = drag.x; y = drag.y; }
+    const pad = 8, sz = p * v.z + pad * 2; r.style.display = 'block'; r.style.width = r.style.height = sz + 'px';
+    r.style.left = (v.x + x * v.z - pad) + 'px'; r.style.top = (v.y + y * v.z - pad) + 'px';
+  };
 
   // ================= INSTALL AS AN APP =================
   let installEvt = null;

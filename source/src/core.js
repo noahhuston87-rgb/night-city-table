@@ -532,7 +532,7 @@
     out.speedheal = s.speedheal && typeof s.speedheal === 'object' ? { ref: clamp(s.speedheal.ref || 0, 0, 3), days: clamp(s.speedheal.days || 0, 0, 7) } : null;
     out.medTry = {}; for (const k of ['firstaid', 'medtech']) if (s.medTry && s.medTry[k] !== undefined) out.medTry[k] = clamp(s.medTry[k], -9999, 99999);
     out.ip = clamp(s.ip || 0, 0, 1e6); out.ipLog = (Array.isArray(s.ipLog) ? s.ipLog : []).slice(-60).map(x => ({ t: clamp(x.t || 0, 0, 1e14), n: clamp(x.n, -1e6, 1e6), why: str(x.why || '', 120) }));
-    out.lifepath = str(s.lifepath || '', 8000);
+    out.lifepath = str(s.lifepath || '', 8000); out.quickDone = !!s.quickDone;
     out.dmods = {}; for (const k of DMOD_KEYS) { const v = Number(s.dmods && s.dmods[k]) || 0; if (v) out.dmods[k] = clamp(v, -9999, 9999); }
     out.living = (Array.isArray(s.living) ? s.living : []).slice(0, 20).map(x => str(x, 24));
     if (Array.isArray(s.macros)) out.macros = s.macros.slice(0, 60).map(m => ({ id: str(m.id || uid(), 20), name: str(m.name || 'Macro', 40), formula: str(m.formula, 200), kind: ['hit', 'dmg'].includes(m.kind) ? m.kind : '' }));
